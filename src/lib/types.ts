@@ -10,6 +10,8 @@ export interface Player {
   /** Raw skill text from the form. */
   skillLabel?: string;
   gender?: string;
+  /** When the organizer collected this player's entry fee in person. */
+  paidAt?: number;
 }
 
 export interface Team {
