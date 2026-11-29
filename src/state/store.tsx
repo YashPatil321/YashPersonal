@@ -9,6 +9,14 @@ import { DEFAULT_LIVE_URL } from '../config';
 
 const LS_TOURNAMENT = 'pbt.tournament.v1';
 const LS_SYNC = 'pbt.sync.v1';
+const LS_PRACTICE = 'pbt.practice.v1';
+
+/** A private copy of the draw to play through. Never saved online, never seen by players. */
+export interface Practice {
+  t: Tournament;
+  /** Rounds of games played on the courts so far (for the practice clock). */
+  waves: number;
+}
 const POLL_MS = 8000;
 
 export type SyncStatus = 'off' | 'connecting' | 'synced' | 'saving' | 'offline' | 'error';
@@ -32,6 +40,10 @@ interface Store {
   replace: (t: Tournament | null) => void;
   connect: (cfg: SyncConfig | null, opts?: { publishLocal?: boolean }) => Promise<string>;
   refresh: () => Promise<void>;
+  /** Practice run in progress: `t` and `update` act on a private copy. */
+  practice: Practice | null;
+  startPractice: () => void;
+  setPractice: (p: Practice | null) => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -70,6 +82,13 @@ function initialSync(): SyncConfig | null {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [t, setT] = useState<Tournament | null>(() => load<Tournament>(LS_TOURNAMENT));
+  const [practice, setPracticeState] = useState<Practice | null>(() => load<Practice>(LS_PRACTICE));
+  const practiceRef = useRef(practice);
+  const setPractice = useCallback((p: Practice | null) => {
+    practiceRef.current = p;
+    setPracticeState(p);
+    save(LS_PRACTICE, p);
+  }, []);
   const [sync, setSync] = useState<SyncConfig | null>(initialSync);
   const [syncState, setSyncState] = useState<SyncState>({ status: sync ? 'connecting' : 'off' });
 
@@ -197,6 +216,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback(
     (fn: (t: Tournament) => Tournament) => {
+      const p = practiceRef.current;
+      if (p) {
+        const next = fn(p.t);
+        if (next !== p.t) setPractice({ ...p, t: next });
+        return;
+      }
       const prev = tRef.current;
       if (!prev) return;
       const next = fn(prev);
@@ -204,11 +229,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       commit(next);
       queue(prev, next);
     },
-    [commit, queue],
+    [commit, queue, setPractice],
   );
 
   const replace = useCallback(
     (next: Tournament | null) => {
+      const p = practiceRef.current;
+      if (p) {
+        if (next) setPractice({ ...p, t: next });
+        return;
+      }
       commit(next);
       const cfg = syncRef.current;
       if (cfg && cfg.role === 'admin') {
@@ -217,8 +247,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         void push();
       }
     },
-    [commit, push],
+    [commit, push, setPractice],
   );
+
+  const startPractice = useCallback(() => {
+    const real = tRef.current;
+    if (real) setPractice({ t: JSON.parse(JSON.stringify(real)) as Tournament, waves: 0 });
+  }, [setPractice]);
 
   const connect = useCallback(
     async (cfg: SyncConfig | null, opts: { publishLocal?: boolean } = {}): Promise<string> => {
@@ -269,12 +304,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [commit, push],
   );
 
-  const resolved = useMemo(() => (t ? resolveTournament(t) : null), [t]);
+  const shown = practice?.t ?? t;
+  const resolved = useMemo(() => (shown ? resolveTournament(shown) : null), [shown]);
   const isAdmin = !sync || sync.role === 'admin';
   const canScore = isAdmin || sync?.role === 'scorer';
 
   const value: Store = {
-    t,
+    t: shown,
+    practice,
+    startPractice,
+    setPractice,
     resolved,
     sync,
     syncState,

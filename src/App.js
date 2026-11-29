@@ -16,26 +16,43 @@ import { Brackets, Standings } from './pages/Standings';
 import { TeamDetail, Teams } from './pages/Teams';
 import { useRoute } from './state/router';
 import { useStore } from './state/store';
+import { canSimulate, simulateAll, simulateWave } from './lib/simulate';
 import { useEventInfo } from './state/useEventInfo';
 export function App() {
     const route = useRoute();
     const [login, setLogin] = useState(false);
     const [more, setMore] = useState(false);
-    return (_jsxs(_Fragment, { children: [_jsx(Header, {}), _jsx(DraftBar, {}), _jsx("main", { children: _jsx(Page, { onLogin: () => setLogin(true) }) }, route.path), _jsx(Footer, {}), _jsx(BottomNav, { onMore: () => setMore(true) }), login && _jsx(LoginModal, { onClose: () => setLogin(false) }), more && (_jsx(MoreSheet, { onClose: () => setMore(false), onLogin: () => {
+    return (_jsxs(_Fragment, { children: [_jsx(Header, {}), _jsx(PracticeBar, {}), _jsx(DraftBar, {}), _jsx("main", { children: _jsx(Page, { onLogin: () => setLogin(true) }) }, route.path), _jsx(Footer, {}), _jsx(BottomNav, { onMore: () => setMore(true) }), login && _jsx(LoginModal, { onClose: () => setLogin(false) }), more && (_jsx(MoreSheet, { onClose: () => setMore(false), onLogin: () => {
                     setMore(false);
                     setLogin(true);
                 } }))] }));
 }
 /** Organizers only: the draw is a draft until they publish it. */
 function DraftBar() {
-    const { t, isAdmin, update } = useStore();
+    const { t, isAdmin, update, practice } = useStore();
     const route = useRoute();
-    if (!t || !isAdmin || t.published === true || route.parts[0] === 'admin')
+    if (!t || practice || !isAdmin || t.published === true || route.parts[0] === 'admin')
         return null;
     return (_jsxs("div", { className: "draft-bar", role: "status", children: [_jsxs("span", { children: [_jsx("b", { children: "Draft." }), " Only organizers can see this draw. Edit courts, matchups and teams as much as you like."] }), _jsx("button", { className: "btn btn-primary btn-sm", onClick: () => {
                     if (window.confirm('Publish the draw? Everyone will see the courts, teams and schedule, and registration closes.'))
                         update((tt) => ({ ...tt, published: true, updatedAt: Date.now() }));
                 }, children: "Publish to players" })] }));
+}
+/** Practice run: a private copy of the draw you can play through. Nothing is saved online. */
+function PracticeBar() {
+    const { practice, setPractice, startPractice, resolved } = useStore();
+    if (!practice || !resolved)
+        return null;
+    const { t, waves } = practice;
+    const total = resolved.ordered.filter((r) => !r.isBye && !r.notNeeded).length;
+    const played = resolved.ordered.filter((r) => r.m.status === 'final').length;
+    const more = canSimulate(t);
+    const mins = 11 * 60 + waves * (t.settings.minutesPerMatch || 20);
+    const clock = `${((Math.floor(mins / 60) + 11) % 12) + 1}:${String(mins % 60).padStart(2, '0')}${mins >= 12 * 60 ? 'pm' : 'am'}`;
+    return (_jsxs("div", { className: "draft-bar practice-bar", role: "status", children: [_jsxs("span", { children: [_jsx("b", { children: "Practice run." }), " ", _jsx("span", { className: "practice-note", children: "Only on this device. Your real draw and players aren\u2019t affected." }), ' ', _jsxs("span", { className: "practice-stats", children: [played, "/", total, " games \u00B7 ", t.courts.length, " courts \u00B7 clock \u2248 ", _jsx("b", { children: clock })] })] }), _jsxs("span", { className: "row", style: { gap: 6, justifyContent: 'center' }, children: [_jsx("button", { className: "btn btn-sm", disabled: !more, onClick: () => setPractice({ t: simulateWave(t), waves: waves + 1 }), children: "Play next round" }), _jsx("button", { className: "btn btn-sm", disabled: !more, onClick: () => {
+                            const out = simulateAll(t);
+                            setPractice({ t: out.t, waves: waves + out.waves });
+                        }, children: "Play to the end" }), _jsx("button", { className: "btn btn-sm", onClick: () => window.confirm('Start the practice over from your real draw?') && startPractice(), children: "Start over" }), _jsx("button", { className: "btn btn-sm btn-end", onClick: () => setPractice(null), children: "End practice" })] })] }));
 }
 function Page({ onLogin }) {
     const route = useRoute();

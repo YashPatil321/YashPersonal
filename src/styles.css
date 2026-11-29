@@ -3265,3 +3265,10 @@ h1 .wordmark,
 .board-new { place-items: center; align-content: center; min-height: 120px; color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
 .board-new:hover { border-color: var(--ball); background: var(--ball-soft); }
 .board-group.fresh { border-color: var(--ball); background: var(--ball-soft); }
+
+.practice-bar { background: #2b6cb0; color: #fff; }
+@media (max-width: 640px) { .practice-note { display: none; } }
+.practice-bar .btn { background: #fff; color: #1a365d; }
+.practice-bar .btn[disabled] { opacity: 0.5; }
+.practice-bar .btn-end { background: var(--night); color: #fff; }
+.practice-stats { white-space: nowrap; }
