@@ -44,16 +44,21 @@ export function quickDraw(rows) {
         doubles: true,
         hoursAvailable: BRAND.hours,
     }, players, distinctTeamNames(teams, players), divisions);
-    // "My partner will sign up on their own" — but did they?
+    // Partners who never signed up themselves: on a team, but not one of the sign-up rows.
     const header = rows[0] ?? [];
-    const col = (title) => header.indexOf(title);
+    const nameCol = header.indexOf('Full name');
     const norm = (v) => v.trim().toLowerCase().replace(/\s+/g, ' ');
-    const signedUp = new Set(rows.slice(1).map((r) => norm(r[col('Full name')] ?? '')));
-    const notSignedUp = rows
-        .slice(1)
-        .filter((r) => col('Partner pays separately') >= 0 && /^yes/i.test(r[col('Partner pays separately')] ?? ''))
-        .filter((r) => !signedUp.has(norm(r[col("Partner's full name")] ?? '')))
-        .map((r) => `${(r[col("Partner's full name")] ?? '').trim()} (with ${(r[col('Full name')] ?? '').trim()})`);
+    const signedUp = new Set(rows.slice(1).map((r) => norm(r[nameCol] ?? '')));
+    const notSignedUp = [];
+    for (const team of Object.values(t.teams)) {
+        const members = team.playerIds.map((id) => t.players[id]).filter(Boolean);
+        for (const m of members) {
+            if (signedUp.has(norm(m.name)))
+                continue;
+            const mate = members.find((x) => x !== m);
+            notSignedUp.push(mate ? `${m.name} (with ${mate.name})` : m.name);
+        }
+    }
     return {
         notSignedUp,
         t: { ...t, published: false },

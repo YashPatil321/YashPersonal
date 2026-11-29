@@ -222,3 +222,31 @@ describe('partners who sign up on their own', () => {
     expect(d.notSignedUp).toEqual(['Rhea Jain (with Yash Patil)']);
   });
 });
+
+describe('messy real-world partner names', () => {
+  const header = ['Timestamp', 'Full name', 'Email', 'Phone number', 'Division', "Partner's full name", "Partner's email", 'Anything else we should know?', 'Payment method', 'Payment confirmed', 'Extra donation', 'Anonymous', 'Partner pays separately'];
+  const row = (name: string, partner: string, div = 'Kids/Teens') => ['1', name, '', '', div, partner, '', '', 'Zelle', 'Yes, sent', '', '', 'Yes'];
+  it('never puts anyone on two teams, and pairs loose names that list each other', () => {
+    const d = quickDraw([
+      header,
+      row('Kaden Mowji', 'Aadithyaa Mohanrah'),
+      row('Aadithyaa Mohanraj', 'Kaden Mowji'),
+      row('Aarav Ahuja', 'Neil Manjrekar'),
+      row('Neil', 'Aarav Ahuja'),
+      row('Maddie Sinnott', 'Abbey Carter'),
+      row('Saiya Mowji', 'Aadithyaa Mohanraj'),
+      row('Harshini Bharadwaj', 'Prisha Gupta'),
+      row('Mia Davis', 'Maddie Sinnott'),
+      row('Prisha G', 'Harshini Bharadwaj'),
+      row('Andrew dang', 'Andrew dang', 'Adults'),
+    ]);
+    const teams = Object.values(d.t.teams);
+    const seen = new Map<string, number>();
+    for (const tm of teams) for (const id of tm.playerIds) seen.set(d.t.players[id].name, (seen.get(d.t.players[id].name) ?? 0) + 1);
+    expect([...seen.values()].every((n) => n === 1)).toBe(true);
+    const names = teams.map((x) => x.name).sort();
+    expect(names).toEqual(expect.arrayContaining(['Kaden & Aadithyaa', 'Aarav & Neil', 'Harshini & Prisha', 'Maddie & Abbey']));
+    expect(names).toContain('Saiya & Mia'); // both lost their listed partner, so they're paired with each other
+    expect(d.needPartner).toEqual(['Andrew Dang'.replace('Dang', 'dang')]);
+  });
+});

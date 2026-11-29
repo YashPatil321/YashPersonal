@@ -425,25 +425,45 @@ export function importRegistrations(
 
     const teamed = new Set<Entry>();
     const freeAgents: Entry[] = [];
-    const findRegistered = (e: Entry): Entry | undefined =>
-      list.find(
-        (f) =>
-          f !== e &&
-          !teamed.has(f) &&
-          // Match the partner by name; use the email only when no name was given (families share emails).
-          (e.partnerName
-            ? namesMatch(e.partnerName, f.player.name)
-            : !!(e.partnerEmail && f.player.email && e.partnerEmail === f.player.email)),
+    const firstOf = (n: string) => nameKey(n).split(' ')[0] ?? '';
+    // Partner names are often typed loosely ("Neil", "Prisha G", a typo in the last name).
+    // Accept a loose match only when that person listed this one back.
+    const listsBack = (f: Entry, e: Entry) => !!f.partnerName && namesMatch(f.partnerName, e.player.name);
+    const findRegistered = (e: Entry): Entry | undefined => {
+      const open = list.filter((f) => f !== e && !teamed.has(f) && f.player !== e.player);
+      if (!e.partnerName)
+        return open.find((f) => !!(e.partnerEmail && f.player.email && e.partnerEmail === f.player.email));
+      return (
+        open.find((f) => namesMatch(e.partnerName!, f.player.name) && listsBack(f, e)) ??
+        open.find((f) => namesMatch(e.partnerName!, f.player.name)) ??
+        open.find((f) => listsBack(f, e) && firstOf(e.partnerName!) === firstOf(f.player.name))
       );
+    };
+    // Nobody plays on two teams.
+    const onTeam = new Set<Player>();
+    const team2 = (a: Player, b: Player, teamName?: string) => {
+      onTeam.add(a);
+      onTeam.add(b);
+      makeTeam([a, b], teamName);
+    };
 
     for (const e of list) {
       if (teamed.has(e)) continue;
+      if (onTeam.has(e.player)) {
+        teamed.add(e);
+        continue;
+      }
       if (!e.partnerName && !e.partnerEmail) {
         freeAgents.push(e);
         continue;
       }
+      if (e.partnerName && namesMatch(e.partnerName, e.player.name)) {
+        warnings.push(`${e.player.name} listed themselves as their partner — matched them with another player instead.`);
+        freeAgents.push(e);
+        continue;
+      }
       const f = findRegistered(e);
-      if (f) {
+      if (f && !onTeam.has(f.player)) {
         teamed.add(e);
         teamed.add(f);
         if (f.partnerName && !namesMatch(f.partnerName, e.player.name) && !(f.partnerEmail && f.partnerEmail === e.player.email)) {
@@ -451,28 +471,34 @@ export function importRegistrations(
             `${e.player.name} listed ${f.player.name} as partner, but ${f.player.name} listed ${f.partnerName}. Paired ${e.player.name} & ${f.player.name} — please double-check.`,
           );
         }
-        makeTeam([e.player, f.player], e.teamName || f.teamName);
-      } else {
-        // Partner didn't register separately — create them from the row.
-        const pName = e.partnerName || e.partnerEmail!;
-        const key = nameKey(pName);
-        let partner = findPerson(e.partnerEmail, e.partnerName);
-        if (!partner) {
-          partner = {
-            id: uid('pl'),
-            name: titleCase(pName),
-            email: e.partnerEmail,
-            phone: e.partnerPhone,
-            skillLabel: e.partnerSkill,
-            rating: parseSkill(e.partnerSkill),
-          };
-          people.set(key, partner);
-          peopleByName.set(nameKey(partner.name), partner);
-          players[partner.id] = partner;
-        }
-        teamed.add(e);
-        makeTeam([e.player, partner], e.teamName);
+        team2(e.player, f.player, e.teamName || f.teamName);
+        continue;
       }
+      // Partner didn't register separately — create them from the row (unless they're already on a team).
+      const pName = e.partnerName || e.partnerEmail!;
+      const key = nameKey(pName);
+      let partner = findPerson(e.partnerEmail, e.partnerName);
+      if (partner && (onTeam.has(partner) || partner === e.player)) {
+        warnings.push(`${e.player.name} listed ${partner.name}, who is already on another team — matched ${e.player.name} with another player instead.`);
+        freeAgents.push(e);
+        teamed.add(e);
+        continue;
+      }
+      if (!partner) {
+        partner = {
+          id: uid('pl'),
+          name: titleCase(pName),
+          email: e.partnerEmail,
+          phone: e.partnerPhone,
+          skillLabel: e.partnerSkill,
+          rating: parseSkill(e.partnerSkill),
+        };
+        people.set(key, partner);
+        peopleByName.set(nameKey(partner.name), partner);
+        players[partner.id] = partner;
+      }
+      teamed.add(e);
+      team2(e.player, partner, e.teamName);
     }
 
     // Pair up free agents
