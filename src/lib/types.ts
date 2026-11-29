@@ -150,6 +150,8 @@ export interface Tournament {
   settings: TournamentSettings;
   /** Only true once the organizer presses Publish; until then only organizers see it. */
   published?: boolean;
+  /** Empty groups the organizer added on the draw board, waiting for teams (division id -> group ids). */
+  emptyGroups?: Record<string, string[]>;
   createdAt: number;
   updatedAt: number;
 }

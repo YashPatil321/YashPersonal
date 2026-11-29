@@ -24,22 +24,26 @@ export function DrawBoard() {
     const { t, resolved, update } = useStore();
     const [picked, setPicked] = useState(null);
     /** Empty groups the organizer added, waiting for teams (division id -> group ids). */
-    const [extra, setExtra] = useState({});
     if (!t || !resolved)
         return null;
+    /** Once a team lands in an empty group it's a real group, so stop tracking it as empty. */
+    const clean = (x) => x.emptyGroups
+        ? { ...x, emptyGroups: Object.fromEntries(Object.entries(x.emptyGroups).map(([d, ids]) => [d, ids.filter((id) => !x.divisions.some((dv) => dv.pools.some((p) => p.id === id)))])) }
+        : x;
+    const save = (fn) => update((x) => clean(fn(x)));
     /** Real groups plus any empty ones still waiting for a team. */
     const boardGroups = (div) => {
         const real = groupsOf(div);
         const have = new Set(real.flatMap((g) => (g.teamIds.length ? [g.id] : [])));
-        return [...real, ...(extra[div.id] ?? []).filter((id) => !have.has(id)).map((id) => ({ id, teamIds: [] }))];
+        return [...real, ...(t.emptyGroups?.[div.id] ?? []).filter((id) => !have.has(id)).map((id) => ({ id, teamIds: [] }))];
     };
     const [fresh, setFresh] = useState(null);
     const addEmpty = (divisionId) => {
         const id = uid('p');
-        setExtra((x) => ({ ...x, [divisionId]: [...(x[divisionId] ?? []), id] }));
+        update((tt) => ({ ...tt, emptyGroups: { ...tt.emptyGroups, [divisionId]: [...(tt.emptyGroups?.[divisionId] ?? []), id] }, updatedAt: Date.now() }));
         setFresh(id);
     };
-    const dropEmpty = (divisionId, groupId) => setExtra((x) => ({ ...x, [divisionId]: (x[divisionId] ?? []).filter((id) => id !== groupId) }));
+    const dropEmpty = (divisionId, groupId) => update((tt) => ({ ...tt, emptyGroups: { ...tt.emptyGroups, [divisionId]: (tt.emptyGroups?.[divisionId] ?? []).filter((id) => id !== groupId) }, updatedAt: Date.now() }));
     /** Move a team to a group, possibly in another division. */
     const move = (teamId, toDivisionId, toGroupId) => {
         const from = t.divisions.find((d) => d.teamIds.includes(teamId));
@@ -52,7 +56,7 @@ export function DrawBoard() {
         const touched = [...new Set([from.id, to.id])].filter((id) => playedIn(t, id)).map((id) => t.divisions.find((d) => d.id === id).name);
         if (touched.length && !window.confirm(`Games have been played in ${touched.join(' and ')}. Moving this team clears those scores. Continue?`))
             return;
-        update((tt) => {
+        save((tt) => {
             const src = tt.divisions.find((d) => d.id === from.id);
             let next = tt;
             if (src.id === to.id) {
@@ -66,7 +70,7 @@ export function DrawBoard() {
             return setDivisionPools(next, dst.id, toPools(groups), dst.settings.advancePerPool);
         });
     };
-    return (_jsxs("div", { className: "stack", style: { gap: 14 }, children: [picked && (_jsxs("div", { className: "alert small board-picked", children: ["Moving ", _jsx("b", { children: t.teams[picked.teamId]?.name }), ": tap any group, in any division. ", _jsx("button", { className: "btn btn-sm btn-ghost", onClick: () => setPicked(null), children: "Cancel" })] })), t.divisions.map((div) => (_jsx(DivisionBoard, { t: t, div: div, groups: boardGroups(div), fresh: fresh, addEmpty: () => addEmpty(div.id), dropEmpty: (id) => dropEmpty(div.id, id), update: update, rd: resolved.divisions[div.id], picked: picked, setPicked: setPicked, move: move }, div.id)))] }));
+    return (_jsxs("div", { className: "stack", style: { gap: 14 }, children: [picked && (_jsxs("div", { className: "alert small board-picked", children: ["Moving ", _jsx("b", { children: t.teams[picked.teamId]?.name }), ": tap any group, in any division. ", _jsx("button", { className: "btn btn-sm btn-ghost", onClick: () => setPicked(null), children: "Cancel" })] })), t.divisions.map((div) => (_jsx(DivisionBoard, { t: t, div: div, groups: boardGroups(div), fresh: fresh, addEmpty: () => addEmpty(div.id), dropEmpty: (id) => dropEmpty(div.id, id), update: save, rd: resolved.divisions[div.id], picked: picked, setPicked: setPicked, move: move }, div.id)))] }));
 }
 function DivisionBoard({ t, div, groups, fresh, addEmpty, dropEmpty, rd, update, picked, setPicked, move, }) {
     const [adding, setAdding] = useState({});

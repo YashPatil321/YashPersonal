@@ -29,22 +29,29 @@ export function DrawBoard() {
   const { t, resolved, update } = useStore();
   const [picked, setPicked] = useState<Picked>(null);
   /** Empty groups the organizer added, waiting for teams (division id -> group ids). */
-  const [extra, setExtra] = useState<Record<string, string[]>>({});
   if (!t || !resolved) return null;
+
+  /** Once a team lands in an empty group it's a real group, so stop tracking it as empty. */
+  const clean = (x: Tournament): Tournament =>
+    x.emptyGroups
+      ? { ...x, emptyGroups: Object.fromEntries(Object.entries(x.emptyGroups).map(([d, ids]) => [d, ids.filter((id) => !x.divisions.some((dv) => dv.pools.some((p) => p.id === id)))])) }
+      : x;
+  const save = (fn: (x: Tournament) => Tournament) => update((x) => clean(fn(x)));
 
   /** Real groups plus any empty ones still waiting for a team. */
   const boardGroups = (div: Division): Group[] => {
     const real = groupsOf(div);
     const have = new Set(real.flatMap((g) => (g.teamIds.length ? [g.id] : [])));
-    return [...real, ...(extra[div.id] ?? []).filter((id) => !have.has(id)).map((id) => ({ id, teamIds: [] }))];
+    return [...real, ...(t.emptyGroups?.[div.id] ?? []).filter((id) => !have.has(id)).map((id) => ({ id, teamIds: [] }))];
   };
   const [fresh, setFresh] = useState<string | null>(null);
   const addEmpty = (divisionId: string) => {
     const id = uid('p');
-    setExtra((x) => ({ ...x, [divisionId]: [...(x[divisionId] ?? []), id] }));
+    update((tt) => ({ ...tt, emptyGroups: { ...tt.emptyGroups, [divisionId]: [...(tt.emptyGroups?.[divisionId] ?? []), id] }, updatedAt: Date.now() }));
     setFresh(id);
   };
-  const dropEmpty = (divisionId: string, groupId: string) => setExtra((x) => ({ ...x, [divisionId]: (x[divisionId] ?? []).filter((id) => id !== groupId) }));
+  const dropEmpty = (divisionId: string, groupId: string) =>
+    update((tt) => ({ ...tt, emptyGroups: { ...tt.emptyGroups, [divisionId]: (tt.emptyGroups?.[divisionId] ?? []).filter((id) => id !== groupId) }, updatedAt: Date.now() }));
 
   /** Move a team to a group, possibly in another division. */
   const move = (teamId: string, toDivisionId: string, toGroupId: string) => {
@@ -55,7 +62,7 @@ export function DrawBoard() {
     if (from.id === to.id && boardGroups(from).find((g) => g.teamIds.includes(teamId))?.id === toGroupId) return;
     const touched = [...new Set([from.id, to.id])].filter((id) => playedIn(t, id)).map((id) => t.divisions.find((d) => d.id === id)!.name);
     if (touched.length && !window.confirm(`Games have been played in ${touched.join(' and ')}. Moving this team clears those scores. Continue?`)) return;
-    update((tt) => {
+    save((tt) => {
       const src = tt.divisions.find((d) => d.id === from.id)!;
       let next: Tournament = tt;
       if (src.id === to.id) {
@@ -78,7 +85,7 @@ export function DrawBoard() {
         </div>
       )}
       {t.divisions.map((div) => (
-        <DivisionBoard key={div.id} t={t} div={div} groups={boardGroups(div)} fresh={fresh} addEmpty={() => addEmpty(div.id)} dropEmpty={(id) => dropEmpty(div.id, id)} update={update} rd={resolved.divisions[div.id]} picked={picked} setPicked={setPicked} move={move} />
+        <DivisionBoard key={div.id} t={t} div={div} groups={boardGroups(div)} fresh={fresh} addEmpty={() => addEmpty(div.id)} dropEmpty={(id) => dropEmpty(div.id, id)} update={save} rd={resolved.divisions[div.id]} picked={picked} setPicked={setPicked} move={move} />
       ))}
     </div>
   );
