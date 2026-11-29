@@ -116,7 +116,29 @@ function DivisionBoard({
     rebuild(groups.map((g) => ({ ...g, teamIds: g.teamIds.filter((id) => id !== teamId) })));
   };
 
-  const addGroup = () => rebuild([...groups, { id: uid('p'), teamIds: [] }].filter((g, i, all) => g.teamIds.length || i === all.length - 1), advance);
+  /** New group, filled by taking teams from the biggest groups so every group stays playable. */
+  const addGroup = () => {
+    const total = groups.reduce((n, g) => n + g.teamIds.length, 0);
+    const target = Math.floor(total / (groups.length + 1));
+    if (target < 2) return window.alert(`${div.name} needs at least ${2 * (groups.length + 1)} teams for ${groups.length + 1} groups.`);
+    const next = groups.map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
+    const fresh: Group = { id: uid('p'), teamIds: [] };
+    while (fresh.teamIds.length < target) {
+      const biggest = next.reduce((a, b) => (b.teamIds.length > a.teamIds.length ? b : a));
+      fresh.teamIds.unshift(biggest.teamIds.pop()!);
+    }
+    rebuild([...next, fresh], advance);
+  };
+
+  /** Drop the last group; its teams go to the smallest remaining groups. */
+  const removeGroup = () => {
+    if (groups.length < 2) return;
+    const next = groups.slice(0, -1).map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
+    for (const id of groups[groups.length - 1].teamIds) {
+      next.reduce((a, b) => (b.teamIds.length < a.teamIds.length ? b : a)).teamIds.push(id);
+    }
+    rebuild(next, advance);
+  };
 
   const addTeam = (groupId: string) => {
     const entry = adding[groupId];
@@ -169,6 +191,11 @@ function DivisionBoard({
               ))}
             </select>
           </label>
+          {groups.length > 1 && (
+            <button className="btn btn-sm" onClick={removeGroup}>
+              − Group
+            </button>
+          )}
           <button className="btn btn-sm" onClick={addGroup}>
             <Plus size={14} /> Group
           </button>

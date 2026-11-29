@@ -80,7 +80,30 @@ function DivisionBoard({ t, div, rd, update, picked, setPicked, move, }) {
             return;
         rebuild(groups.map((g) => ({ ...g, teamIds: g.teamIds.filter((id) => id !== teamId) })));
     };
-    const addGroup = () => rebuild([...groups, { id: uid('p'), teamIds: [] }].filter((g, i, all) => g.teamIds.length || i === all.length - 1), advance);
+    /** New group, filled by taking teams from the biggest groups so every group stays playable. */
+    const addGroup = () => {
+        const total = groups.reduce((n, g) => n + g.teamIds.length, 0);
+        const target = Math.floor(total / (groups.length + 1));
+        if (target < 2)
+            return window.alert(`${div.name} needs at least ${2 * (groups.length + 1)} teams for ${groups.length + 1} groups.`);
+        const next = groups.map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
+        const fresh = { id: uid('p'), teamIds: [] };
+        while (fresh.teamIds.length < target) {
+            const biggest = next.reduce((a, b) => (b.teamIds.length > a.teamIds.length ? b : a));
+            fresh.teamIds.unshift(biggest.teamIds.pop());
+        }
+        rebuild([...next, fresh], advance);
+    };
+    /** Drop the last group; its teams go to the smallest remaining groups. */
+    const removeGroup = () => {
+        if (groups.length < 2)
+            return;
+        const next = groups.slice(0, -1).map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
+        for (const id of groups[groups.length - 1].teamIds) {
+            next.reduce((a, b) => (b.teamIds.length < a.teamIds.length ? b : a)).teamIds.push(id);
+        }
+        rebuild(next, advance);
+    };
     const addTeam = (groupId) => {
         const entry = adding[groupId];
         const names = [entry?.p1, entry?.p2].map((x) => x?.trim()).filter((x) => !!x);
@@ -112,7 +135,7 @@ function DivisionBoard({ t, div, rd, update, picked, setPicked, move, }) {
     const groupAdvance = (g) => advanceOf(s, { id: g.id, name: '', teamIds: g.teamIds });
     const qualifiers = groups.reduce((n, g) => n + (g.teamIds.length ? groupAdvance(g) : 0), 0);
     const isPicked = (id) => picked?.teamId === id;
-    return (_jsxs("div", { className: "card board", children: [_jsxs("div", { className: "board-head", children: [_jsxs("div", { children: [_jsx("h2", { style: { margin: 0 }, children: div.name }), _jsxs("div", { className: "small muted", children: [div.teamIds.length, " teams \u00B7 ", groups.length, " ", groups.length === 1 ? 'group' : 'groups', " \u00B7 ", qualifiers, " to the bracket"] })] }), _jsxs("div", { className: "row", children: [_jsxs("label", { className: "small bold", children: ["Every group: top", ' ', _jsx("select", { className: "input board-select", value: advance, onChange: (e) => rebuild(groups.map((g) => ({ ...g, advance: undefined })), Number(e.target.value)), children: [1, 2, 3, 4].map((n) => (_jsx("option", { value: n, children: n }, n))) })] }), _jsxs("button", { className: "btn btn-sm", onClick: addGroup, children: [_jsx(Plus, { size: 14 }), " Group"] })] })] }), _jsxs("div", { className: "board-options", children: [_jsxs("label", { children: ["Playoffs", _jsxs("select", { className: "input board-select", value: s.playoffFormat, onChange: (e) => rebuild(groups, advance, { playoffFormat: e.target.value }), children: [_jsx("option", { value: "single_elim", children: "Single elimination" }), _jsx("option", { value: "double_elim", children: "Double elimination" })] })] }), _jsxs("label", { className: "check", children: [_jsx("input", { type: "checkbox", checked: s.thirdPlaceMatch, onChange: (e) => rebuild(groups, advance, { thirdPlaceMatch: e.target.checked }) }), "3rd-place match"] }), _jsxs("label", { children: ["Group games to", _jsx("select", { className: "input board-select", value: s.scoring.pointsToWin, onChange: (e) => setScoring('scoring', { pointsToWin: Number(e.target.value) }), children: [7, 9, 11, 15, 21].map((n) => (_jsx("option", { value: n, children: n }, n))) })] }), _jsxs("label", { children: ["Group games", _jsxs("select", { className: "input board-select", value: s.scoring.bestOf, onChange: (e) => setScoring('scoring', { bestOf: Number(e.target.value) }), children: [_jsx("option", { value: 1, children: "1 game" }), _jsx("option", { value: 3, children: "Best of 3" })] })] }), _jsxs("label", { children: ["Semis & final", _jsx("select", { className: "input board-select", value: `${(s.finalsScoring ?? s.scoring).bestOf}-${(s.finalsScoring ?? s.scoring).pointsToWin}`, onChange: (e) => {
+    return (_jsxs("div", { className: "card board", children: [_jsxs("div", { className: "board-head", children: [_jsxs("div", { children: [_jsx("h2", { style: { margin: 0 }, children: div.name }), _jsxs("div", { className: "small muted", children: [div.teamIds.length, " teams \u00B7 ", groups.length, " ", groups.length === 1 ? 'group' : 'groups', " \u00B7 ", qualifiers, " to the bracket"] })] }), _jsxs("div", { className: "row", children: [_jsxs("label", { className: "small bold", children: ["Every group: top", ' ', _jsx("select", { className: "input board-select", value: advance, onChange: (e) => rebuild(groups.map((g) => ({ ...g, advance: undefined })), Number(e.target.value)), children: [1, 2, 3, 4].map((n) => (_jsx("option", { value: n, children: n }, n))) })] }), groups.length > 1 && (_jsx("button", { className: "btn btn-sm", onClick: removeGroup, children: "\u2212 Group" })), _jsxs("button", { className: "btn btn-sm", onClick: addGroup, children: [_jsx(Plus, { size: 14 }), " Group"] })] })] }), _jsxs("div", { className: "board-options", children: [_jsxs("label", { children: ["Playoffs", _jsxs("select", { className: "input board-select", value: s.playoffFormat, onChange: (e) => rebuild(groups, advance, { playoffFormat: e.target.value }), children: [_jsx("option", { value: "single_elim", children: "Single elimination" }), _jsx("option", { value: "double_elim", children: "Double elimination" })] })] }), _jsxs("label", { className: "check", children: [_jsx("input", { type: "checkbox", checked: s.thirdPlaceMatch, onChange: (e) => rebuild(groups, advance, { thirdPlaceMatch: e.target.checked }) }), "3rd-place match"] }), _jsxs("label", { children: ["Group games to", _jsx("select", { className: "input board-select", value: s.scoring.pointsToWin, onChange: (e) => setScoring('scoring', { pointsToWin: Number(e.target.value) }), children: [7, 9, 11, 15, 21].map((n) => (_jsx("option", { value: n, children: n }, n))) })] }), _jsxs("label", { children: ["Group games", _jsxs("select", { className: "input board-select", value: s.scoring.bestOf, onChange: (e) => setScoring('scoring', { bestOf: Number(e.target.value) }), children: [_jsx("option", { value: 1, children: "1 game" }), _jsx("option", { value: 3, children: "Best of 3" })] })] }), _jsxs("label", { children: ["Semis & final", _jsx("select", { className: "input board-select", value: `${(s.finalsScoring ?? s.scoring).bestOf}-${(s.finalsScoring ?? s.scoring).pointsToWin}`, onChange: (e) => {
                                     const [bestOf, pointsToWin] = e.target.value.split('-').map(Number);
                                     setScoring('finalsScoring', { bestOf, pointsToWin });
                                 }, children: [1, 3].flatMap((b) => [11, 15, 21].map((p) => (_jsxs("option", { value: `${b}-${p}`, children: [b === 1 ? '1 game' : 'Best of 3', " to ", p] }, `${b}-${p}`)))) })] })] }), _jsx("div", { className: "board-groups", children: groups.map((g, gi) => (_jsxs("div", { className: `board-group ${picked && !g.teamIds.includes(picked.teamId) ? 'target' : ''}`, onClick: () => picked && move(picked.teamId, div.id, g.id), onDragOver: (e) => e.preventDefault(), onDrop: (e) => {
