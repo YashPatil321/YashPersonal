@@ -51,8 +51,21 @@ export function areaOf(t, court) {
  * Next match for a particular court: the division that court's area belongs to goes
  * first; if it has nothing ready, any other ready match can use the court.
  */
+/**
+ * Where a division plays its semifinals and final: the two side-by-side courts on the
+ * left of its first area (e.g. 1A and 1B), so the last games are next to each other.
+ */
+export function finalsCourts(t, divisionId) {
+    const area = t.courtAreas?.find((a) => a.divisionId === divisionId && a.courts.length >= 2);
+    return area?.courts.slice(0, 2);
+}
 export function nextMatchForCourt(t, resolved, court) {
-    const open = matchQueue(resolved).filter((q) => !q.blocked);
+    const open = matchQueue(resolved).filter((q) => {
+        if (q.blocked)
+            return false;
+        const feature = q.r.m.finals ? finalsCourts(t, q.r.m.divisionId) : undefined;
+        return !feature || feature.includes(court);
+    });
     const home = areaOf(t, court)?.divisionId;
     if (home) {
         const own = open.find((q) => q.r.m.divisionId === home);
