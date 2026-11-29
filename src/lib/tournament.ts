@@ -22,7 +22,7 @@ export function defaultDivisionSettings(teamCount: number): DivisionSettings {
     return { ...base, roundRobinCycles: Math.max(1, Math.ceil(BRAND.minGames / perCycle)) };
   }
   // Pools of 4+ teams, so each team plays 3+ pool games.
-  const poolCount = Math.max(1, Math.min(Math.max(2, Math.round(teamCount / 5)), Math.floor(teamCount / (BRAND.minGames + 1))));
+  const poolCount = Math.max(1, Math.floor(teamCount / (BRAND.minGames + 1)));
   return { ...base, format: 'pools_playoff', poolCount: clampPoolCount(teamCount, poolCount) };
 }
 
