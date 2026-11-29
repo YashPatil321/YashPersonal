@@ -3243,3 +3243,16 @@ h1 .wordmark,
 .btn-on-night:hover {
   background: rgba(255, 255, 255, 0.1);
 }
+
+/* Organizer draw board */
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
+.board-groups { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.board-group { border: 2px dashed var(--line); border-radius: 16px; padding: 10px; background: var(--surface-2); display: grid; gap: 8px; align-content: start; }
+.board-group.target { border-color: var(--ball); background: var(--ball-soft); cursor: pointer; }
+.board-group-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px; }
+.board-team { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); cursor: grab; }
+.board-team.on { border-color: var(--ball); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ball) 40%, transparent); }
+.board-warn { color: var(--coral); padding: 0 4px; }
+.board-add { display: grid; gap: 6px; margin-top: 4px; }
+.board-add .input { padding: 8px 10px; }
+.board-bracket { overflow-x: auto; }

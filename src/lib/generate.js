@@ -1,3 +1,4 @@
+import { BRAND } from '../brand';
 import { uid } from './ids';
 /* ------------------------------------------------------------------ */
 /* Helpers                                                            */
@@ -349,13 +350,55 @@ export function generateAllMatches(t) {
 }
 /** Regenerate one division, keeping other divisions' matches and renumbering everything. */
 export function regenerateDivision(t, divisionId) {
+    return regenerateDivisionWith(t, divisionId, (div) => {
+        const gen = generateDivision(div);
+        return { division: { ...div, pools: gen.pools }, matches: gen.matches };
+    });
+}
+/**
+ * Organizer-chosen groups: each group plays a round robin (at least BRAND.minGames
+ * games per team), then the top `advance` from each group go to the bracket.
+ * Other divisions are untouched; this division's results are cleared.
+ */
+export function setDivisionPools(t, divisionId, groups, advance) {
+    return regenerateDivisionWith(t, divisionId, (div) => {
+        const pools = groups
+            .filter((g) => g.teamIds.length > 0)
+            .map((g, i) => ({ id: g.id ?? uid('p'), name: poolName(i), teamIds: g.teamIds.slice() }));
+        const settings = {
+            ...div.settings,
+            format: 'pools_playoff',
+            poolCount: Math.max(1, pools.length),
+            advancePerPool: Math.max(1, advance ?? div.settings.advancePerPool ?? 2),
+        };
+        const matches = [];
+        for (const pool of pools) {
+            const n = pool.teamIds.length;
+            const cycles = n > 1 ? Math.max(settings.roundRobinCycles || 1, Math.ceil(BRAND.minGames / (n - 1))) : 1;
+            if (n > 1)
+                matches.push(...roundRobinMatches(div.id, pool.teamIds, 'pool', cycles, pool.id));
+        }
+        const minPool = pools.length ? Math.min(...pools.map((p) => p.teamIds.length)) : 0;
+        const adv = Math.max(1, Math.min(settings.advancePerPool, minPool || 1));
+        const qualifiers = adv * pools.length;
+        if (qualifiers >= 2) {
+            const entrants = Array.from({ length: qualifiers }, (_, i) => ({ kind: 'qualifier', rank: i + 1 }));
+            matches.push(...eliminationMatches(div.id, entrants, settings.playoffFormat, {
+                thirdPlace: settings.thirdPlaceMatch,
+                grandFinalReset: settings.grandFinalReset,
+            }));
+        }
+        return { division: { ...div, settings, pools, teamIds: pools.flatMap((p) => p.teamIds) }, matches };
+    });
+}
+function regenerateDivisionWith(t, divisionId, build) {
     const perDivision = [];
     const newDivisions = [];
     t.divisions.forEach((div, index) => {
         if (div.id === divisionId) {
-            const gen = generateDivision(div);
-            newDivisions.push({ ...div, pools: gen.pools });
-            perDivision.push({ index, drafts: gen.matches });
+            const out = build(div);
+            newDivisions.push(out.division);
+            perDivision.push({ index, drafts: out.matches });
         }
         else {
             newDivisions.push(div);
@@ -398,7 +441,7 @@ export function canAddLateTeam(t, divisionId) {
  * everyone there. New matches are spread across the early rounds so the team
  * gets called in soon, and are numbered after the existing ones.
  */
-export function addLateTeam(t, teamId) {
+export function addLateTeam(t, teamId, poolId) {
     const div = t.divisions.find((d) => d.teamIds.includes(teamId));
     if (!div || !canAddLateTeam(t, div.id))
         return t;
@@ -407,9 +450,8 @@ export function addLateTeam(t, teamId) {
         return t;
     let pools = div.pools;
     let opponents;
-    let poolId;
     if (div.settings.format === 'pools_playoff') {
-        const pool = pools.reduce((best, p) => (p.teamIds.length < best.teamIds.length ? p : best), pools[0]);
+        const pool = pools.find((p) => p.id === poolId) ?? pools.reduce((best, p) => (p.teamIds.length < best.teamIds.length ? p : best), pools[0]);
         poolId = pool.id;
         opponents = pool.teamIds.filter((id) => id !== teamId);
         pools = pools.map((p) => (p.id === pool.id ? { ...p, teamIds: [...p.teamIds, teamId] } : p));

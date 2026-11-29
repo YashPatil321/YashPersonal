@@ -10,7 +10,8 @@ import { quickDraw } from '../lib/quickDraw';
 import { remote } from '../lib/sync';
 import { FundraiserCard, raisedTotal } from '../components/Fundraiser';
 import { SignupTable } from '../components/SignupManager';
-import { DivisionsCard, EventCard, PlayersCard } from './Settings';
+import { DrawBoard } from '../components/DrawBoard';
+import { EventCard, PlayersCard } from './Settings';
 import { useStore } from '../state/store';
 import { useEventInfo } from '../state/useEventInfo';
 function useCopy() {
@@ -175,7 +176,7 @@ function DrawTab({ onSignups }) {
     return (_jsxs("div", { className: "stack", style: { gap: 14 }, children: [_jsxs("div", { className: `card publish-card ${published ? 'is-live' : ''}`, children: [_jsxs("div", { style: { minWidth: 0 }, children: [_jsx("div", { className: "eyebrow", children: published ? 'Published' : 'Draft' }), _jsx("h2", { style: { margin: '2px 0 4px' }, children: published ? 'Players can see the draw' : 'Only you can see this draw' }), _jsx("div", { className: "small muted", children: published
                                     ? 'Edits below show up for everyone right away.'
                                     : 'Check the courts, teams and matchups below, then publish. Registration closes when you do.' })] }), _jsxs("div", { className: "row", children: [published ? (_jsx("button", { className: "btn btn-ghost btn-sm", onClick: () => window.confirm('Hide the draw from players until you publish again?') && update((tt) => ({ ...tt, published: false, updatedAt: Date.now() })), children: "Hide from players" })) : (_jsx("button", { className: "btn btn-primary btn-lg", onClick: () => window.confirm('Publish the draw? Everyone will see the courts, teams and schedule, and registration closes.') &&
-                                    update((tt) => ({ ...tt, published: true, updatedAt: Date.now() })), children: "Publish to players" })), _jsxs("a", { className: "btn", href: "#/courts", children: [_jsx(LayoutGrid, { size: 16 }), " Courts"] })] })] }), note && _jsx("div", { className: "alert alert-ok small", children: note }), error && _jsx("div", { className: "alert alert-error small", children: error }), _jsx(EventCard, {}), _jsx(PlayersCard, {}), _jsx(DivisionsCard, {}), _jsx("div", { className: "row", children: _jsx("button", { className: "btn btn-ghost btn-sm", disabled: busy, onClick: () => void create(), children: "Start over from the sign-ups" }) })] }));
+                                    update((tt) => ({ ...tt, published: true, updatedAt: Date.now() })), children: "Publish to players" })), _jsxs("a", { className: "btn", href: "#/courts", children: [_jsx(LayoutGrid, { size: 16 }), " Courts"] })] })] }), note && _jsx("div", { className: "alert alert-ok small", children: note }), error && _jsx("div", { className: "alert alert-error small", children: error }), _jsx(DrawBoard, {}), _jsx(EventCard, {}), _jsx(PlayersCard, {}), _jsx("div", { className: "row", children: _jsx("button", { className: "btn btn-ghost btn-sm", disabled: busy, onClick: () => void create(), children: "Start over from the sign-ups" }) })] }));
 }
 function ShareTab() {
     const { sync } = useStore();
