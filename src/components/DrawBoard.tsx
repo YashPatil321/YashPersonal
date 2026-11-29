@@ -236,10 +236,6 @@ function DivisionBoard({
             <option value="double_elim">Double elimination</option>
           </select>
         </label>
-        <label className="check">
-          <input type="checkbox" checked={s.thirdPlaceMatch} onChange={(e) => rebuild(groups, advance, { thirdPlaceMatch: e.target.checked })} />
-          3rd-place match
-        </label>
         <label>
           Group games to
           <select className="input board-select" value={s.scoring.pointsToWin} onChange={(e) => setScoring('scoring', { pointsToWin: Number(e.target.value) })}>

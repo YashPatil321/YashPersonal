@@ -106,6 +106,8 @@ export interface Match {
   /** Play-order depth used for queueing (lower plays first). */
   depth: number;
   label?: string;
+  /** Pre-planned court and time slot (group games), so players know where and when ahead of time. */
+  plan?: { court: string; slot: number };
   a: SlotSource;
   b: SlotSource;
   /** True when one side is structurally a bye — never played. */
@@ -154,6 +156,8 @@ export interface Tournament {
   emptyGroups?: Record<string, string[]>;
   /** How the courts are laid out on site (e.g. tennis courts), each optionally reserved for one division first. */
   courtAreas?: CourtArea[];
+  /** Clock time the planned schedule starts, e.g. "11:00". */
+  scheduleStart?: string;
   createdAt: number;
   updatedAt: number;
 }

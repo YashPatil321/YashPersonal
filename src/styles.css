@@ -3286,3 +3286,8 @@ h1 .wordmark,
 @media (min-width: 700px) {
   .court-area.laid-out .grid-courts { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 370px); }
 }
+
+.plan-chip { background: var(--ball-soft); color: var(--ink); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.schedule-box { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 12px; border-radius: 12px; border: 2px solid var(--ball); background: var(--ball-soft); margin-bottom: 12px; }
+.schedule-box.warn { border-color: var(--coral); }
+.schedule-warn { color: var(--coral); }

@@ -1,4 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { slotTime } from '../lib/plan';
 import { teamName } from '../lib/tournament';
 import { TeamAvatars } from './ui';
 export function stageLabel(t, m) {
@@ -72,5 +73,5 @@ export function MatchCard({ t, r, onOpen, showDivision = true, extra, }) {
 }
 /** Compact one-line row used in long match lists. */
 export function MatchRow({ t, r, onOpen, right, }) {
-    return (_jsxs("div", { className: "list-row", onClick: () => onOpen(r), role: "button", tabIndex: 0, onKeyDown: (e) => e.key === 'Enter' && onOpen(r), children: [_jsxs("div", { children: [_jsxs("div", { className: "match-no", children: ["M", r.m.number] }), _jsx("div", { className: "tiny muted truncate", children: r.m.stage === 'pool' || r.m.stage === 'rr' ? `Round ${r.m.round}` : '' })] }), _jsxs("div", { className: "vs", children: [_jsx(TeamLine, { t: t, r: r, side: "a" }), _jsx(TeamLine, { t: t, r: r, side: "b" })] }), _jsxs("div", { className: "stack", style: { alignItems: 'flex-end', gap: 4 }, children: [_jsx(StatusBadge, { r: r }), right] })] }));
+    return (_jsxs("div", { className: "list-row", onClick: () => onOpen(r), role: "button", tabIndex: 0, onKeyDown: (e) => e.key === 'Enter' && onOpen(r), children: [_jsxs("div", { children: [_jsxs("div", { className: "match-no", children: ["M", r.m.number] }), _jsx("div", { className: "tiny muted truncate", children: r.m.stage === 'pool' || r.m.stage === 'rr' ? `Round ${r.m.round}` : '' })] }), _jsxs("div", { className: "vs", children: [_jsx(TeamLine, { t: t, r: r, side: "a" }), _jsx(TeamLine, { t: t, r: r, side: "b" })] }), _jsxs("div", { className: "stack", style: { alignItems: 'flex-end', gap: 4 }, children: [_jsx(StatusBadge, { r: r }), r.m.plan && r.m.status === 'pending' && (_jsxs("span", { className: "tiny bold plan-chip", children: [r.m.plan.court.replace(/^Court\s*/i, 'Court '), " \u00B7 ", slotTime(t, r.m.plan.slot)] })), right] })] }));
 }

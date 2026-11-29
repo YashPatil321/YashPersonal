@@ -1,3 +1,4 @@
+import { slotTime } from '../lib/plan';
 import type { ReactNode } from 'react';
 import type { ResolvedMatch } from '../lib/resolve';
 import { teamName } from '../lib/tournament';
@@ -150,6 +151,11 @@ export function MatchRow({
       </div>
       <div className="stack" style={{ alignItems: 'flex-end', gap: 4 }}>
         <StatusBadge r={r} />
+        {r.m.plan && r.m.status === 'pending' && (
+          <span className="tiny bold plan-chip">
+            {r.m.plan.court.replace(/^Court\s*/i, 'Court ')} · {slotTime(t, r.m.plan.slot)}
+          </span>
+        )}
         {right}
       </div>
     </div>
