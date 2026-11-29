@@ -61,7 +61,7 @@ export function Courts() {
       </div>
 
       {areas.map((area) => (
-      <div key={area.name} className="court-area">
+      <div key={area.name} className={`court-area ${areas.length > 1 ? 'laid-out' : ''}`}>
       {areas.length > 1 && (
         <div className="section-title court-area-title">
           <h2>{area.name}</h2>
