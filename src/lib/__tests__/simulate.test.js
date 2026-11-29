@@ -66,3 +66,23 @@ describe('court areas', () => {
         }
     });
 });
+describe('finals courts', () => {
+    it('semifinals and finals are played on the first two courts of the division area', () => {
+        const { t } = quickDraw(sampleRegistrations());
+        const half = Math.floor(t.courts.length / 2);
+        const laid = {
+            ...t,
+            courtAreas: [
+                { name: 'One', courts: t.courts.slice(0, half), divisionId: t.divisions[0].id },
+                { name: 'Two', courts: t.courts.slice(half), divisionId: t.divisions[1].id },
+            ],
+        };
+        const out = simulateAll(laid, seeded(9)).t;
+        const finals = Object.values(out.matches).filter((m) => m.finals && m.status === 'final');
+        expect(finals.length).toBeGreaterThan(0);
+        for (const m of finals) {
+            const area = laid.courtAreas.find((a) => a.divisionId === m.divisionId);
+            expect(area.courts.slice(0, 2)).toContain(m.court);
+        }
+    });
+});

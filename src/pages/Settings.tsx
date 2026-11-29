@@ -1,3 +1,4 @@
+import { finalsCourts } from '../lib/actions';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { toCSV } from '../lib/csv';
@@ -353,6 +354,19 @@ export function CourtLayoutCard() {
         Each area’s division gets first call on its courts. If it has no game ready, another division’s game can use the court so
         nothing sits empty.
       </p>
+      {areas.length > 0 && (
+        <p className="small" style={{ margin: '0 0 12px' }}>
+          <b>Semifinals &amp; finals:</b>{' '}
+          {t.divisions
+            .map((d) => {
+              const f = finalsCourts(t, d.id);
+              return f ? `${d.name} on ${f.map((c) => c.replace(/^Court\s*/i, '')).join(' & ')}` : null;
+            })
+            .filter(Boolean)
+            .join(' · ')}
+          , side by side.
+        </p>
+      )}
       {areas.length === 0 ? (
         <div className="small muted">No layout yet. Courts are filled in order with whatever game is next.</div>
       ) : (
