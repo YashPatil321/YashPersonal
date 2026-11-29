@@ -29,9 +29,26 @@ export function busyTeams(resolved: Resolved): Set<string> {
 /** Matches ready to be called to a court, in play order. */
 export function matchQueue(resolved: Resolved): QueueItem[] {
   const busy = busyTeams(resolved);
+  // Longest path first: a game that still has many rounds after it (a group of 5 early on,
+  // or a play-in game) goes ahead of one with few, so no division holds the courts up at the end.
+  const poolRounds = new Map<string, number>();
+  const bracket = new Map<string, { min: number; max: number }>();
+  for (const r of resolved.ordered) {
+    const m = r.m;
+    if (m.poolId) poolRounds.set(m.poolId, Math.max(poolRounds.get(m.poolId) ?? 0, m.round));
+    else {
+      const b = bracket.get(m.divisionId) ?? { min: m.depth, max: m.depth };
+      bracket.set(m.divisionId, { min: Math.min(b.min, m.depth), max: Math.max(b.max, m.depth) });
+    }
+  }
+  const after = (m: ResolvedMatch['m']) => {
+    const b = bracket.get(m.divisionId);
+    if (m.poolId) return (poolRounds.get(m.poolId) ?? m.round) - m.round + (b ? b.max - b.min + 1 : 0);
+    return b ? b.max - m.depth : 0;
+  };
   return resolved.ordered
     .filter((r) => r.ready && !r.stale && r.m.status === 'pending')
-    .sort((x, y) => x.m.depth - y.m.depth || x.m.number - y.m.number)
+    .sort((x, y) => after(y.m) - after(x.m) || x.m.depth - y.m.depth || x.m.number - y.m.number)
     .map((r) => ({ r, blocked: busy.has(r.a as string) || busy.has(r.b as string) }));
 }
 

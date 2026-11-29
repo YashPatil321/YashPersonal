@@ -352,7 +352,7 @@ function Dashboard() {
 
 /** Create the draw in one click, then review, edit and publish it. */
 function DrawTab({ onSignups }: { onSignups: () => void }) {
-  const { t, sync, replace, update } = useStore();
+  const { t, sync, replace, update, practice, startPractice } = useStore();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -416,7 +416,7 @@ function DrawTab({ onSignups }: { onSignups: () => void }) {
       <div className={`card publish-card ${published ? 'is-live' : ''}`}>
         <div style={{ minWidth: 0 }}>
           <div className="eyebrow">{published ? 'Published' : 'Draft'}</div>
-          <h2 style={{ margin: '2px 0 4px' }}>{published ? 'Players can see the draw' : 'Only you can see this draw'}</h2>
+          <h2 style={{ margin: '2px 0 4px' }}>{practice ? 'Practice copy of your draw' : published ? 'Players can see the draw' : 'Only you can see this draw'}</h2>
           <div className="small muted">
             {published
               ? 'Edits below show up for everyone right away.'
@@ -424,7 +424,7 @@ function DrawTab({ onSignups }: { onSignups: () => void }) {
           </div>
         </div>
         <div className="row">
-          {published ? (
+          {practice ? null : published ? (
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => window.confirm('Hide the draw from players until you publish again?') && update((tt) => ({ ...tt, published: false, updatedAt: Date.now() }))}
@@ -445,6 +445,17 @@ function DrawTab({ onSignups }: { onSignups: () => void }) {
           <a className="btn" href="#/courts">
             <LayoutGrid size={16} /> Courts
           </a>
+          {!practice && (
+            <button
+              className="btn"
+              onClick={() => {
+                startPractice();
+                window.scrollTo({ top: 0 });
+              }}
+            >
+              Practice run
+            </button>
+          )}
         </div>
       </div>
       {note && <div className="alert alert-ok small">{note}</div>}

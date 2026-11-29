@@ -5,6 +5,7 @@ import { diffTournament, remote } from '../lib/sync';
 import { DEFAULT_LIVE_URL } from '../config';
 const LS_TOURNAMENT = 'pbt.tournament.v1';
 const LS_SYNC = 'pbt.sync.v1';
+const LS_PRACTICE = 'pbt.practice.v1';
 const POLL_MS = 8000;
 const StoreContext = createContext(null);
 export function load(key) {
@@ -43,6 +44,13 @@ function initialSync() {
 }
 export function StoreProvider({ children }) {
     const [t, setT] = useState(() => load(LS_TOURNAMENT));
+    const [practice, setPracticeState] = useState(() => load(LS_PRACTICE));
+    const practiceRef = useRef(practice);
+    const setPractice = useCallback((p) => {
+        practiceRef.current = p;
+        setPracticeState(p);
+        save(LS_PRACTICE, p);
+    }, []);
     const [sync, setSync] = useState(initialSync);
     const [syncState, setSyncState] = useState({ status: sync ? 'connecting' : 'off' });
     const tRef = useRef(t);
@@ -167,6 +175,13 @@ export function StoreProvider({ children }) {
         void push();
     }, [push]);
     const update = useCallback((fn) => {
+        const p = practiceRef.current;
+        if (p) {
+            const next = fn(p.t);
+            if (next !== p.t)
+                setPractice({ ...p, t: next });
+            return;
+        }
         const prev = tRef.current;
         if (!prev)
             return;
@@ -175,8 +190,14 @@ export function StoreProvider({ children }) {
             return;
         commit(next);
         queue(prev, next);
-    }, [commit, queue]);
+    }, [commit, queue, setPractice]);
     const replace = useCallback((next) => {
+        const p = practiceRef.current;
+        if (p) {
+            if (next)
+                setPractice({ ...p, t: next });
+            return;
+        }
         commit(next);
         const cfg = syncRef.current;
         if (cfg && cfg.role === 'admin') {
@@ -184,7 +205,12 @@ export function StoreProvider({ children }) {
             engine.current.pendingFull = true;
             void push();
         }
-    }, [commit, push]);
+    }, [commit, push, setPractice]);
+    const startPractice = useCallback(() => {
+        const real = tRef.current;
+        if (real)
+            setPractice({ t: JSON.parse(JSON.stringify(real)), waves: 0 });
+    }, [setPractice]);
     const connect = useCallback(async (cfg, opts = {}) => {
         const e = engine.current;
         e.pendingFull = false;
@@ -232,11 +258,15 @@ export function StoreProvider({ children }) {
         setSyncState({ status: 'synced', lastSync: Date.now() });
         return message;
     }, [commit, push]);
-    const resolved = useMemo(() => (t ? resolveTournament(t) : null), [t]);
+    const shown = practice?.t ?? t;
+    const resolved = useMemo(() => (shown ? resolveTournament(shown) : null), [shown]);
     const isAdmin = !sync || sync.role === 'admin';
     const canScore = isAdmin || sync?.role === 'scorer';
     const value = {
-        t,
+        t: shown,
+        practice,
+        startPractice,
+        setPractice,
         resolved,
         sync,
         syncState,

@@ -28,6 +28,7 @@ import { Brackets, Standings } from './pages/Standings';
 import { TeamDetail, Teams } from './pages/Teams';
 import { useRoute } from './state/router';
 import { useStore } from './state/store';
+import { canSimulate, simulateAll, simulateWave } from './lib/simulate';
 import { useEventInfo } from './state/useEventInfo';
 
 export function App() {
@@ -39,6 +40,7 @@ export function App() {
   return (
     <>
       <Header />
+      <PracticeBar />
       <DraftBar />
       <main key={route.path}>
         <Page onLogin={() => setLogin(true)} />
@@ -61,9 +63,9 @@ export function App() {
 
 /** Organizers only: the draw is a draft until they publish it. */
 function DraftBar() {
-  const { t, isAdmin, update } = useStore();
+  const { t, isAdmin, update, practice } = useStore();
   const route = useRoute();
-  if (!t || !isAdmin || t.published === true || route.parts[0] === 'admin') return null;
+  if (!t || practice || !isAdmin || t.published === true || route.parts[0] === 'admin') return null;
   return (
     <div className="draft-bar" role="status">
       <span>
@@ -78,6 +80,49 @@ function DraftBar() {
       >
         Publish to players
       </button>
+    </div>
+  );
+}
+
+/** Practice run: a private copy of the draw you can play through. Nothing is saved online. */
+function PracticeBar() {
+  const { practice, setPractice, startPractice, resolved } = useStore();
+  if (!practice || !resolved) return null;
+  const { t, waves } = practice;
+  const total = resolved.ordered.filter((r) => !r.isBye && !r.notNeeded).length;
+  const played = resolved.ordered.filter((r) => r.m.status === 'final').length;
+  const more = canSimulate(t);
+  const mins = 11 * 60 + waves * (t.settings.minutesPerMatch || 20);
+  const clock = `${((Math.floor(mins / 60) + 11) % 12) + 1}:${String(mins % 60).padStart(2, '0')}${mins >= 12 * 60 ? 'pm' : 'am'}`;
+  return (
+    <div className="draft-bar practice-bar" role="status">
+      <span>
+        <b>Practice run.</b> <span className="practice-note">Only on this device. Your real draw and players aren’t affected.</span>{' '}
+        <span className="practice-stats">
+          {played}/{total} games · {t.courts.length} courts · clock ≈ <b>{clock}</b>
+        </span>
+      </span>
+      <span className="row" style={{ gap: 6, justifyContent: 'center' }}>
+        <button className="btn btn-sm" disabled={!more} onClick={() => setPractice({ t: simulateWave(t), waves: waves + 1 })}>
+          Play next round
+        </button>
+        <button
+          className="btn btn-sm"
+          disabled={!more}
+          onClick={() => {
+            const out = simulateAll(t);
+            setPractice({ t: out.t, waves: waves + out.waves });
+          }}
+        >
+          Play to the end
+        </button>
+        <button className="btn btn-sm" onClick={() => window.confirm('Start the practice over from your real draw?') && startPractice()}>
+          Start over
+        </button>
+        <button className="btn btn-sm btn-end" onClick={() => setPractice(null)}>
+          End practice
+        </button>
+      </span>
     </div>
   );
 }
