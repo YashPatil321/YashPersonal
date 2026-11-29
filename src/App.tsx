@@ -92,7 +92,8 @@ function PracticeBar() {
   const total = resolved.ordered.filter((r) => !r.isBye && !r.notNeeded).length;
   const played = resolved.ordered.filter((r) => r.m.status === 'final').length;
   const more = canSimulate(t);
-  const mins = 11 * 60 + waves * (t.settings.minutesPerMatch || 20);
+  const [sh, sm] = (t.scheduleStart ?? '11:00').split(':').map(Number);
+  const mins = sh * 60 + (sm || 0) + waves * (t.settings.minutesPerMatch || 20);
   const clock = `${((Math.floor(mins / 60) + 11) % 12) + 1}:${String(mins % 60).padStart(2, '0')}${mins >= 12 * 60 ? 'pm' : 'am'}`;
   return (
     <div className="draft-bar practice-bar" role="status">

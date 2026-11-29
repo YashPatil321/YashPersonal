@@ -47,7 +47,8 @@ function PracticeBar() {
     const total = resolved.ordered.filter((r) => !r.isBye && !r.notNeeded).length;
     const played = resolved.ordered.filter((r) => r.m.status === 'final').length;
     const more = canSimulate(t);
-    const mins = 11 * 60 + waves * (t.settings.minutesPerMatch || 20);
+    const [sh, sm] = (t.scheduleStart ?? '11:00').split(':').map(Number);
+    const mins = sh * 60 + (sm || 0) + waves * (t.settings.minutesPerMatch || 20);
     const clock = `${((Math.floor(mins / 60) + 11) % 12) + 1}:${String(mins % 60).padStart(2, '0')}${mins >= 12 * 60 ? 'pm' : 'am'}`;
     return (_jsxs("div", { className: "draft-bar practice-bar", role: "status", children: [_jsxs("span", { children: [_jsx("b", { children: "Practice run." }), " ", _jsx("span", { className: "practice-note", children: "Only on this device. Your real draw and players aren\u2019t affected." }), ' ', _jsxs("span", { className: "practice-stats", children: [played, "/", total, " games \u00B7 ", t.courts.length, " courts \u00B7 clock \u2248 ", _jsx("b", { children: clock })] })] }), _jsxs("span", { className: "row", style: { gap: 6, justifyContent: 'center' }, children: [_jsx("button", { className: "btn btn-sm", disabled: !more, onClick: () => setPractice({ t: simulateWave(t), waves: waves + 1 }), children: "Play next round" }), _jsx("button", { className: "btn btn-sm", disabled: !more, onClick: () => {
                             const out = simulateAll(t);
