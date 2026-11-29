@@ -3261,3 +3261,7 @@ h1 .wordmark,
 .board-options label { display: inline-flex; align-items: center; gap: 6px; }
 .board-adv { display: flex; align-items: center; gap: 6px; padding: 0 4px; }
 .board-picked { position: sticky; top: 72px; z-index: 5; display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+
+.board-new { place-items: center; align-content: center; min-height: 120px; color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
+.board-new:hover { border-color: var(--ball); background: var(--ball-soft); }
+.board-group.fresh { border-color: var(--ball); background: var(--ball-soft); }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { addLateTeam, advanceOf, canAddLateTeam, setDivisionPools } from '../lib/generate';
 import { uid } from '../lib/ids';
@@ -38,7 +38,12 @@ export function DrawBoard() {
     const have = new Set(real.flatMap((g) => (g.teamIds.length ? [g.id] : [])));
     return [...real, ...(extra[div.id] ?? []).filter((id) => !have.has(id)).map((id) => ({ id, teamIds: [] }))];
   };
-  const addEmpty = (divisionId: string) => setExtra((x) => ({ ...x, [divisionId]: [...(x[divisionId] ?? []), uid('p')] }));
+  const [fresh, setFresh] = useState<string | null>(null);
+  const addEmpty = (divisionId: string) => {
+    const id = uid('p');
+    setExtra((x) => ({ ...x, [divisionId]: [...(x[divisionId] ?? []), id] }));
+    setFresh(id);
+  };
   const dropEmpty = (divisionId: string, groupId: string) => setExtra((x) => ({ ...x, [divisionId]: (x[divisionId] ?? []).filter((id) => id !== groupId) }));
 
   /** Move a team to a group, possibly in another division. */
@@ -73,7 +78,7 @@ export function DrawBoard() {
         </div>
       )}
       {t.divisions.map((div) => (
-        <DivisionBoard key={div.id} t={t} div={div} groups={boardGroups(div)} addEmpty={() => addEmpty(div.id)} dropEmpty={(id) => dropEmpty(div.id, id)} update={update} rd={resolved.divisions[div.id]} picked={picked} setPicked={setPicked} move={move} />
+        <DivisionBoard key={div.id} t={t} div={div} groups={boardGroups(div)} fresh={fresh} addEmpty={() => addEmpty(div.id)} dropEmpty={(id) => dropEmpty(div.id, id)} update={update} rd={resolved.divisions[div.id]} picked={picked} setPicked={setPicked} move={move} />
       ))}
     </div>
   );
@@ -83,6 +88,7 @@ function DivisionBoard({
   t,
   div,
   groups,
+  fresh,
   addEmpty,
   dropEmpty,
   rd,
@@ -94,6 +100,7 @@ function DivisionBoard({
   t: Tournament;
   div: Division;
   groups: Group[];
+  fresh: string | null;
   addEmpty: () => void;
   dropEmpty: (groupId: string) => void;
   rd: Parameters<typeof Bracket>[0]['rd'] | undefined;
@@ -103,6 +110,10 @@ function DivisionBoard({
   move: (teamId: string, divisionId: string, groupId: string) => void;
 }) {
   const [adding, setAdding] = useState<Record<string, { p1: string; p2: string }>>({});
+  const freshRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (fresh && groups.some((g) => g.id === fresh)) freshRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [fresh, groups.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const started = playedIn(t, div.id);
   const advance = div.settings.advancePerPool || 2;
   const letter = (i: number) => String.fromCharCode(65 + i);
@@ -204,8 +215,8 @@ function DivisionBoard({
               − Group
             </button>
           )}
-          <button className="btn btn-sm" onClick={addGroup}>
-            <Plus size={14} /> Group
+          <button className="btn btn-sm btn-primary" onClick={addGroup}>
+            <Plus size={14} /> Add a group
           </button>
         </div>
       </div>
@@ -264,7 +275,8 @@ function DivisionBoard({
         {groups.map((g, gi) => (
           <div
             key={g.id}
-            className={`board-group ${picked && !g.teamIds.includes(picked.teamId) ? 'target' : ''}`}
+            ref={g.id === fresh ? freshRef : undefined}
+            className={`board-group ${g.id === fresh && !g.teamIds.length ? 'fresh' : ''} ${picked && !g.teamIds.includes(picked.teamId) ? 'target' : ''}`}
             onClick={() => picked && move(picked.teamId, div.id, g.id)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
@@ -360,6 +372,11 @@ function DivisionBoard({
             </div>
           </div>
         ))}
+        <button type="button" className="board-group board-new" onClick={addGroup}>
+          <Plus size={22} />
+          <b>Add a group</b>
+          <span className="tiny muted">Then tap teams to move them in</span>
+        </button>
       </div>
 
       <h3 style={{ margin: '18px 0 8px' }}>Bracket</h3>
