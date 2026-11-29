@@ -306,9 +306,7 @@ export function generateDivision(division: Division): GeneratedDivision {
       for (const pool of pools) {
         matches.push(...roundRobinMatches(id, pool.teamIds, 'pool', settings.roundRobinCycles, pool.id));
       }
-      const minPool = Math.min(...pools.map((p) => p.teamIds.length));
-      const advance = Math.max(1, Math.min(settings.advancePerPool, minPool));
-      const qualifiers = advance * pools.length;
+      const qualifiers = pools.reduce((n, p) => n + advanceOf(settings, p), 0);
       if (qualifiers >= 2) {
         const entrants: SlotSource[] = Array.from({ length: qualifiers }, (_, i) => ({
           kind: 'qualifier',
@@ -331,8 +329,15 @@ export function clampPoolCount(teamCount: number, requested: number): number {
   return Math.max(1, Math.min(requested || 1, maxPools));
 }
 
+/** How many teams advance from one group (its own setting, else the division's), never more than it has. */
+export function advanceOf(settings: Pick<Division['settings'], 'advancePerPool' | 'advanceByPool'>, pool: Pool): number {
+  const want = settings.advanceByPool?.[pool.id] ?? settings.advancePerPool ?? 2;
+  return Math.max(1, Math.min(want, pool.teamIds.length || 1));
+}
+
 /** Number of qualifiers a pools+playoff division will produce. */
 export function qualifierCount(division: Division): number {
+  if (division.pools.length) return division.pools.reduce((n, p) => n + advanceOf(division.settings, p), 0);
   const n = division.teamIds.length;
   const pools = clampPoolCount(n, division.settings.poolCount);
   const minPool = Math.floor(n / pools);
@@ -479,18 +484,25 @@ export function regenerateDivision(t: Tournament, divisionId: string): Tournamen
 export function setDivisionPools(
   t: Tournament,
   divisionId: string,
-  groups: Array<{ id?: string; teamIds: string[] }>,
+  groups: Array<{ id?: string; teamIds: string[]; advance?: number }>,
   advance?: number,
 ): Tournament {
   return regenerateDivisionWith(t, divisionId, (div) => {
     const pools: Pool[] = groups
       .filter((g) => g.teamIds.length > 0)
       .map((g, i) => ({ id: g.id ?? uid('p'), name: poolName(i), teamIds: g.teamIds.slice() }));
+    const byPool: Record<string, number> = {};
+    groups.filter((g) => g.teamIds.length > 0).forEach((g, i) => {
+      const prev = g.id ? div.settings.advanceByPool?.[g.id] : undefined;
+      const n = g.advance ?? prev;
+      if (n) byPool[pools[i].id] = n;
+    });
     const settings = {
       ...div.settings,
       format: 'pools_playoff' as const,
       poolCount: Math.max(1, pools.length),
       advancePerPool: Math.max(1, advance ?? div.settings.advancePerPool ?? 2),
+      advanceByPool: byPool,
     };
     const matches: Draft[] = [];
     for (const pool of pools) {
@@ -498,9 +510,7 @@ export function setDivisionPools(
       const cycles = n > 1 ? Math.max(settings.roundRobinCycles || 1, Math.ceil(BRAND.minGames / (n - 1))) : 1;
       if (n > 1) matches.push(...roundRobinMatches(div.id, pool.teamIds, 'pool', cycles, pool.id));
     }
-    const minPool = pools.length ? Math.min(...pools.map((p) => p.teamIds.length)) : 0;
-    const adv = Math.max(1, Math.min(settings.advancePerPool, minPool || 1));
-    const qualifiers = adv * pools.length;
+    const qualifiers = pools.reduce((n, p) => n + advanceOf(settings, p), 0);
     if (qualifiers >= 2) {
       const entrants: SlotSource[] = Array.from({ length: qualifiers }, (_, i) => ({ kind: 'qualifier', rank: i + 1 }));
       matches.push(

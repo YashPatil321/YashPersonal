@@ -1,3 +1,4 @@
+import { advanceOf } from '../lib/generate';
 import { useState } from 'react';
 import { Bracket } from '../components/Bracket';
 import { Podium, StandingsTable } from '../components/Standings';
@@ -78,7 +79,9 @@ export function Standings() {
       {division.settings.format === 'pools_playoff' && (
         <>
           <p className="muted small">
-            Top {advance} from each pool advance to the playoffs. Ties are broken by head-to-head, then point
+            {division.settings.advanceByPool && Object.keys(division.settings.advanceByPool).length
+              ? 'The top teams from each pool (shown in each table) advance to the playoffs.'
+              : `Top ${advance} from each pool advance to the playoffs.`} Ties are broken by head-to-head, then point
             differential, then points scored.
             {!rd.poolsComplete && ' Playoff seeding locks in once every pool match is final.'}
           </p>
@@ -89,7 +92,7 @@ export function Standings() {
                 <StandingsTable
                   t={t}
                   rows={rd.poolStandings[p.id] ?? []}
-                  advancing={rd.poolsComplete ? 0 : advance}
+                  advancing={rd.poolsComplete ? 0 : advanceOf(division.settings, p)}
                   qualified={rd.poolsComplete ? rd.qualified : undefined}
                 />
               </div>

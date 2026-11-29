@@ -44,6 +44,8 @@ export interface DivisionSettings {
   finalsScoring?: ScoringRules;
   poolCount: number;
   advancePerPool: number;
+  /** Per-group override of how many advance (pool id -> count). */
+  advanceByPool?: Record<string, number>;
   playoffFormat: 'single_elim' | 'double_elim';
   thirdPlaceMatch: boolean;
   grandFinalReset: boolean;
