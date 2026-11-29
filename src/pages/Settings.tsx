@@ -1,3 +1,4 @@
+import { clearPlan, planGroupGames, slotTime, unplannedGroupGames } from '../lib/plan';
 import { finalsCourts } from '../lib/actions';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
@@ -367,6 +368,7 @@ export function CourtLayoutCard() {
           , side by side.
         </p>
       )}
+      <GroupScheduleBox />
       {areas.length === 0 ? (
         <div className="small muted">No layout yet. Courts are filled in order with whatever game is next.</div>
       ) : (
@@ -405,6 +407,48 @@ export function CourtLayoutCard() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Plan every group game onto a court and a time, so it can be posted ahead of time. */
+function GroupScheduleBox() {
+  const { t, update } = useStore();
+  if (!t) return null;
+  const pool = Object.values(t.matches).filter((m) => m.stage === 'pool' || m.stage === 'rr');
+  const planned = pool.filter((m) => m.plan);
+  const missing = unplannedGroupGames(t);
+  const last = planned.length ? Math.max(...planned.map((m) => m.plan!.slot)) : 0;
+  return (
+    <div className={`schedule-box ${missing ? 'warn' : ''}`}>
+      <div style={{ minWidth: 0 }}>
+        <b>Group game schedule</b>
+        <div className="small muted">
+          {planned.length
+            ? `${planned.length} group games have a set court and time, ${slotTime(t, 0)} to ${slotTime(t, last)}. Players see theirs on their team page.`
+            : 'Give every group game a court and a start time, so players know where and when without announcements.'}
+          {missing > 0 && <b className="schedule-warn"> {missing} group games aren’t scheduled (the groups changed). Redo the schedule.</b>}
+        </div>
+      </div>
+      <div className="row">
+        <label className="small">
+          Start{' '}
+          <input
+            className="input board-select"
+            type="time"
+            defaultValue={t.scheduleStart ?? '11:00'}
+            onBlur={(e) => e.target.value && update((tt) => ({ ...tt, scheduleStart: e.target.value, updatedAt: Date.now() }))}
+          />
+        </label>
+        <button className="btn btn-sm btn-primary" onClick={() => update((tt) => planGroupGames(tt))}>
+          {planned.length ? 'Redo schedule' : 'Schedule group games'}
+        </button>
+        {planned.length > 0 && (
+          <button className="btn btn-sm btn-ghost" onClick={() => window.confirm('Remove the set courts and times?') && update((tt) => clearPlan(tt))}>
+            Clear
+          </button>
+        )}
+      </div>
     </div>
   );
 }

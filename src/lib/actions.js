@@ -60,8 +60,15 @@ export function finalsCourts(t, divisionId) {
     return area?.courts.slice(0, 2);
 }
 export function nextMatchForCourt(t, resolved, court) {
-    const open = matchQueue(resolved).filter((q) => {
-        if (q.blocked)
+    const queue = matchQueue(resolved);
+    // Planned games stay on their court, in planned order (earliest one whose teams are free).
+    const planned = queue
+        .filter((q) => q.r.m.plan?.court === court)
+        .sort((x, y) => x.r.m.plan.slot - y.r.m.plan.slot);
+    if (planned.length)
+        return planned.find((q) => !q.blocked)?.r;
+    const open = queue.filter((q) => {
+        if (q.blocked || q.r.m.plan)
             return false;
         const feature = q.r.m.finals ? finalsCourts(t, q.r.m.divisionId) : undefined;
         return !feature || feature.includes(court);

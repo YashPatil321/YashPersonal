@@ -1,4 +1,5 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { clearPlan, planGroupGames, slotTime, unplannedGroupGames } from '../lib/plan';
 import { finalsCourts } from '../lib/actions';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
@@ -145,7 +146,20 @@ export function CourtLayoutCard() {
                         return f ? `${d.name} on ${f.map((c) => c.replace(/^Court\s*/i, '')).join(' & ')}` : null;
                     })
                         .filter(Boolean)
-                        .join(' · '), ", side by side."] })), areas.length === 0 ? (_jsx("div", { className: "small muted", children: "No layout yet. Courts are filled in order with whatever game is next." })) : (_jsx("div", { className: "layout-map", children: areas.map((a, i) => (_jsxs("div", { className: `layout-area ${a.courts.length < 4 ? 'half' : ''}`, children: [_jsxs("div", { className: "layout-area-head", children: [_jsx("input", { className: "input layout-name", defaultValue: a.name, "aria-label": "Area name", onBlur: (e) => setAreas(areas.map((x, j) => (j === i ? { ...x, name: e.target.value.trim() || x.name } : x))) }), _jsxs("select", { className: "input board-select", value: a.divisionId ?? '', "aria-label": `Who plays on ${a.name}`, onChange: (e) => setAreas(areas.map((x, j) => (j === i ? { ...x, divisionId: e.target.value || undefined } : x))), children: [_jsx("option", { value: "", children: "Anyone" }), t.divisions.map((d) => (_jsx("option", { value: d.id, children: d.name }, d.id)))] })] }), _jsx("div", { className: "layout-courts", children: a.courts.map((c) => (_jsx("div", { className: "layout-court", children: c.replace(/^Court\s*/i, '') }, c))) })] }, i))) }))] }));
+                        .join(' · '), ", side by side."] })), _jsx(GroupScheduleBox, {}), areas.length === 0 ? (_jsx("div", { className: "small muted", children: "No layout yet. Courts are filled in order with whatever game is next." })) : (_jsx("div", { className: "layout-map", children: areas.map((a, i) => (_jsxs("div", { className: `layout-area ${a.courts.length < 4 ? 'half' : ''}`, children: [_jsxs("div", { className: "layout-area-head", children: [_jsx("input", { className: "input layout-name", defaultValue: a.name, "aria-label": "Area name", onBlur: (e) => setAreas(areas.map((x, j) => (j === i ? { ...x, name: e.target.value.trim() || x.name } : x))) }), _jsxs("select", { className: "input board-select", value: a.divisionId ?? '', "aria-label": `Who plays on ${a.name}`, onChange: (e) => setAreas(areas.map((x, j) => (j === i ? { ...x, divisionId: e.target.value || undefined } : x))), children: [_jsx("option", { value: "", children: "Anyone" }), t.divisions.map((d) => (_jsx("option", { value: d.id, children: d.name }, d.id)))] })] }), _jsx("div", { className: "layout-courts", children: a.courts.map((c) => (_jsx("div", { className: "layout-court", children: c.replace(/^Court\s*/i, '') }, c))) })] }, i))) }))] }));
+}
+/** Plan every group game onto a court and a time, so it can be posted ahead of time. */
+function GroupScheduleBox() {
+    const { t, update } = useStore();
+    if (!t)
+        return null;
+    const pool = Object.values(t.matches).filter((m) => m.stage === 'pool' || m.stage === 'rr');
+    const planned = pool.filter((m) => m.plan);
+    const missing = unplannedGroupGames(t);
+    const last = planned.length ? Math.max(...planned.map((m) => m.plan.slot)) : 0;
+    return (_jsxs("div", { className: `schedule-box ${missing ? 'warn' : ''}`, children: [_jsxs("div", { style: { minWidth: 0 }, children: [_jsx("b", { children: "Group game schedule" }), _jsxs("div", { className: "small muted", children: [planned.length
+                                ? `${planned.length} group games have a set court and time, ${slotTime(t, 0)} to ${slotTime(t, last)}. Players see theirs on their team page.`
+                                : 'Give every group game a court and a start time, so players know where and when without announcements.', missing > 0 && _jsxs("b", { className: "schedule-warn", children: [" ", missing, " group games aren\u2019t scheduled (the groups changed). Redo the schedule."] })] })] }), _jsxs("div", { className: "row", children: [_jsxs("label", { className: "small", children: ["Start", ' ', _jsx("input", { className: "input board-select", type: "time", defaultValue: t.scheduleStart ?? '11:00', onBlur: (e) => e.target.value && update((tt) => ({ ...tt, scheduleStart: e.target.value, updatedAt: Date.now() })) })] }), _jsx("button", { className: "btn btn-sm btn-primary", onClick: () => update((tt) => planGroupGames(tt)), children: planned.length ? 'Redo schedule' : 'Schedule group games' }), planned.length > 0 && (_jsx("button", { className: "btn btn-sm btn-ghost", onClick: () => window.confirm('Remove the set courts and times?') && update((tt) => clearPlan(tt)), children: "Clear" }))] })] }));
 }
 export function DivisionsCard() {
     const { t, resolved, update } = useStore();

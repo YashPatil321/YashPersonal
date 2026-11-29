@@ -1,3 +1,4 @@
+import { slotTime } from '../lib/plan';
 import { useMemo, useState } from 'react';
 import { matchQueue, waitEstimates } from '../lib/actions';
 import { teamMatches, teamRecord } from '../lib/resolve';
@@ -183,6 +184,11 @@ export function TeamDetail({ teamId }: { teamId: string }) {
                       r.m.status === 'live' ? (
                         <div className="match-meta">
                           <span className="badge badge-live">Playing now{r.m.court ? ` on ${r.m.court}` : ''}</span>
+                        </div>
+                      ) : r.m.plan && r.m.status === 'pending' ? (
+                        <div className="match-meta">
+                          <span className="badge badge-accent">{r.m.plan.court}</span>
+                          <span>about {slotTime(t, r.m.plan.slot)}</span>
                         </div>
                       ) : pos >= 0 ? (
                         <div className="match-meta">
