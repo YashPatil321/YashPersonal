@@ -300,6 +300,89 @@ export function EventCard() {
 
 /* ------------------------------------------------------------------ */
 
+/** Split the courts into tennis-court-sized areas of 4 (the leftover is a half court). */
+export function tennisLayout(t: Tournament): NonNullable<Tournament['courtAreas']> {
+  const areas: NonNullable<Tournament['courtAreas']> = [];
+  for (let i = 0; i < t.courts.length; i += 4) {
+    const courts = t.courts.slice(i, i + 4);
+    areas.push({ name: courts.length === 4 ? `Tennis Court ${areas.length + 1}` : 'Half court', courts });
+  }
+  // Smaller division (Adults) gets Tennis Court 1; the bigger one gets the rest (Tennis Court 2 and the half court).
+  const divs = [...t.divisions].sort((a, b) => a.teamIds.length - b.teamIds.length);
+  areas.forEach((a, i) => {
+    const d = divs.length > 1 ? (i === 0 ? divs[0] : divs[divs.length - 1]) : divs[0];
+    if (d) a.divisionId = d.id;
+  });
+  return areas;
+}
+
+/** Where the courts are on site, and which division plays where first. */
+export function CourtLayoutCard() {
+  const { t, update } = useStore();
+  if (!t) return null;
+  const areas = t.courtAreas ?? [];
+  const setAreas = (courtAreas: Tournament['courtAreas']) => update((tt) => ({ ...tt, courtAreas, updatedAt: Date.now() }));
+  return (
+    <div className="card">
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0 }}>Court layout</h2>
+        <div className="row">
+          <button className="btn btn-sm" onClick={() => setAreas(tennisLayout(t))}>
+            {areas.length ? 'Reset to tennis courts' : 'Set up as tennis courts'}
+          </button>
+          {areas.length > 0 && (
+            <button className="btn btn-sm btn-ghost" onClick={() => setAreas(undefined)}>
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="small muted" style={{ margin: '6px 0 12px' }}>
+        Each area’s division gets first call on its courts. If it has no game ready, another division’s game can use the court so
+        nothing sits empty.
+      </p>
+      {areas.length === 0 ? (
+        <div className="small muted">No layout yet. Courts are filled in order with whatever game is next.</div>
+      ) : (
+        <div className="layout-map">
+          {areas.map((a, i) => (
+            <div key={i} className={`layout-area ${a.courts.length < 4 ? 'half' : ''}`}>
+              <div className="layout-area-head">
+                <input
+                  className="input layout-name"
+                  defaultValue={a.name}
+                  aria-label="Area name"
+                  onBlur={(e) => setAreas(areas.map((x, j) => (j === i ? { ...x, name: e.target.value.trim() || x.name } : x)))}
+                />
+                <select
+                  className="input board-select"
+                  value={a.divisionId ?? ''}
+                  aria-label={`Who plays on ${a.name}`}
+                  onChange={(e) => setAreas(areas.map((x, j) => (j === i ? { ...x, divisionId: e.target.value || undefined } : x)))}
+                >
+                  <option value="">Anyone</option>
+                  {t.divisions.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="layout-courts">
+                {a.courts.map((c) => (
+                  <div key={c} className="layout-court">
+                    {c.replace(/^Court\s*/i, '')}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function DivisionsCard() {
   const { t, resolved, update } = useStore();
   const [adding, setAdding] = useState<Record<string, { p1: string; p2: string }>>({});

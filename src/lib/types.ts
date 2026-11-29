@@ -152,9 +152,18 @@ export interface Tournament {
   published?: boolean;
   /** Empty groups the organizer added on the draw board, waiting for teams (division id -> group ids). */
   emptyGroups?: Record<string, string[]>;
+  /** How the courts are laid out on site (e.g. tennis courts), each optionally reserved for one division first. */
+  courtAreas?: CourtArea[];
   createdAt: number;
   updatedAt: number;
 }
 
 export const BYE = 'BYE' as const;
 export type SlotValue = ID | typeof BYE | null;
+
+export interface CourtArea {
+  name: string;
+  courts: string[];
+  /** Division that gets first call on these courts; others use them only when it has nothing ready. */
+  divisionId?: string;
+}

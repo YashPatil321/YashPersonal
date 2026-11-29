@@ -13,7 +13,7 @@ import { FundraiserCard, raisedTotal } from '../components/Fundraiser';
 import type { EventInfo } from '../state/useEventInfo';
 import { SignupTable } from '../components/SignupManager';
 import { DrawBoard } from '../components/DrawBoard';
-import { EventCard, PlayersCard } from './Settings';
+import { EventCard, PlayersCard, CourtLayoutCard } from './Settings';
 import { useStore } from '../state/store';
 import { useEventInfo } from '../state/useEventInfo';
 
@@ -462,6 +462,7 @@ function DrawTab({ onSignups }: { onSignups: () => void }) {
       {error && <div className="alert alert-error small">{error}</div>}
       <DrawBoard />
       <EventCard />
+      <CourtLayoutCard />
       <PlayersCard />
       <div className="row">
         <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void create()}>
