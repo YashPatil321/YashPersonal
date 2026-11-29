@@ -1,4 +1,4 @@
-import { bracketSeedOrder, nextPow2 } from './generate';
+import { bracketSeedOrder, nextPow2, advanceOf } from './generate';
 import { rulesForMatch, winnerFromGames } from './scoring';
 import { BYE } from './types';
 const isTeam = (v) => v !== null && v !== BYE;
@@ -96,13 +96,19 @@ function perGame(n, d) {
  * Then nudge first-round pairings so teams from the same pool don't meet immediately.
  */
 export function seedQualifiers(division, standings, advance) {
+    void advance;
+    const take = (p) => advanceOf(division.settings, p);
+    const most = Math.max(0, ...division.pools.map(take));
     const pools = division.pools;
     const seedIndex = new Map(division.teamIds.map((id, i) => [id, i]));
     const poolOf = new Map();
     pools.forEach((p) => p.teamIds.forEach((id) => poolOf.set(id, p.id)));
     const ordered = [];
-    for (let tier = 0; tier < advance; tier++) {
-        const tierRows = pools.map((p) => standings[p.id]?.[tier]).filter((r) => !!r);
+    for (let tier = 0; tier < most; tier++) {
+        const tierRows = pools
+            .filter((p) => tier < take(p))
+            .map((p) => standings[p.id]?.[tier])
+            .filter((r) => !!r);
         tierRows.sort((x, y) => perGame(y.wins, y.played) - perGame(x.wins, x.played) ||
             perGame(y.diff, y.played) - perGame(x.diff, x.played) ||
             perGame(y.pointsFor, y.played) - perGame(x.pointsFor, x.played) ||
@@ -371,10 +377,11 @@ function computePlacements(rd, advance) {
     if (division.settings.format === 'pools_playoff' && rd.poolsComplete) {
         const placed = new Set(placements.flatMap((p) => p.teamIds));
         const maxPoolSize = Math.max(...division.pools.map((p) => p.teamIds.length));
-        for (let tier = advance; tier < maxPoolSize; tier++) {
+        for (let tier = 0; tier < maxPoolSize; tier++) {
             const teams = division.pools
                 .map((p) => rd.poolStandings[p.id]?.[tier]?.teamId)
-                .filter((id) => !!id && !placed.has(id));
+                .filter((id) => !!id && !placed.has(id) && !rd.qualified.has(id));
+            void advance;
             if (teams.length) {
                 placements.push({ place, teamIds: teams });
                 place += teams.length;

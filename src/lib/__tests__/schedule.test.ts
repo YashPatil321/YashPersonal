@@ -163,3 +163,20 @@ describe('setDivisionPools', () => {
     expect(after.divisions[0].pools.find((p) => p.id === target)!.teamIds).toContain('late');
   });
 });
+
+describe('per-group advancing', () => {
+  it('lets one group send more teams to the bracket', () => {
+    let t = make([{ n: 12, settings: {} }], 6);
+    const d0 = t.divisions[0];
+    t = setDivisionPools(t, d0.id, d0.pools.map((p, i) => ({ id: p.id, teamIds: p.teamIds, advance: i === 0 ? 3 : 1 })), 1);
+    const d = t.divisions[0];
+    const expected = d.pools.reduce((n, _p, i) => n + (i === 0 ? 3 : 1), 0);
+    // finish every pool match
+    for (const m of Object.values(t.matches)) if (m.stage === 'pool') t = finishMatch(t, m.id, [{ a: 11, b: 5 }]);
+    const r = resolveTournament(t).divisions[d.id];
+    expect(r.poolsComplete).toBe(true);
+    expect(r.qualifiers.length).toBe(expected);
+    const fromFirst = r.qualifiers.filter((id) => d.pools[0].teamIds.includes(id)).length;
+    expect(fromFirst).toBe(3);
+  });
+});

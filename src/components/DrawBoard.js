@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { addLateTeam, canAddLateTeam, setDivisionPools } from '../lib/generate';
+import { addLateTeam, advanceOf, canAddLateTeam, setDivisionPools } from '../lib/generate';
 import { uid } from '../lib/ids';
 import { averageRating, distinctTeamNames, teamDisplayName } from '../lib/registrations';
 import { useStore } from '../state/store';
@@ -9,40 +9,72 @@ import { Bracket } from './Bracket';
 /** Groups as the board shows them: a round-robin division is one big group. */
 function groupsOf(div) {
     if (div.settings.format === 'pools_playoff' && div.pools.length)
-        return div.pools.map((p) => ({ id: p.id, teamIds: p.teamIds.slice() }));
+        return div.pools.map((p) => ({ id: p.id, teamIds: p.teamIds.slice(), advance: div.settings.advanceByPool?.[p.id] }));
     return [{ id: 'all', teamIds: div.teamIds.slice() }];
 }
+const toPools = (groups) => groups.map((g) => ({ id: g.id === 'all' ? undefined : g.id, teamIds: g.teamIds, advance: g.advance }));
+const playedIn = (t, divisionId) => Object.values(t.matches).some((m) => m.divisionId === divisionId && m.status !== 'pending');
 /**
  * The organizer's visual draw: every division's groups as columns of team cards,
- * with the bracket those groups feed right underneath. Tap a team, then tap a group
- * to move it (or drag on a computer); add teams, add groups, pick how many advance.
+ * with the bracket those groups feed underneath. Tap a team, then any group (in any
+ * division) to move it, or drag on a computer. Each group sets how many advance;
+ * each division sets its playoff format and scoring.
  */
 export function DrawBoard() {
     const { t, resolved, update } = useStore();
+    const [picked, setPicked] = useState(null);
     if (!t || !resolved)
         return null;
-    return (_jsx("div", { className: "stack", style: { gap: 14 }, children: t.divisions.map((div) => (_jsx(DivisionBoard, { t: t, div: div, update: update, rd: resolved.divisions[div.id] }, div.id))) }));
+    /** Move a team to a group, possibly in another division. */
+    const move = (teamId, toDivisionId, toGroupId) => {
+        const from = t.divisions.find((d) => d.teamIds.includes(teamId));
+        const to = t.divisions.find((d) => d.id === toDivisionId);
+        setPicked(null);
+        if (!from || !to)
+            return;
+        if (from.id === to.id && groupsOf(from).find((g) => g.teamIds.includes(teamId))?.id === toGroupId)
+            return;
+        const touched = [...new Set([from.id, to.id])].filter((id) => playedIn(t, id)).map((id) => t.divisions.find((d) => d.id === id).name);
+        if (touched.length && !window.confirm(`Games have been played in ${touched.join(' and ')}. Moving this team clears those scores. Continue?`))
+            return;
+        update((tt) => {
+            const src = tt.divisions.find((d) => d.id === from.id);
+            let next = tt;
+            if (src.id === to.id) {
+                const groups = groupsOf(src).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds.filter((id) => id !== teamId), teamId] : g.teamIds.filter((id) => id !== teamId) }));
+                return setDivisionPools(next, src.id, toPools(groups), src.settings.advancePerPool);
+            }
+            next = setDivisionPools(next, src.id, toPools(groupsOf(src).map((g) => ({ ...g, teamIds: g.teamIds.filter((id) => id !== teamId) }))), src.settings.advancePerPool);
+            next = { ...next, teams: { ...next.teams, [teamId]: { ...next.teams[teamId], divisionId: to.id } } };
+            const dst = next.divisions.find((d) => d.id === to.id);
+            const groups = groupsOf(dst).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds, teamId] : g.teamIds }));
+            return setDivisionPools(next, dst.id, toPools(groups), dst.settings.advancePerPool);
+        });
+    };
+    return (_jsxs("div", { className: "stack", style: { gap: 14 }, children: [picked && (_jsxs("div", { className: "alert small board-picked", children: ["Moving ", _jsx("b", { children: t.teams[picked.teamId]?.name }), ": tap any group, in any division. ", _jsx("button", { className: "btn btn-sm btn-ghost", onClick: () => setPicked(null), children: "Cancel" })] })), t.divisions.map((div) => (_jsx(DivisionBoard, { t: t, div: div, update: update, rd: resolved.divisions[div.id], picked: picked, setPicked: setPicked, move: move }, div.id)))] }));
 }
-function DivisionBoard({ t, div, rd, update, }) {
-    const [picked, setPicked] = useState(null);
+function DivisionBoard({ t, div, rd, update, picked, setPicked, move, }) {
     const [adding, setAdding] = useState({});
     const groups = groupsOf(div);
-    const started = Object.values(t.matches).some((m) => m.divisionId === div.id && m.status !== 'pending');
+    const started = playedIn(t, div.id);
     const advance = div.settings.advancePerPool || 2;
     const letter = (i) => String.fromCharCode(65 + i);
+    const s = div.settings;
     /** Rebuild this division's groups and bracket (asks first if games have been played). */
-    const rebuild = (next, adv = advance) => {
-        if (started && !window.confirm(`Games have already been played in ${div.name}. Changing the groups clears its scores. Continue?`))
+    const rebuild = (next, adv = advance, settingsPatch = {}) => {
+        if (started && !window.confirm(`Games have already been played in ${div.name}. This clears its scores. Continue?`))
             return;
-        update((tt) => setDivisionPools(tt, div.id, next.map((g) => ({ id: g.id === 'all' ? undefined : g.id, teamIds: g.teamIds })), adv));
-        setPicked(null);
+        update((tt) => {
+            const withSettings = { ...tt, divisions: tt.divisions.map((d) => (d.id === div.id ? { ...d, settings: { ...d.settings, ...settingsPatch } } : d)) };
+            return setDivisionPools(withSettings, div.id, toPools(next), adv);
+        });
     };
-    const moveTo = (teamId, groupId) => {
-        const from = groups.find((g) => g.teamIds.includes(teamId));
-        if (!from || from.id === groupId)
-            return setPicked(null);
-        rebuild(groups.map((g) => ({ ...g, teamIds: g.id === groupId ? [...g.teamIds, teamId] : g.teamIds.filter((id) => id !== teamId) })));
-    };
+    /** Scoring changes don't touch the schedule or any score. */
+    const setScoring = (key, patch) => update((tt) => ({
+        ...tt,
+        divisions: tt.divisions.map((d) => d.id === div.id ? { ...d, settings: { ...d.settings, [key]: { ...(d.settings[key] ?? d.settings.scoring), ...patch } } } : d),
+        updatedAt: Date.now(),
+    }));
     const removeTeam = (teamId) => {
         if (!window.confirm(`Take ${t.teams[teamId]?.name} out of ${div.name}?`))
             return;
@@ -51,7 +83,7 @@ function DivisionBoard({ t, div, rd, update, }) {
     const addGroup = () => rebuild([...groups, { id: uid('p'), teamIds: [] }].filter((g, i, all) => g.teamIds.length || i === all.length - 1), advance);
     const addTeam = (groupId) => {
         const entry = adding[groupId];
-        const names = [entry?.p1, entry?.p2].map((s) => s?.trim()).filter((s) => !!s);
+        const names = [entry?.p1, entry?.p2].map((x) => x?.trim()).filter((x) => !!x);
         if (!names.length)
             return;
         update((tt) => {
@@ -73,25 +105,31 @@ function DivisionBoard({ t, div, rd, update, }) {
             if (groupId !== 'all' && canAddLateTeam(next, div.id))
                 return addLateTeam(next, team.id, groupId);
             const target = groupsOf(div).map((g) => ({ ...g, teamIds: g.id === groupId ? [...g.teamIds, team.id] : g.teamIds }));
-            return setDivisionPools(next, div.id, target.map((g) => ({ id: g.id === 'all' ? undefined : g.id, teamIds: g.teamIds })), advance);
+            return setDivisionPools(next, div.id, toPools(target), advance);
         });
-        setAdding((s) => ({ ...s, [groupId]: { p1: '', p2: '' } }));
+        setAdding((x) => ({ ...x, [groupId]: { p1: '', p2: '' } }));
     };
-    return (_jsxs("div", { className: "card board", children: [_jsxs("div", { className: "board-head", children: [_jsxs("div", { children: [_jsx("h2", { style: { margin: 0 }, children: div.name }), _jsxs("div", { className: "small muted", children: [div.teamIds.length, " teams \u00B7 ", groups.length, " ", groups.length === 1 ? 'group' : 'groups', picked ? ' · now tap the group to move it to' : ' · tap a team, then a group, to move it'] })] }), _jsxs("div", { className: "row", children: [_jsxs("label", { className: "small bold", children: ["Advance from each group", ' ', _jsx("select", { className: "input", style: { width: 'auto', display: 'inline-block', padding: '6px 10px' }, value: advance, onChange: (e) => rebuild(groups, Number(e.target.value)), children: [1, 2, 3, 4].map((n) => (_jsxs("option", { value: n, children: ["Top ", n] }, n))) })] }), _jsxs("button", { className: "btn btn-sm", onClick: addGroup, children: [_jsx(Plus, { size: 14 }), " Group"] })] })] }), _jsx("div", { className: "board-groups", children: groups.map((g, gi) => (_jsxs("div", { className: `board-group ${picked && !g.teamIds.includes(picked) ? 'target' : ''}`, onClick: () => picked && moveTo(picked, g.id), onDragOver: (e) => e.preventDefault(), onDrop: (e) => {
+    const groupAdvance = (g) => advanceOf(s, { id: g.id, name: '', teamIds: g.teamIds });
+    const qualifiers = groups.reduce((n, g) => n + (g.teamIds.length ? groupAdvance(g) : 0), 0);
+    const isPicked = (id) => picked?.teamId === id;
+    return (_jsxs("div", { className: "card board", children: [_jsxs("div", { className: "board-head", children: [_jsxs("div", { children: [_jsx("h2", { style: { margin: 0 }, children: div.name }), _jsxs("div", { className: "small muted", children: [div.teamIds.length, " teams \u00B7 ", groups.length, " ", groups.length === 1 ? 'group' : 'groups', " \u00B7 ", qualifiers, " to the bracket"] })] }), _jsxs("div", { className: "row", children: [_jsxs("label", { className: "small bold", children: ["Every group: top", ' ', _jsx("select", { className: "input board-select", value: advance, onChange: (e) => rebuild(groups.map((g) => ({ ...g, advance: undefined })), Number(e.target.value)), children: [1, 2, 3, 4].map((n) => (_jsx("option", { value: n, children: n }, n))) })] }), _jsxs("button", { className: "btn btn-sm", onClick: addGroup, children: [_jsx(Plus, { size: 14 }), " Group"] })] })] }), _jsxs("div", { className: "board-options", children: [_jsxs("label", { children: ["Playoffs", _jsxs("select", { className: "input board-select", value: s.playoffFormat, onChange: (e) => rebuild(groups, advance, { playoffFormat: e.target.value }), children: [_jsx("option", { value: "single_elim", children: "Single elimination" }), _jsx("option", { value: "double_elim", children: "Double elimination" })] })] }), _jsxs("label", { className: "check", children: [_jsx("input", { type: "checkbox", checked: s.thirdPlaceMatch, onChange: (e) => rebuild(groups, advance, { thirdPlaceMatch: e.target.checked }) }), "3rd-place match"] }), _jsxs("label", { children: ["Group games to", _jsx("select", { className: "input board-select", value: s.scoring.pointsToWin, onChange: (e) => setScoring('scoring', { pointsToWin: Number(e.target.value) }), children: [7, 9, 11, 15, 21].map((n) => (_jsx("option", { value: n, children: n }, n))) })] }), _jsxs("label", { children: ["Group games", _jsxs("select", { className: "input board-select", value: s.scoring.bestOf, onChange: (e) => setScoring('scoring', { bestOf: Number(e.target.value) }), children: [_jsx("option", { value: 1, children: "1 game" }), _jsx("option", { value: 3, children: "Best of 3" })] })] }), _jsxs("label", { children: ["Semis & final", _jsx("select", { className: "input board-select", value: `${(s.finalsScoring ?? s.scoring).bestOf}-${(s.finalsScoring ?? s.scoring).pointsToWin}`, onChange: (e) => {
+                                    const [bestOf, pointsToWin] = e.target.value.split('-').map(Number);
+                                    setScoring('finalsScoring', { bestOf, pointsToWin });
+                                }, children: [1, 3].flatMap((b) => [11, 15, 21].map((p) => (_jsxs("option", { value: `${b}-${p}`, children: [b === 1 ? '1 game' : 'Best of 3', " to ", p] }, `${b}-${p}`)))) })] })] }), _jsx("div", { className: "board-groups", children: groups.map((g, gi) => (_jsxs("div", { className: `board-group ${picked && !g.teamIds.includes(picked.teamId) ? 'target' : ''}`, onClick: () => picked && move(picked.teamId, div.id, g.id), onDragOver: (e) => e.preventDefault(), onDrop: (e) => {
                         e.preventDefault();
                         const id = e.dataTransfer.getData('text/plain');
                         if (id)
-                            moveTo(id, g.id);
-                    }, children: [_jsxs("div", { className: "board-group-head", children: [_jsxs("b", { children: ["Group ", letter(gi)] }), _jsxs("span", { className: "tiny muted", children: [g.teamIds.length, " teams"] })] }), g.teamIds.length > 0 && g.teamIds.length < 3 && _jsx("div", { className: "tiny board-warn", children: "Needs 3+ teams for a full schedule" }), g.teamIds.map((id) => {
+                            move(id, div.id, g.id);
+                    }, children: [_jsxs("div", { className: "board-group-head", children: [_jsx("b", { children: groups.length === 1 && g.id === 'all' ? 'All teams' : `Group ${letter(gi)}` }), _jsxs("span", { className: "tiny muted", children: [g.teamIds.length, " teams"] })] }), g.teamIds.length > 0 && (_jsxs("label", { className: "tiny bold board-adv", onClick: (e) => e.stopPropagation(), children: ["Top", ' ', _jsx("select", { className: "input board-select", value: groupAdvance(g), onChange: (e) => rebuild(groups.map((x) => (x.id === g.id ? { ...x, advance: Number(e.target.value) } : x)), advance), children: Array.from({ length: Math.max(1, g.teamIds.length) }, (_, i) => i + 1).map((n) => (_jsx("option", { value: n, children: n }, n))) }), ' ', "advance"] })), g.teamIds.length > 0 && g.teamIds.length < 3 && _jsx("div", { className: "tiny board-warn", children: "Needs 3+ teams for a full schedule" }), g.teamIds.map((id) => {
                             const team = t.teams[id];
                             if (!team)
                                 return null;
-                            return (_jsxs("div", { className: `board-team ${picked === id ? 'on' : ''}`, draggable: true, onDragStart: (e) => e.dataTransfer.setData('text/plain', id), onClick: (e) => {
+                            return (_jsxs("div", { className: `board-team ${isPicked(id) ? 'on' : ''}`, draggable: true, onDragStart: (e) => e.dataTransfer.setData('text/plain', id), onClick: (e) => {
                                     e.stopPropagation();
-                                    setPicked(picked === id ? null : id);
+                                    setPicked(isPicked(id) ? null : { teamId: id, divisionId: div.id });
                                 }, children: [_jsxs("div", { style: { minWidth: 0 }, children: [_jsx("div", { className: "bold truncate", children: team.name }), _jsx("div", { className: "tiny muted truncate", children: team.playerIds.map((p) => t.players[p]?.name).join(' + ') || '—' })] }), _jsx("button", { className: "btn btn-ghost btn-sm", "aria-label": `Remove ${team.name}`, onClick: (e) => {
                                             e.stopPropagation();
                                             removeTeam(id);
                                         }, children: _jsx(X, { size: 14 }) })] }, id));
-                        }), _jsxs("div", { className: "board-add", onClick: (e) => e.stopPropagation(), children: [_jsx("input", { className: "input", placeholder: "Player 1", value: adding[g.id]?.p1 ?? '', onChange: (e) => setAdding((s) => ({ ...s, [g.id]: { p1: e.target.value, p2: s[g.id]?.p2 ?? '' } })) }), _jsx("input", { className: "input", placeholder: "Player 2", value: adding[g.id]?.p2 ?? '', onChange: (e) => setAdding((s) => ({ ...s, [g.id]: { p1: s[g.id]?.p1 ?? '', p2: e.target.value } })), onKeyDown: (e) => e.key === 'Enter' && addTeam(g.id) }), _jsxs("button", { className: "btn btn-sm", onClick: () => addTeam(g.id), children: [_jsx(Plus, { size: 14 }), " Add team"] })] })] }, g.id))) }), _jsx("h3", { style: { margin: '18px 0 8px' }, children: "Bracket" }), rd && rd.matches.some((m) => m.m.stage !== 'pool' && m.m.stage !== 'rr') ? (_jsx("div", { className: "board-bracket", children: _jsx(Bracket, { t: t, rd: rd, onOpen: () => { } }) })) : (_jsx("div", { className: "small muted", children: "The bracket appears once there are at least two groups or two teams advancing." }))] }));
+                        }), _jsxs("div", { className: "board-add", onClick: (e) => e.stopPropagation(), children: [_jsx("input", { className: "input", placeholder: "Player 1", value: adding[g.id]?.p1 ?? '', onChange: (e) => setAdding((x) => ({ ...x, [g.id]: { p1: e.target.value, p2: x[g.id]?.p2 ?? '' } })) }), _jsx("input", { className: "input", placeholder: "Player 2", value: adding[g.id]?.p2 ?? '', onChange: (e) => setAdding((x) => ({ ...x, [g.id]: { p1: x[g.id]?.p1 ?? '', p2: e.target.value } })), onKeyDown: (e) => e.key === 'Enter' && addTeam(g.id) }), _jsxs("button", { className: "btn btn-sm", onClick: () => addTeam(g.id), children: [_jsx(Plus, { size: 14 }), " Add team"] })] })] }, g.id))) }), _jsx("h3", { style: { margin: '18px 0 8px' }, children: "Bracket" }), rd && rd.matches.some((m) => m.m.stage !== 'pool' && m.m.stage !== 'rr') ? (_jsx("div", { className: "board-bracket", children: _jsx(Bracket, { t: t, rd: rd, onOpen: () => { } }) })) : (_jsx("div", { className: "small muted", children: "The bracket appears once at least two teams advance." }))] }));
 }
