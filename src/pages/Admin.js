@@ -11,7 +11,7 @@ import { remote } from '../lib/sync';
 import { FundraiserCard, raisedTotal } from '../components/Fundraiser';
 import { SignupTable } from '../components/SignupManager';
 import { DrawBoard } from '../components/DrawBoard';
-import { EventCard, PlayersCard } from './Settings';
+import { EventCard, PlayersCard, CourtLayoutCard } from './Settings';
 import { useStore } from '../state/store';
 import { useEventInfo } from '../state/useEventInfo';
 function useCopy() {
@@ -179,7 +179,7 @@ function DrawTab({ onSignups }) {
                                     update((tt) => ({ ...tt, published: true, updatedAt: Date.now() })), children: "Publish to players" })), _jsxs("a", { className: "btn", href: "#/courts", children: [_jsx(LayoutGrid, { size: 16 }), " Courts"] }), !practice && (_jsx("button", { className: "btn", onClick: () => {
                                     startPractice();
                                     window.scrollTo({ top: 0 });
-                                }, children: "Practice run" }))] })] }), note && _jsx("div", { className: "alert alert-ok small", children: note }), error && _jsx("div", { className: "alert alert-error small", children: error }), _jsx(DrawBoard, {}), _jsx(EventCard, {}), _jsx(PlayersCard, {}), _jsx("div", { className: "row", children: _jsx("button", { className: "btn btn-ghost btn-sm", disabled: busy, onClick: () => void create(), children: "Start over from the sign-ups" }) })] }));
+                                }, children: "Practice run" }))] })] }), note && _jsx("div", { className: "alert alert-ok small", children: note }), error && _jsx("div", { className: "alert alert-error small", children: error }), _jsx(DrawBoard, {}), _jsx(EventCard, {}), _jsx(CourtLayoutCard, {}), _jsx(PlayersCard, {}), _jsx("div", { className: "row", children: _jsx("button", { className: "btn btn-ghost btn-sm", disabled: busy, onClick: () => void create(), children: "Start over from the sign-ups" }) })] }));
 }
 function ShareTab() {
     const { sync } = useStore();

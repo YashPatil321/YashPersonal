@@ -45,3 +45,27 @@ describe('simulate', () => {
     expect(Object.values(t.matches).every((m) => m.status === 'pending')).toBe(true);
   });
 });
+
+describe('court areas', () => {
+  it('each division plays on its own area first', () => {
+    const { t } = quickDraw(sampleRegistrations());
+    const [a, b] = t.divisions;
+    const half = Math.floor(t.courts.length / 2);
+    const laid = {
+      ...t,
+      courtAreas: [
+        { name: 'One', courts: t.courts.slice(0, half), divisionId: a.id },
+        { name: 'Two', courts: t.courts.slice(half), divisionId: b.id },
+      ],
+    };
+    const next = simulateWave(laid, seeded(5));
+    const played = Object.values(next.matches).filter((m) => m.status === 'final');
+    expect(played.length).toBeGreaterThan(0);
+    for (const m of played) {
+      const home = laid.courtAreas.find((x) => x.divisionId === m.divisionId)!;
+      const ownBusy = played.filter((x) => x.divisionId === m.divisionId).length;
+      // Off its own area only once its own courts were all taken
+      if (!home.courts.includes(m.court!)) expect(ownBusy).toBeGreaterThan(home.courts.length);
+    }
+  });
+});

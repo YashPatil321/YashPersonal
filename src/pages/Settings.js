@@ -105,6 +105,31 @@ export function EventCard() {
                         }, children: "+ Add court" })] })] }));
 }
 /* ------------------------------------------------------------------ */
+/** Split the courts into tennis-court-sized areas of 4 (the leftover is a half court). */
+export function tennisLayout(t) {
+    const areas = [];
+    for (let i = 0; i < t.courts.length; i += 4) {
+        const courts = t.courts.slice(i, i + 4);
+        areas.push({ name: courts.length === 4 ? `Tennis Court ${areas.length + 1}` : 'Half court', courts });
+    }
+    // Smaller division (Adults) gets Tennis Court 1; the bigger one gets the rest (Tennis Court 2 and the half court).
+    const divs = [...t.divisions].sort((a, b) => a.teamIds.length - b.teamIds.length);
+    areas.forEach((a, i) => {
+        const d = divs.length > 1 ? (i === 0 ? divs[0] : divs[divs.length - 1]) : divs[0];
+        if (d)
+            a.divisionId = d.id;
+    });
+    return areas;
+}
+/** Where the courts are on site, and which division plays where first. */
+export function CourtLayoutCard() {
+    const { t, update } = useStore();
+    if (!t)
+        return null;
+    const areas = t.courtAreas ?? [];
+    const setAreas = (courtAreas) => update((tt) => ({ ...tt, courtAreas, updatedAt: Date.now() }));
+    return (_jsxs("div", { className: "card", children: [_jsxs("div", { className: "row", style: { justifyContent: 'space-between' }, children: [_jsx("h2", { style: { margin: 0 }, children: "Court layout" }), _jsxs("div", { className: "row", children: [_jsx("button", { className: "btn btn-sm", onClick: () => setAreas(tennisLayout(t)), children: areas.length ? 'Reset to tennis courts' : 'Set up as tennis courts' }), areas.length > 0 && (_jsx("button", { className: "btn btn-sm btn-ghost", onClick: () => setAreas(undefined), children: "Clear" }))] })] }), _jsx("p", { className: "small muted", style: { margin: '6px 0 12px' }, children: "Each area\u2019s division gets first call on its courts. If it has no game ready, another division\u2019s game can use the court so nothing sits empty." }), areas.length === 0 ? (_jsx("div", { className: "small muted", children: "No layout yet. Courts are filled in order with whatever game is next." })) : (_jsx("div", { className: "layout-map", children: areas.map((a, i) => (_jsxs("div", { className: `layout-area ${a.courts.length < 4 ? 'half' : ''}`, children: [_jsxs("div", { className: "layout-area-head", children: [_jsx("input", { className: "input layout-name", defaultValue: a.name, "aria-label": "Area name", onBlur: (e) => setAreas(areas.map((x, j) => (j === i ? { ...x, name: e.target.value.trim() || x.name } : x))) }), _jsxs("select", { className: "input board-select", value: a.divisionId ?? '', "aria-label": `Who plays on ${a.name}`, onChange: (e) => setAreas(areas.map((x, j) => (j === i ? { ...x, divisionId: e.target.value || undefined } : x))), children: [_jsx("option", { value: "", children: "Anyone" }), t.divisions.map((d) => (_jsx("option", { value: d.id, children: d.name }, d.id)))] })] }), _jsx("div", { className: "layout-courts", children: a.courts.map((c) => (_jsx("div", { className: "layout-court", children: c.replace(/^Court\s*/i, '') }, c))) })] }, i))) }))] }));
+}
 export function DivisionsCard() {
     const { t, resolved, update } = useStore();
     const [adding, setAdding] = useState({});

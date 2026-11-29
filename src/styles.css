@@ -3272,3 +3272,12 @@ h1 .wordmark,
 .practice-bar .btn[disabled] { opacity: 0.5; }
 .practice-bar .btn-end { background: var(--night); color: #fff; }
 .practice-stats { white-space: nowrap; }
+
+.court-area + .court-area { margin-top: 18px; }
+.court-area-title { margin-bottom: 8px; }
+.layout-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.layout-area { border: 2px solid var(--line); border-radius: 14px; padding: 10px; background: var(--surface-2); }
+.layout-area-head { display: flex; gap: 8px; margin-bottom: 8px; }
+.layout-name { flex: 1; min-width: 0; font-weight: 700; padding: 6px 10px; }
+.layout-courts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.layout-court { border: 2px solid var(--ball); background: var(--ball-soft); border-radius: 8px; text-align: center; padding: 14px 0; font-weight: 800; font-size: 1.1rem; }

@@ -1,5 +1,5 @@
 import { Play, Zap } from 'lucide-react';
-import { callMatch, courtStatus, fillCourts, matchQueue, nextMatchToCall, unassignMatch, waitEstimates } from '../lib/actions';
+import { callMatch, courtStatus, fillCourts, matchQueue, nextMatchForCourt, nextMatchToCall, unassignMatch, waitEstimates } from '../lib/actions';
 import { teamName } from '../lib/tournament';
 import { divisionName, MatchRow, stageLabel } from '../components/match';
 import { MiniCourt } from '../components/MiniCourt';
@@ -13,6 +13,12 @@ export function Courts() {
   const courts = courtStatus(t, resolved);
   const queue = matchQueue(resolved);
   const next = nextMatchToCall(resolved);
+  const laidOut = new Set((t.courtAreas ?? []).flatMap((a) => a.courts));
+  const rest = t.courts.filter((c) => !laidOut.has(c));
+  const areas = [
+    ...(t.courtAreas ?? []).filter((a) => a.courts.some((c) => t.courts.includes(c))),
+    ...(rest.length ? [{ name: t.courtAreas?.length ? 'Other courts' : 'Courts', courts: rest, divisionId: undefined as string | undefined }] : []),
+  ];
   const waits = waitEstimates(t, resolved);
   const openCourts = courts.filter((c) => !c.match);
   const liveWithoutCourt = resolved.ordered.filter(
@@ -54,8 +60,18 @@ export function Courts() {
         )}
       </div>
 
+      {areas.map((area) => (
+      <div key={area.name} className="court-area">
+      {areas.length > 1 && (
+        <div className="section-title court-area-title">
+          <h2>{area.name}</h2>
+          {area.divisionId && <span className="muted small">{divisionName(t, area.divisionId)} first</span>}
+        </div>
+      )}
       <div className="grid grid-courts">
-        {courts.map(({ court, match }) => (
+        {courts.filter((c) => area.courts.includes(c.court)).map(({ court, match }) => {
+          const next = nextMatchForCourt(t, resolved, court);
+          return (
           <MiniCourt
             key={court}
             t={t}
@@ -108,8 +124,11 @@ export function Courts() {
               </button>
             )}
           </MiniCourt>
-        ))}
+          );
+        })}
       </div>
+      </div>
+      ))}
 
       {liveWithoutCourt.length > 0 && (
         <>

@@ -56,6 +56,31 @@ export function nextMatchToCall(resolved: Resolved): ResolvedMatch | undefined {
   return matchQueue(resolved).find((q) => !q.blocked)?.r;
 }
 
+/** The area a court belongs to, if the courts have a layout. */
+export function areaOf(t: Tournament, court: string) {
+  return t.courtAreas?.find((a) => a.courts.includes(court));
+}
+
+/**
+ * Next match for a particular court: the division that court's area belongs to goes
+ * first; if it has nothing ready, any other ready match can use the court.
+ */
+export function nextMatchForCourt(t: Tournament, resolved: Resolved, court: string): ResolvedMatch | undefined {
+  const open = matchQueue(resolved).filter((q) => !q.blocked);
+  const home = areaOf(t, court)?.divisionId;
+  if (home) {
+    const own = open.find((q) => q.r.m.divisionId === home);
+    if (own) return own.r;
+  }
+  // Leave a division's own area for it when that division still has courts of its own free.
+  return open.find((q) => !homeCourtFree(t, resolved, q.r.m.divisionId, court))?.r;
+}
+
+function homeCourtFree(t: Tournament, resolved: Resolved, divisionId: string, except: string): boolean {
+  const busy = new Set(liveMatches(resolved).map((r) => r.m.court));
+  return (t.courtAreas ?? []).some((a) => a.divisionId === divisionId && a.courts.some((c) => c !== except && !busy.has(c)));
+}
+
 export function courtStatus(t: Tournament, resolved: Resolved): Array<{ court: string; match?: ResolvedMatch }> {
   const live = liveMatches(resolved);
   return t.courts.map((court) => ({ court, match: live.find((r) => r.m.court === court) }));
@@ -127,7 +152,7 @@ export function finishMatch(
   if (court && t.settings.autoCall) {
     const after = resolveTournament(next);
     const stillBusy = liveMatches(after).some((x) => x.m.court === court);
-    const candidate = nextMatchToCall(after);
+    const candidate = nextMatchForCourt(next, after, court);
     if (!stillBusy && candidate) next = callMatch(next, candidate.m.id, court);
   }
   return next;
@@ -165,8 +190,8 @@ export function fillCourts(t: Tournament): Tournament {
   for (const court of t.courts) {
     const resolved = resolveTournament(next);
     if (liveMatches(resolved).some((r) => r.m.court === court)) continue;
-    const candidate = nextMatchToCall(resolved);
-    if (!candidate) break;
+    const candidate = nextMatchForCourt(next, resolved, court);
+    if (!candidate) continue;
     next = callMatch(next, candidate.m.id, court);
   }
   return next;
