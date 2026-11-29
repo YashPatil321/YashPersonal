@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { finishMatch } from '../actions';
 import { resolveTournament } from '../resolve';
 import { matchMinutes, projectSchedule } from '../schedule';
-import { addLateTeam, canAddLateTeam } from '../generate';
+import { addLateTeam, canAddLateTeam, setDivisionPools } from '../generate';
 import { buildTournament, courtNames, defaultDivisionSettings } from '../tournament';
 import type { DivisionSettings, Player, Team, Tournament } from '../types';
 
@@ -134,5 +134,32 @@ describe('addLateTeam', () => {
     const { id, t: withTeam } = addTeam(t);
     expect(canAddLateTeam(withTeam, withTeam.divisions[0].id)).toBe(false);
     expect(addLateTeam(withTeam, id)).toBe(withTeam);
+  });
+});
+
+describe('setDivisionPools', () => {
+  it('builds the groups the organizer chose, 3+ games each, with a bracket', () => {
+    let t = make([{ n: 10, settings: {} }, { n: 6, settings: {} }], 6);
+    const div = t.divisions[0];
+    const ids = div.teamIds;
+    const otherMatches = Object.values(t.matches).filter((m) => m.divisionId === t.divisions[1].id).length;
+    t = setDivisionPools(t, div.id, [{ teamIds: ids.slice(0, 3) }, { teamIds: ids.slice(3, 7) }, { teamIds: ids.slice(7) }], 1);
+    const d = t.divisions[0];
+    expect(d.pools.map((p) => p.teamIds.length)).toEqual([3, 4, 3]);
+    expect(d.settings.advancePerPool).toBe(1);
+    for (const id of ids) {
+      const n = Object.values(t.matches).filter((m) => m.stage === 'pool' && [m.a, m.b].some((s) => s.kind === 'team' && s.teamId === id)).length;
+      expect(n).toBeGreaterThanOrEqual(3);
+    }
+    expect(Object.values(t.matches).some((m) => m.divisionId === d.id && m.stage !== 'pool')).toBe(true);
+    expect(Object.values(t.matches).filter((m) => m.divisionId === t.divisions[1].id).length).toBe(otherMatches);
+    expect(() => resolveTournament(t)).not.toThrow();
+  });
+  it('adds a late team to the group you pick', () => {
+    const t = make([{ n: 12, settings: {} }], 6);
+    const target = t.divisions[0].pools[2].id;
+    const withTeam = { ...t, teams: { ...t.teams, late: { id: 'late', name: 'late', playerIds: [], divisionId: t.divisions[0].id } }, divisions: t.divisions.map((d) => ({ ...d, teamIds: [...d.teamIds, 'late'] })) } as Tournament;
+    const after = addLateTeam(withTeam, 'late', target);
+    expect(after.divisions[0].pools.find((p) => p.id === target)!.teamIds).toContain('late');
   });
 });

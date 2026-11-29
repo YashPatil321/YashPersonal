@@ -12,7 +12,8 @@ import type { DonationRow } from '../lib/sync';
 import { FundraiserCard, raisedTotal } from '../components/Fundraiser';
 import type { EventInfo } from '../state/useEventInfo';
 import { SignupTable } from '../components/SignupManager';
-import { DivisionsCard, EventCard, PlayersCard } from './Settings';
+import { DrawBoard } from '../components/DrawBoard';
+import { EventCard, PlayersCard } from './Settings';
 import { useStore } from '../state/store';
 import { useEventInfo } from '../state/useEventInfo';
 
@@ -448,9 +449,9 @@ function DrawTab({ onSignups }: { onSignups: () => void }) {
       </div>
       {note && <div className="alert alert-ok small">{note}</div>}
       {error && <div className="alert alert-error small">{error}</div>}
+      <DrawBoard />
       <EventCard />
       <PlayersCard />
-      <DivisionsCard />
       <div className="row">
         <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void create()}>
           Start over from the sign-ups
