@@ -46,3 +46,23 @@ describe('group schedule', () => {
         expect(Object.values(c.matches).some((m) => m.plan)).toBe(false);
     });
 });
+describe('auto-call', () => {
+    it('when group play ends, every open court gets a knockout game', async () => {
+        const { finishMatch } = await import('../actions');
+        const { resolveTournament } = await import('../resolve');
+        let t = { ...planGroupGames(laidOut()), settings: { ...laidOut().settings, autoCall: true } };
+        // Finish every group game except one, with courts left empty afterwards.
+        const groupIds = Object.values(t.matches).filter((m) => m.stage === 'pool' || m.stage === 'rr').map((m) => m.id);
+        const last = groupIds.pop();
+        t = { ...t, settings: { ...t.settings, autoCall: false } };
+        for (const id of groupIds)
+            t = finishMatch(t, id, [{ a: 11, b: 5 }]);
+        t = { ...t, settings: { ...t.settings, autoCall: true } };
+        t = finishMatch(t, last, [{ a: 11, b: 7 }]);
+        const r = resolveTournament(t);
+        const ready = r.ordered.filter((x) => x.ready && x.m.status !== 'final').length;
+        const live = Object.values(t.matches).filter((m) => m.status === 'live').length;
+        expect(live).toBeGreaterThan(1);
+        expect(live).toBe(Math.min(ready, t.courts.length));
+    });
+});

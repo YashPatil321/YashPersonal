@@ -159,7 +159,6 @@ export function finishMatch(
   const r = before.matches[id];
   if (!r || typeof r.a !== 'string' || typeof r.b !== 'string' || r.a === 'BYE' || r.b === 'BYE') return t;
   const finalGames = opts.forfeit ? forfeitGames(opts.forfeit, r.rules) : games;
-  const court = t.matches[id].court;
   let next = patchMatch(t, id, {
     status: 'final',
     games: finalGames,
@@ -168,12 +167,9 @@ export function finishMatch(
     finishedAt: Date.now(),
     serve: undefined,
   });
-  if (court && t.settings.autoCall) {
-    const after = resolveTournament(next);
-    const stillBusy = liveMatches(after).some((x) => x.m.court === court);
-    const candidate = nextMatchForCourt(next, after, court);
-    if (!stillBusy && candidate) next = callMatch(next, candidate.m.id, court);
-  }
+  // Auto-call: fill every open court, not just this one, so courts left empty while
+  // waiting (e.g. for the bracket after group play) get their games straight away.
+  if (t.settings.autoCall) next = fillCourts(next);
   return next;
 }
 
