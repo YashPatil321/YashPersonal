@@ -28,7 +28,18 @@ const playedIn = (t: Tournament, divisionId: string) => Object.values(t.matches)
 export function DrawBoard() {
   const { t, resolved, update } = useStore();
   const [picked, setPicked] = useState<Picked>(null);
+  /** Empty groups the organizer added, waiting for teams (division id -> group ids). */
+  const [extra, setExtra] = useState<Record<string, string[]>>({});
   if (!t || !resolved) return null;
+
+  /** Real groups plus any empty ones still waiting for a team. */
+  const boardGroups = (div: Division): Group[] => {
+    const real = groupsOf(div);
+    const have = new Set(real.flatMap((g) => (g.teamIds.length ? [g.id] : [])));
+    return [...real, ...(extra[div.id] ?? []).filter((id) => !have.has(id)).map((id) => ({ id, teamIds: [] }))];
+  };
+  const addEmpty = (divisionId: string) => setExtra((x) => ({ ...x, [divisionId]: [...(x[divisionId] ?? []), uid('p')] }));
+  const dropEmpty = (divisionId: string, groupId: string) => setExtra((x) => ({ ...x, [divisionId]: (x[divisionId] ?? []).filter((id) => id !== groupId) }));
 
   /** Move a team to a group, possibly in another division. */
   const move = (teamId: string, toDivisionId: string, toGroupId: string) => {
@@ -36,20 +47,20 @@ export function DrawBoard() {
     const to = t.divisions.find((d) => d.id === toDivisionId);
     setPicked(null);
     if (!from || !to) return;
-    if (from.id === to.id && groupsOf(from).find((g) => g.teamIds.includes(teamId))?.id === toGroupId) return;
+    if (from.id === to.id && boardGroups(from).find((g) => g.teamIds.includes(teamId))?.id === toGroupId) return;
     const touched = [...new Set([from.id, to.id])].filter((id) => playedIn(t, id)).map((id) => t.divisions.find((d) => d.id === id)!.name);
     if (touched.length && !window.confirm(`Games have been played in ${touched.join(' and ')}. Moving this team clears those scores. Continue?`)) return;
     update((tt) => {
       const src = tt.divisions.find((d) => d.id === from.id)!;
       let next: Tournament = tt;
       if (src.id === to.id) {
-        const groups = groupsOf(src).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds.filter((id) => id !== teamId), teamId] : g.teamIds.filter((id) => id !== teamId) }));
+        const groups = boardGroups(src).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds.filter((id) => id !== teamId), teamId] : g.teamIds.filter((id) => id !== teamId) }));
         return setDivisionPools(next, src.id, toPools(groups), src.settings.advancePerPool);
       }
       next = setDivisionPools(next, src.id, toPools(groupsOf(src).map((g) => ({ ...g, teamIds: g.teamIds.filter((id) => id !== teamId) }))), src.settings.advancePerPool);
       next = { ...next, teams: { ...next.teams, [teamId]: { ...next.teams[teamId], divisionId: to.id } } };
       const dst = next.divisions.find((d) => d.id === to.id)!;
-      const groups = groupsOf(dst).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds, teamId] : g.teamIds }));
+      const groups = boardGroups(dst).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds, teamId] : g.teamIds }));
       return setDivisionPools(next, dst.id, toPools(groups), dst.settings.advancePerPool);
     });
   };
@@ -62,7 +73,7 @@ export function DrawBoard() {
         </div>
       )}
       {t.divisions.map((div) => (
-        <DivisionBoard key={div.id} t={t} div={div} update={update} rd={resolved.divisions[div.id]} picked={picked} setPicked={setPicked} move={move} />
+        <DivisionBoard key={div.id} t={t} div={div} groups={boardGroups(div)} addEmpty={() => addEmpty(div.id)} dropEmpty={(id) => dropEmpty(div.id, id)} update={update} rd={resolved.divisions[div.id]} picked={picked} setPicked={setPicked} move={move} />
       ))}
     </div>
   );
@@ -71,6 +82,9 @@ export function DrawBoard() {
 function DivisionBoard({
   t,
   div,
+  groups,
+  addEmpty,
+  dropEmpty,
   rd,
   update,
   picked,
@@ -79,6 +93,9 @@ function DivisionBoard({
 }: {
   t: Tournament;
   div: Division;
+  groups: Group[];
+  addEmpty: () => void;
+  dropEmpty: (groupId: string) => void;
   rd: Parameters<typeof Bracket>[0]['rd'] | undefined;
   update: (fn: (t: Tournament) => Tournament) => void;
   picked: Picked;
@@ -86,7 +103,6 @@ function DivisionBoard({
   move: (teamId: string, divisionId: string, groupId: string) => void;
 }) {
   const [adding, setAdding] = useState<Record<string, { p1: string; p2: string }>>({});
-  const groups = groupsOf(div);
   const started = playedIn(t, div.id);
   const advance = div.settings.advancePerPool || 2;
   const letter = (i: number) => String.fromCharCode(65 + i);
@@ -116,22 +132,13 @@ function DivisionBoard({
     rebuild(groups.map((g) => ({ ...g, teamIds: g.teamIds.filter((id) => id !== teamId) })));
   };
 
-  /** New group, filled by taking teams from the biggest groups so every group stays playable. */
-  const addGroup = () => {
-    const total = groups.reduce((n, g) => n + g.teamIds.length, 0);
-    const target = Math.floor(total / (groups.length + 1));
-    if (target < 2) return window.alert(`${div.name} needs at least ${2 * (groups.length + 1)} teams for ${groups.length + 1} groups.`);
-    const next = groups.map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
-    const fresh: Group = { id: uid('p'), teamIds: [] };
-    while (fresh.teamIds.length < target) {
-      const biggest = next.reduce((a, b) => (b.teamIds.length > a.teamIds.length ? b : a));
-      fresh.teamIds.unshift(biggest.teamIds.pop()!);
-    }
-    rebuild([...next, fresh], advance);
-  };
+  /** A new empty group: tap (or drag) teams into it. */
+  const addGroup = () => addEmpty();
 
   /** Drop the last group; its teams go to the smallest remaining groups. */
   const removeGroup = () => {
+    const empty = [...groups].reverse().find((g) => !g.teamIds.length);
+    if (empty) return dropEmpty(empty.id);
     if (groups.length < 2) return;
     const next = groups.slice(0, -1).map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
     for (const id of groups[groups.length - 1].teamIds) {
@@ -160,8 +167,9 @@ function DivisionBoard({
         updatedAt: Date.now(),
       };
       // Pool play under way: slot the team in without touching any scores.
-      if (groupId !== 'all' && canAddLateTeam(next, div.id)) return addLateTeam(next, team.id, groupId);
-      const target = groupsOf(div).map((g) => ({ ...g, teamIds: g.id === groupId ? [...g.teamIds, team.id] : g.teamIds }));
+      const real = div.pools.some((p) => p.id === groupId);
+      if (real && canAddLateTeam(next, div.id)) return addLateTeam(next, team.id, groupId);
+      const target = groups.map((g) => ({ ...g, teamIds: g.id === groupId ? [...g.teamIds, team.id] : g.teamIds }));
       return setDivisionPools(next, div.id, toPools(target), advance);
     });
     setAdding((x) => ({ ...x, [groupId]: { p1: '', p2: '' } }));
@@ -287,6 +295,20 @@ function DivisionBoard({
               </label>
             )}
             {g.teamIds.length > 0 && g.teamIds.length < 3 && <div className="tiny board-warn">Needs 3+ teams for a full schedule</div>}
+            {g.teamIds.length === 0 && (
+              <div className="board-empty tiny muted">
+                Empty group. Tap a team, then tap here (or drag it in).{' '}
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dropEmpty(g.id);
+                  }}
+                >
+                  Remove group
+                </button>
+              </div>
+            )}
             {g.teamIds.map((id) => {
               const team = t.teams[id];
               if (!team) return null;

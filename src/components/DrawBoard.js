@@ -23,8 +23,18 @@ const playedIn = (t, divisionId) => Object.values(t.matches).some((m) => m.divis
 export function DrawBoard() {
     const { t, resolved, update } = useStore();
     const [picked, setPicked] = useState(null);
+    /** Empty groups the organizer added, waiting for teams (division id -> group ids). */
+    const [extra, setExtra] = useState({});
     if (!t || !resolved)
         return null;
+    /** Real groups plus any empty ones still waiting for a team. */
+    const boardGroups = (div) => {
+        const real = groupsOf(div);
+        const have = new Set(real.flatMap((g) => (g.teamIds.length ? [g.id] : [])));
+        return [...real, ...(extra[div.id] ?? []).filter((id) => !have.has(id)).map((id) => ({ id, teamIds: [] }))];
+    };
+    const addEmpty = (divisionId) => setExtra((x) => ({ ...x, [divisionId]: [...(x[divisionId] ?? []), uid('p')] }));
+    const dropEmpty = (divisionId, groupId) => setExtra((x) => ({ ...x, [divisionId]: (x[divisionId] ?? []).filter((id) => id !== groupId) }));
     /** Move a team to a group, possibly in another division. */
     const move = (teamId, toDivisionId, toGroupId) => {
         const from = t.divisions.find((d) => d.teamIds.includes(teamId));
@@ -32,7 +42,7 @@ export function DrawBoard() {
         setPicked(null);
         if (!from || !to)
             return;
-        if (from.id === to.id && groupsOf(from).find((g) => g.teamIds.includes(teamId))?.id === toGroupId)
+        if (from.id === to.id && boardGroups(from).find((g) => g.teamIds.includes(teamId))?.id === toGroupId)
             return;
         const touched = [...new Set([from.id, to.id])].filter((id) => playedIn(t, id)).map((id) => t.divisions.find((d) => d.id === id).name);
         if (touched.length && !window.confirm(`Games have been played in ${touched.join(' and ')}. Moving this team clears those scores. Continue?`))
@@ -41,21 +51,20 @@ export function DrawBoard() {
             const src = tt.divisions.find((d) => d.id === from.id);
             let next = tt;
             if (src.id === to.id) {
-                const groups = groupsOf(src).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds.filter((id) => id !== teamId), teamId] : g.teamIds.filter((id) => id !== teamId) }));
+                const groups = boardGroups(src).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds.filter((id) => id !== teamId), teamId] : g.teamIds.filter((id) => id !== teamId) }));
                 return setDivisionPools(next, src.id, toPools(groups), src.settings.advancePerPool);
             }
             next = setDivisionPools(next, src.id, toPools(groupsOf(src).map((g) => ({ ...g, teamIds: g.teamIds.filter((id) => id !== teamId) }))), src.settings.advancePerPool);
             next = { ...next, teams: { ...next.teams, [teamId]: { ...next.teams[teamId], divisionId: to.id } } };
             const dst = next.divisions.find((d) => d.id === to.id);
-            const groups = groupsOf(dst).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds, teamId] : g.teamIds }));
+            const groups = boardGroups(dst).map((g) => ({ ...g, teamIds: g.id === toGroupId ? [...g.teamIds, teamId] : g.teamIds }));
             return setDivisionPools(next, dst.id, toPools(groups), dst.settings.advancePerPool);
         });
     };
-    return (_jsxs("div", { className: "stack", style: { gap: 14 }, children: [picked && (_jsxs("div", { className: "alert small board-picked", children: ["Moving ", _jsx("b", { children: t.teams[picked.teamId]?.name }), ": tap any group, in any division. ", _jsx("button", { className: "btn btn-sm btn-ghost", onClick: () => setPicked(null), children: "Cancel" })] })), t.divisions.map((div) => (_jsx(DivisionBoard, { t: t, div: div, update: update, rd: resolved.divisions[div.id], picked: picked, setPicked: setPicked, move: move }, div.id)))] }));
+    return (_jsxs("div", { className: "stack", style: { gap: 14 }, children: [picked && (_jsxs("div", { className: "alert small board-picked", children: ["Moving ", _jsx("b", { children: t.teams[picked.teamId]?.name }), ": tap any group, in any division. ", _jsx("button", { className: "btn btn-sm btn-ghost", onClick: () => setPicked(null), children: "Cancel" })] })), t.divisions.map((div) => (_jsx(DivisionBoard, { t: t, div: div, groups: boardGroups(div), addEmpty: () => addEmpty(div.id), dropEmpty: (id) => dropEmpty(div.id, id), update: update, rd: resolved.divisions[div.id], picked: picked, setPicked: setPicked, move: move }, div.id)))] }));
 }
-function DivisionBoard({ t, div, rd, update, picked, setPicked, move, }) {
+function DivisionBoard({ t, div, groups, addEmpty, dropEmpty, rd, update, picked, setPicked, move, }) {
     const [adding, setAdding] = useState({});
-    const groups = groupsOf(div);
     const started = playedIn(t, div.id);
     const advance = div.settings.advancePerPool || 2;
     const letter = (i) => String.fromCharCode(65 + i);
@@ -80,22 +89,13 @@ function DivisionBoard({ t, div, rd, update, picked, setPicked, move, }) {
             return;
         rebuild(groups.map((g) => ({ ...g, teamIds: g.teamIds.filter((id) => id !== teamId) })));
     };
-    /** New group, filled by taking teams from the biggest groups so every group stays playable. */
-    const addGroup = () => {
-        const total = groups.reduce((n, g) => n + g.teamIds.length, 0);
-        const target = Math.floor(total / (groups.length + 1));
-        if (target < 2)
-            return window.alert(`${div.name} needs at least ${2 * (groups.length + 1)} teams for ${groups.length + 1} groups.`);
-        const next = groups.map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
-        const fresh = { id: uid('p'), teamIds: [] };
-        while (fresh.teamIds.length < target) {
-            const biggest = next.reduce((a, b) => (b.teamIds.length > a.teamIds.length ? b : a));
-            fresh.teamIds.unshift(biggest.teamIds.pop());
-        }
-        rebuild([...next, fresh], advance);
-    };
+    /** A new empty group: tap (or drag) teams into it. */
+    const addGroup = () => addEmpty();
     /** Drop the last group; its teams go to the smallest remaining groups. */
     const removeGroup = () => {
+        const empty = [...groups].reverse().find((g) => !g.teamIds.length);
+        if (empty)
+            return dropEmpty(empty.id);
         if (groups.length < 2)
             return;
         const next = groups.slice(0, -1).map((g) => ({ ...g, teamIds: g.teamIds.slice() }));
@@ -125,9 +125,10 @@ function DivisionBoard({ t, div, rd, update, picked, setPicked, move, }) {
                 updatedAt: Date.now(),
             };
             // Pool play under way: slot the team in without touching any scores.
-            if (groupId !== 'all' && canAddLateTeam(next, div.id))
+            const real = div.pools.some((p) => p.id === groupId);
+            if (real && canAddLateTeam(next, div.id))
                 return addLateTeam(next, team.id, groupId);
-            const target = groupsOf(div).map((g) => ({ ...g, teamIds: g.id === groupId ? [...g.teamIds, team.id] : g.teamIds }));
+            const target = groups.map((g) => ({ ...g, teamIds: g.id === groupId ? [...g.teamIds, team.id] : g.teamIds }));
             return setDivisionPools(next, div.id, toPools(target), advance);
         });
         setAdding((x) => ({ ...x, [groupId]: { p1: '', p2: '' } }));
@@ -143,7 +144,10 @@ function DivisionBoard({ t, div, rd, update, picked, setPicked, move, }) {
                         const id = e.dataTransfer.getData('text/plain');
                         if (id)
                             move(id, div.id, g.id);
-                    }, children: [_jsxs("div", { className: "board-group-head", children: [_jsx("b", { children: groups.length === 1 && g.id === 'all' ? 'All teams' : `Group ${letter(gi)}` }), _jsxs("span", { className: "tiny muted", children: [g.teamIds.length, " teams"] })] }), g.teamIds.length > 0 && (_jsxs("label", { className: "tiny bold board-adv", onClick: (e) => e.stopPropagation(), children: ["Top", ' ', _jsx("select", { className: "input board-select", value: groupAdvance(g), onChange: (e) => rebuild(groups.map((x) => (x.id === g.id ? { ...x, advance: Number(e.target.value) } : x)), advance), children: Array.from({ length: Math.max(1, g.teamIds.length) }, (_, i) => i + 1).map((n) => (_jsx("option", { value: n, children: n }, n))) }), ' ', "advance"] })), g.teamIds.length > 0 && g.teamIds.length < 3 && _jsx("div", { className: "tiny board-warn", children: "Needs 3+ teams for a full schedule" }), g.teamIds.map((id) => {
+                    }, children: [_jsxs("div", { className: "board-group-head", children: [_jsx("b", { children: groups.length === 1 && g.id === 'all' ? 'All teams' : `Group ${letter(gi)}` }), _jsxs("span", { className: "tiny muted", children: [g.teamIds.length, " teams"] })] }), g.teamIds.length > 0 && (_jsxs("label", { className: "tiny bold board-adv", onClick: (e) => e.stopPropagation(), children: ["Top", ' ', _jsx("select", { className: "input board-select", value: groupAdvance(g), onChange: (e) => rebuild(groups.map((x) => (x.id === g.id ? { ...x, advance: Number(e.target.value) } : x)), advance), children: Array.from({ length: Math.max(1, g.teamIds.length) }, (_, i) => i + 1).map((n) => (_jsx("option", { value: n, children: n }, n))) }), ' ', "advance"] })), g.teamIds.length > 0 && g.teamIds.length < 3 && _jsx("div", { className: "tiny board-warn", children: "Needs 3+ teams for a full schedule" }), g.teamIds.length === 0 && (_jsxs("div", { className: "board-empty tiny muted", children: ["Empty group. Tap a team, then tap here (or drag it in).", ' ', _jsx("button", { className: "btn btn-ghost btn-sm", onClick: (e) => {
+                                        e.stopPropagation();
+                                        dropEmpty(g.id);
+                                    }, children: "Remove group" })] })), g.teamIds.map((id) => {
                             const team = t.teams[id];
                             if (!team)
                                 return null;
