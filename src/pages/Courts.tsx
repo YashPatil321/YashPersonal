@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { Play, Zap } from 'lucide-react';
+import { slotTime } from '../lib/plan';
+import type { ResolvedMatch } from '../lib/resolve';
 import { callMatch, courtStatus, fillCourts, matchQueue, nextMatchForCourt, nextMatchToCall, unassignMatch, waitEstimates } from '../lib/actions';
 import { teamName } from '../lib/tournament';
 import { divisionName, MatchRow, stageLabel } from '../components/match';
@@ -10,6 +13,12 @@ import { useTournament } from '../state/store';
 export function Courts() {
   const { t, resolved, canScore, isAdmin, update } = useTournament();
   const { open, dialog } = useMatchDialog();
+  const [view, setView] = useState<'courts' | 'schedule'>('courts');
+  const plannedOn = (court: string) =>
+    resolved.ordered
+      .filter((r) => r.m.plan?.court === court && r.m.status === 'pending')
+      .sort((x, y) => x.m.plan!.slot - y.m.plan!.slot);
+  const hasPlan = resolved.ordered.some((r) => r.m.plan);
   const courts = courtStatus(t, resolved);
   const queue = matchQueue(resolved);
   const next = nextMatchToCall(resolved);
@@ -60,6 +69,20 @@ export function Courts() {
         )}
       </div>
 
+      {hasPlan && (
+        <div className="segmented court-view" role="tablist">
+          <button role="tab" aria-selected={view === 'courts'} className={view === 'courts' ? 'on' : ''} onClick={() => setView('courts')}>
+            Courts now
+          </button>
+          <button role="tab" aria-selected={view === 'schedule'} className={view === 'schedule' ? 'on' : ''} onClick={() => setView('schedule')}>
+            Full schedule
+          </button>
+        </div>
+      )}
+      {view === 'schedule' && hasPlan ? (
+        <ScheduleGrid t={t} areas={areas} ordered={resolved.ordered} onOpen={open} />
+      ) : (
+      <>
       {areas.map((area) => (
       <div key={area.name} className={`court-area ${areas.length > 1 ? 'laid-out' : ''}`}>
       {areas.length > 1 && (
@@ -123,12 +146,15 @@ export function Courts() {
                 Match details
               </button>
             )}
+            <ComingUp t={t} list={plannedOn(court).filter((r) => r.m.id !== match?.m.id).slice(0, 3)} onOpen={open} />
           </MiniCourt>
           );
         })}
       </div>
       </div>
       ))}
+      </>
+      )}
 
       {liveWithoutCourt.length > 0 && (
         <>
@@ -143,6 +169,8 @@ export function Courts() {
         </>
       )}
 
+      {view === 'courts' && (
+      <>
       <div className="section-title">
         <h2>Up next</h2>
         <span className="muted small">In play order. Teams still on court are skipped automatically.</span>
@@ -189,7 +217,92 @@ export function Courts() {
           ))}
         </div>
       )}
+      </>
+      )}
       {dialog}
     </>
+  );
+}
+
+/** The next planned games on one court. */
+function ComingUp({ t, list, onOpen }: { t: Parameters<typeof teamName>[0]; list: ResolvedMatch[]; onOpen: (r: ResolvedMatch) => void }) {
+  if (!list.length) return null;
+  return (
+    <div className="coming-up">
+      <div className="tiny bold muted">Coming up here</div>
+      {list.map((r) => (
+        <button key={r.m.id} className="coming-row" onClick={() => onOpen(r)}>
+          <span className="coming-time">{slotTime(t, r.m.plan!.slot)}</span>
+          <span className="truncate">
+            {teamName(t, r.a as string)} <span className="muted">vs</span> {teamName(t, r.b as string)}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Every planned game: one row per time, one column per court, grouped by area. */
+function ScheduleGrid({
+  t,
+  areas,
+  ordered,
+  onOpen,
+}: {
+  t: Parameters<typeof teamName>[0];
+  areas: Array<{ name: string; courts: string[]; divisionId?: string }>;
+  ordered: ResolvedMatch[];
+  onOpen: (r: ResolvedMatch) => void;
+}) {
+  const planned = ordered.filter((r) => r.m.plan);
+  const slots = [...new Set(planned.map((r) => r.m.plan!.slot))].sort((a, b) => a - b);
+  const at = new Map(planned.map((r) => [`${r.m.plan!.slot}|${r.m.plan!.court}`, r]));
+  const cols = areas.flatMap((a) => a.courts);
+  return (
+    <div className="card schedule-card">
+      <div className="schedule-scroll">
+        <table className="schedule-grid">
+          <thead>
+            <tr>
+              <th />
+              {areas.map((a) => (
+                <th key={a.name} colSpan={a.courts.length} className="area-head">
+                  {a.name}
+                  {a.divisionId ? <span className="muted"> · {t.divisions.find((d) => d.id === a.divisionId)?.name}</span> : null}
+                </th>
+              ))}
+            </tr>
+            <tr>
+              <th>Time</th>
+              {cols.map((c) => (
+                <th key={c}>{c.replace(/^Court\s*/i, '')}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {slots.map((slot) => (
+              <tr key={slot}>
+                <th className="time">{slotTime(t, slot)}</th>
+                {cols.map((c) => {
+                  const r = at.get(`${slot}|${c}`);
+                  if (!r) return <td key={c} className="empty" />;
+                  const done = r.m.status === 'final';
+                  return (
+                    <td key={c} className={`${done ? 'done' : ''} ${r.m.status === 'live' ? 'live' : ''}`} onClick={() => onOpen(r)}>
+                      <div className="truncate">{teamName(t, r.a as string)}</div>
+                      <div className="truncate">{teamName(t, r.b as string)}</div>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="tiny muted" style={{ marginTop: 8 }}>
+        Group games. Times are approximate: a game starts when its court and both teams are free. Playoff courts are assigned when the
+        games are ready.
+      </div>
+    </div>
   );
 }
