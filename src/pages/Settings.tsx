@@ -300,12 +300,21 @@ export function EventCard() {
 
 /* ------------------------------------------------------------------ */
 
-/** Split the courts into tennis-court-sized areas of 4 (the leftover is a half court). */
-export function tennisLayout(t: Tournament): NonNullable<Tournament['courtAreas']> {
+/**
+ * Lay the courts out on tennis courts, 4 per tennis court (the leftover is a half court),
+ * and name them by tennis court and position: 1A, 1B down the left, 1C, 1D down the right.
+ */
+export function tennisLayout(t: Tournament): Tournament {
   const areas: NonNullable<Tournament['courtAreas']> = [];
+  const rename = new Map<string, string>();
   for (let i = 0; i < t.courts.length; i += 4) {
-    const courts = t.courts.slice(i, i + 4);
-    areas.push({ name: courts.length === 4 ? `Tennis Court ${areas.length + 1}` : 'Half court', courts });
+    const n = areas.length + 1;
+    const courts = t.courts.slice(i, i + 4).map((c, j) => {
+      const name = `Court ${n}${'ABCD'[j]}`;
+      rename.set(c, name);
+      return name;
+    });
+    areas.push({ name: courts.length === 4 ? `Tennis Court ${n}` : 'Half court', courts });
   }
   // Smaller division (Adults) gets Tennis Court 1; the bigger one gets the rest (Tennis Court 2 and the half court).
   const divs = [...t.divisions].sort((a, b) => a.teamIds.length - b.teamIds.length);
@@ -313,7 +322,10 @@ export function tennisLayout(t: Tournament): NonNullable<Tournament['courtAreas'
     const d = divs.length > 1 ? (i === 0 ? divs[0] : divs[divs.length - 1]) : divs[0];
     if (d) a.divisionId = d.id;
   });
-  return areas;
+  const matches = Object.fromEntries(
+    Object.entries(t.matches).map(([id, m]) => [id, m.court && rename.has(m.court) ? { ...m, court: rename.get(m.court) } : m]),
+  );
+  return { ...t, courts: t.courts.map((c) => rename.get(c) ?? c), courtAreas: areas, matches, updatedAt: Date.now() };
 }
 
 /** Where the courts are on site, and which division plays where first. */
@@ -327,7 +339,7 @@ export function CourtLayoutCard() {
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h2 style={{ margin: 0 }}>Court layout</h2>
         <div className="row">
-          <button className="btn btn-sm" onClick={() => setAreas(tennisLayout(t))}>
+          <button className="btn btn-sm" onClick={() => update((tt) => tennisLayout(tt))}>
             {areas.length ? 'Reset to tennis courts' : 'Set up as tennis courts'}
           </button>
           {areas.length > 0 && (
