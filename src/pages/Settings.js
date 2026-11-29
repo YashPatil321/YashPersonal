@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { toCSV } from '../lib/csv';
 import { download, matchesTable, placementsTable, slug, standingsTable, teamsTable } from '../lib/exporters';
-import { addLateTeam, canAddLateTeam, regenerateDivision } from '../lib/generate';
+import { addLateTeam, canAddLateTeam, regenerateDivision, setDivisionPools } from '../lib/generate';
 import { uid } from '../lib/ids';
 import { autoTeamNames, averageRating, distinctTeamNames, teamDisplayName } from '../lib/registrations';
 import { remote } from '../lib/sync';
@@ -225,6 +225,46 @@ export function PlayersCard() {
     const teams = Object.values(t.teams).filter((team) => !needle ||
         team.name.toLowerCase().includes(needle) ||
         team.playerIds.some((id) => t.players[id]?.name.toLowerCase().includes(needle)));
+    const divisionOf = (teamId) => t.divisions.find((d) => d.teamIds.includes(teamId));
+    /** Groups for a division, without (or with) one team; a round robin counts as one group. */
+    const groupsWithout = (div, teamId) => (div.settings.format === 'pools_playoff' && div.pools.length ? div.pools : [{ id: undefined, teamIds: div.teamIds }]).map((g) => ({
+        id: g.id,
+        teamIds: g.teamIds.filter((id) => id !== teamId),
+    }));
+    const deleteTeam = (teamId) => {
+        const team = t.teams[teamId];
+        const div = divisionOf(teamId);
+        const played = div && Object.values(t.matches).some((m) => m.divisionId === div.id && m.status !== 'pending');
+        if (!window.confirm(`Delete ${team?.name}?${played ? ` Games have been played in ${div.name}; this clears its scores.` : ''}`))
+            return;
+        update((tt) => {
+            const teams = { ...tt.teams };
+            delete teams[teamId];
+            let next = { ...tt, teams, updatedAt: Date.now() };
+            const d = tt.divisions.find((x) => x.teamIds.includes(teamId));
+            if (d)
+                next = setDivisionPools(next, d.id, groupsWithout(d, teamId), d.settings.advancePerPool);
+            return next;
+        });
+    };
+    /** Put a team that isn't in any group back into the draw (smallest group, keeps scores if possible). */
+    const addBack = (teamId, divisionId) => update((tt) => {
+        const d = tt.divisions.find((x) => x.id === divisionId);
+        if (!d)
+            return tt;
+        const next = {
+            ...tt,
+            teams: { ...tt.teams, [teamId]: { ...tt.teams[teamId], divisionId } },
+            divisions: tt.divisions.map((x) => (x.id === divisionId ? { ...x, teamIds: [...x.teamIds, teamId] } : x)),
+            updatedAt: Date.now(),
+        };
+        if (canAddLateTeam(next, divisionId))
+            return addLateTeam(next, teamId);
+        const groups = groupsWithout(d, teamId);
+        const smallest = groups.reduce((b, g, i) => (g.teamIds.length < groups[b].teamIds.length ? i : b), 0);
+        groups[smallest] = { ...groups[smallest], teamIds: [...groups[smallest].teamIds, teamId] };
+        return setDivisionPools(next, divisionId, groups, d.settings.advancePerPool);
+    });
     const renamePlayer = (teamId, playerId, name) => update((tt) => {
         const team = tt.teams[teamId];
         if (!team || !tt.players[playerId])
@@ -256,7 +296,7 @@ export function PlayersCard() {
             updatedAt: Date.now(),
         };
     });
-    return (_jsxs("div", { className: "card", children: [_jsx("h2", { children: "Teams & players" }), _jsx("p", { className: "muted small", children: "Fix a misspelled name or swap in a new partner by typing over their name. Scores and the schedule stay the same." }), _jsx("input", { className: "input", placeholder: "Search names\u2026", value: q, onChange: (e) => setQ(e.target.value), style: { marginBottom: 10 } }), _jsxs("div", { className: "stack", style: { gap: 8, maxHeight: 520, overflowY: 'auto' }, children: [teams.map((team) => (_jsxs("div", { className: "row", style: { gap: 6, borderTop: '1px solid var(--line)', paddingTop: 8 }, children: [_jsx("input", { className: "inline-input bold", style: { flex: '1 1 180px' }, defaultValue: team.name, "aria-label": "Team name", onBlur: (e) => {
+    return (_jsxs("div", { className: "card", children: [_jsx("h2", { children: "Teams & players" }), _jsx("p", { className: "muted small", children: "Fix a misspelled name or swap in a new partner by typing over their name. \u2715 deletes a team." }), _jsx("input", { className: "input", placeholder: "Search names\u2026", value: q, onChange: (e) => setQ(e.target.value), style: { marginBottom: 10 } }), _jsxs("div", { className: "stack", style: { gap: 8, maxHeight: 520, overflowY: 'auto' }, children: [teams.map((team) => (_jsxs("div", { className: "row", style: { gap: 6, borderTop: '1px solid var(--line)', paddingTop: 8 }, children: [_jsx("input", { className: "inline-input bold", style: { flex: '1 1 180px' }, defaultValue: team.name, "aria-label": "Team name", onBlur: (e) => {
                                     const name = e.target.value.trim();
                                     if (name && name !== team.name)
                                         renameTeam(team.id, name);
@@ -270,5 +310,5 @@ export function PlayersCard() {
                                         addPartner(team.id, name);
                                         e.target.value = '';
                                     }
-                                } }))] }, team.id))), !teams.length && _jsx("div", { className: "muted small", children: "No matches." })] })] }));
+                                } })), !divisionOf(team.id) && (_jsxs("span", { className: "row", style: { gap: 6 }, children: [_jsx("span", { className: "badge badge-warn", children: "Not in the draw" }), _jsxs("select", { className: "input", style: { width: 'auto', padding: '6px 10px' }, value: "", onChange: (e) => e.target.value && addBack(team.id, e.target.value), "aria-label": `Add ${team.name} back`, children: [_jsx("option", { value: "", children: "Add to\u2026" }), t.divisions.map((d) => (_jsx("option", { value: d.id, children: d.name }, d.id)))] })] })), _jsx("button", { className: "btn btn-ghost btn-sm", "aria-label": `Delete ${team.name}`, title: "Delete team", onClick: () => deleteTeam(team.id), children: "\u2715" })] }, team.id))), !teams.length && _jsx("div", { className: "muted small", children: "No matches." })] })] }));
 }
