@@ -13,6 +13,7 @@ import { FundraiserCard, raisedTotal } from '../components/Fundraiser';
 import type { EventInfo } from '../state/useEventInfo';
 import { SignupTable } from '../components/SignupManager';
 import { DrawBoard } from '../components/DrawBoard';
+import { CheckInTab } from '../components/CheckIn';
 import { EventCard, PlayersCard, CourtLayoutCard } from './Settings';
 import { useStore } from '../state/store';
 import { useEventInfo } from '../state/useEventInfo';
@@ -239,9 +240,10 @@ function LoginCard() {
   );
 }
 
-type Tab = 'signups' | 'draw' | 'money' | 'share';
+type Tab = 'signups' | 'checkin' | 'draw' | 'money' | 'share';
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'signups', label: 'Sign-ups' },
+  { id: 'checkin', label: 'Check-in' },
   { id: 'draw', label: 'Draw' },
   { id: 'money', label: 'Money' },
   { id: 'share', label: 'Share' },
@@ -329,6 +331,7 @@ function Dashboard() {
           <RegistrationCard open={info?.registrationOpen ?? true} count={count} onChange={refresh} />
         </div>
       )}
+      {tab === 'checkin' && <CheckInTab />}
       {tab === 'draw' && <DrawTab onSignups={() => pick('signups')} />}
       {tab === 'money' && (
         <div className="grid">

@@ -11,6 +11,7 @@ import { remote } from '../lib/sync';
 import { FundraiserCard, raisedTotal } from '../components/Fundraiser';
 import { SignupTable } from '../components/SignupManager';
 import { DrawBoard } from '../components/DrawBoard';
+import { CheckInTab } from '../components/CheckIn';
 import { EventCard, PlayersCard, CourtLayoutCard } from './Settings';
 import { useStore } from '../state/store';
 import { useEventInfo } from '../state/useEventInfo';
@@ -94,6 +95,7 @@ function LoginCard() {
 }
 const TABS = [
     { id: 'signups', label: 'Sign-ups' },
+    { id: 'checkin', label: 'Check-in' },
     { id: 'draw', label: 'Draw' },
     { id: 'money', label: 'Money' },
     { id: 'share', label: 'Share' },
@@ -132,7 +134,7 @@ function Dashboard() {
         { title: 'Create the draw', done: !!t, text: t ? 'Draft ready' : 'When sign-ups close', tab: 'draw' },
         { title: 'Publish', done: published, text: published ? `Published · ${played} played` : 'Players see nothing yet', tab: 'draw' },
     ];
-    return (_jsxs(_Fragment, { children: [_jsx("div", { className: "page-head", children: _jsxs("div", { children: [_jsx("div", { className: "eyebrow", children: BRAND.eventName }), _jsx("h1", { children: "Organizer" })] }) }), _jsx("ol", { className: "steps", children: steps.map((s, i) => (_jsx("li", { className: s.done ? 'done' : steps.findIndex((x) => !x.done) === i ? 'now' : '', children: _jsxs("button", { onClick: () => pick(s.tab), children: [_jsx("span", { className: "steps-num", children: s.done ? _jsx(Check, { size: 16 }) : i + 1 }), _jsxs("span", { children: [_jsx("b", { children: s.title }), _jsx("span", { className: "small muted", children: s.text })] })] }) }, s.title))) }), _jsx("div", { className: "admin-tabs", role: "tablist", children: TABS.map((x) => (_jsx("button", { role: "tab", "aria-selected": tab === x.id, className: tab === x.id ? 'on' : '', onClick: () => pick(x.id), children: x.label }, x.id))) }), tab === 'signups' && (_jsx("div", { className: "grid", children: _jsx(RegistrationCard, { open: info?.registrationOpen ?? true, count: count, onChange: refresh }) })), tab === 'draw' && _jsx(DrawTab, { onSignups: () => pick('signups') }), tab === 'money' && (_jsxs("div", { className: "grid", children: [info && _jsx(FundraisingCard, { info: info, onChange: refresh }), _jsx(DonationsCard, { onChange: refresh })] })), tab === 'share' && _jsx(ShareTab, {}), _jsxs("div", { className: "row section", children: [_jsxs("button", { className: "btn btn-ghost", onClick: () => void connect({ url: sync.url, role: 'viewer' }), children: [_jsx(LogOut, { size: 16 }), " Sign out on this device"] }), _jsxs("a", { className: "btn btn-ghost", href: "#/settings", children: [_jsx(SettingsIcon, { size: 16 }), " Advanced"] })] })] }));
+    return (_jsxs(_Fragment, { children: [_jsx("div", { className: "page-head", children: _jsxs("div", { children: [_jsx("div", { className: "eyebrow", children: BRAND.eventName }), _jsx("h1", { children: "Organizer" })] }) }), _jsx("ol", { className: "steps", children: steps.map((s, i) => (_jsx("li", { className: s.done ? 'done' : steps.findIndex((x) => !x.done) === i ? 'now' : '', children: _jsxs("button", { onClick: () => pick(s.tab), children: [_jsx("span", { className: "steps-num", children: s.done ? _jsx(Check, { size: 16 }) : i + 1 }), _jsxs("span", { children: [_jsx("b", { children: s.title }), _jsx("span", { className: "small muted", children: s.text })] })] }) }, s.title))) }), _jsx("div", { className: "admin-tabs", role: "tablist", children: TABS.map((x) => (_jsx("button", { role: "tab", "aria-selected": tab === x.id, className: tab === x.id ? 'on' : '', onClick: () => pick(x.id), children: x.label }, x.id))) }), tab === 'signups' && (_jsx("div", { className: "grid", children: _jsx(RegistrationCard, { open: info?.registrationOpen ?? true, count: count, onChange: refresh }) })), tab === 'checkin' && _jsx(CheckInTab, {}), tab === 'draw' && _jsx(DrawTab, { onSignups: () => pick('signups') }), tab === 'money' && (_jsxs("div", { className: "grid", children: [info && _jsx(FundraisingCard, { info: info, onChange: refresh }), _jsx(DonationsCard, { onChange: refresh })] })), tab === 'share' && _jsx(ShareTab, {}), _jsxs("div", { className: "row section", children: [_jsxs("button", { className: "btn btn-ghost", onClick: () => void connect({ url: sync.url, role: 'viewer' }), children: [_jsx(LogOut, { size: 16 }), " Sign out on this device"] }), _jsxs("a", { className: "btn btn-ghost", href: "#/settings", children: [_jsx(SettingsIcon, { size: 16 }), " Advanced"] })] })] }));
 }
 /** Create the draw in one click, then review, edit and publish it. */
 function DrawTab({ onSignups }) {
