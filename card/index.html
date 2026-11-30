@@ -205,8 +205,8 @@ const ME = {
   first: "Yash", last: "Patil",
   role: "Builder · Founder · Athlete",
   sub: "17 · Senior @ Del Norte HS",
-  bio: "I build companies and the software that runs them. Ran a home services business, then built the <b>entire tech stack</b> for my family's cabinetry shop with <b>zero outside developers</b>. Self taught. Shipping daily.",
-  tags: ["Startups", "Full stack", "AI agents", "CNC + 3D", "Local LLMs", "Soccer", "Track"],
+  bio: "I love <b>building</b>. Companies, products, and the software that runs them. My manufacturing app supports <b>hundreds of thousands in revenue</b>. Worked in the <b>UK</b> and at <b>Geneonaut</b> in San Diego. Now training for an <b>Ironman</b>.",
+  tags: ["Startups", "Manufacturing software", "Full stack", "AI agents", "Ironman training", "Soccer"],
   status: "Open to collabs",
   location: "San Diego, CA",
   email: "yashp.d39@gmail.com",
@@ -218,24 +218,25 @@ const ME = {
   url: location.origin + "/"
 };
 const STATS = [
-  ["133+", "API endpoints I wrote for SolidHauz"],
-  ["0", "outside developers. Ever."],
+  ["$100Ks", "in revenue running on an app I built"],
   ["100s", "of jobs run through Tradesmonk"],
-  ["8", "GPUs in my home LLM rig"]
+  ["2", "countries I have worked in"],
+  ["140.6", "miles. Training for an Ironman"]
 ];
 const STORY = [
-  ["Age 15", "Cold DM to London", "One LinkedIn message turned into a placement at Publicis Sapient. Then I built a prototype nobody asked for and got invited back."],
-  ["Founder", "Tradesmonk", "Home services company. Hundreds of jobs in real houses. Closed it while profitable to go bigger."],
-  ["Now", "SolidHauz software", "Built the full stack for our custom cabinetry shop: 3D kitchen designer, quoting, CRM, shop floor tracking and a CNC G code engine."],
-  ["Always", "Shipping side quests", "Tournament platforms, a voice AI that runs my room, and a GPU rig running local models."]
+  ["Age 15", "Worked in the UK", "A cold LinkedIn message turned into a placement at Publicis Sapient in London."],
+  ["San Diego", "Geneonaut", "Worked with the team at Geneonaut."],
+  ["Founder", "Tradesmonk", "Home services company. Hundreds of jobs in real houses. Closed it while profitable."],
+  ["Now", "Manufacturing software", "Built a working application that supports hundreds of thousands in revenue. Helping scale SolidHauz."],
+  ["Next", "Ironman", "Swim, bike, run. 140.6 miles. Training now."]
 ];
 const PROJECTS = [
-  { name: "SolidHauz", tag: "LIVE", desc: "Custom cabinetry, powered by software I built end to end. Design a kitchen in 3D, get a quote, and it goes straight to the CNC.", href: "https://solidhauz.com" },
+  { name: "Manufacturing software", tag: "LIVE", desc: "Design, quoting and shop floor tracking for a custom cabinetry shop. Supports hundreds of thousands in revenue. Helping scale SolidHauz.", href: "https://solidhauz.com" },
   { name: "SACS Pickleball Tournament", tag: "LIVE", desc: "Tournament platform for the South Asian Culture Show. Live courts, brackets and scoring on every phone. Raised money for Akshaya Patra.", href: "https://pickleball-tournament-jet.vercel.app" },
-  { name: "Jarvis", tag: "AI", desc: "My own voice assistant. Wake word, GPU speech recognition, Claude as the brain, and a double clap that wakes my whole setup." },
+  { name: "Jarvis", tag: "AI", desc: "My own voice assistant. Wake word, speech recognition, Claude as the brain, and a double clap that wakes my whole setup." },
   { name: "Yash HQ", tag: "AI", desc: "An always on wall dashboard. Calendar, AI filtered inbox, task queue and agent status in one screen." }
 ];
-const OFF = [ ["⚽","Soccer","Del Norte"], ["🏃","Track","speed"], ["🌊","San Diego","North County"] ];
+const OFF = [ ["🏊","Ironman","in training"], ["⚽","Soccer","Del Norte"], ["🏃","Track","speed"] ];
 /* ========================================================= */
 
 const I = {
@@ -321,7 +322,6 @@ $("save").addEventListener("click", () => {
     ME.instagram && `URL;TYPE=Instagram:${ME.instagram}`,
     hasLI && `X-SOCIALPROFILE;TYPE=linkedin:${ME.linkedin}`,
     `ADR;TYPE=HOME:;;;San Diego;CA;;USA`,
-    `ORG:SolidHauz`,
     `NOTE:We met IRL. ${ME.url}`,
     "END:VCARD"
   ].filter(Boolean).join("\r\n");
@@ -341,7 +341,7 @@ function toast(msg){ $("toastText").textContent = msg; const t = $("toast"); t.c
 
 /* scroll reveal + count up */
 const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in"); io.unobserve(e.target);
-  e.target.querySelectorAll("[data-n]").forEach(el => { const m = el.dataset.n.match(/^(\d+)(.*)$/); if (!m) return; const n = +m[1], suf = m[2]; let i = 0;
+  e.target.querySelectorAll("[data-n]").forEach(el => { const m = el.dataset.n.match(/^(\d+)(\.\d+)?(.*)$/); if (!m) return; const n = +m[1], suf = (m[2]||"") + m[3]; let i = 0;
     const st = () => { i++; el.textContent = Math.round(n * Math.min(1, i/40)) + suf; if (i < 40) requestAnimationFrame(st); }; st(); }); }), {threshold:.2});
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
