@@ -74,6 +74,7 @@ export function Overview() {
             </div>
             <div className="label">Matches done</div>
           </div>
+          {!finished && (
           <div className="stat">
             <div className="value">
               {live.length}
@@ -81,6 +82,7 @@ export function Overview() {
             </div>
             <div className="label">Courts in play</div>
           </div>
+          )}
           <div className="stat">
             <div className="value">{Object.keys(t.teams).length}</div>
             <div className="label">
@@ -125,6 +127,7 @@ export function Overview() {
         <CauseCard compact />
       </div>
 
+      {!finished && (
       <a className="card row-between" href="#/teams" style={{ marginTop: 16, color: 'inherit', textDecoration: 'none' }}>
         <span className="row" style={{ gap: 12, flexWrap: 'nowrap', minWidth: 0 }}>
           <span className="feature-icon" style={{ width: 38, height: 38, flexShrink: 0 }}>
@@ -139,6 +142,7 @@ export function Overview() {
         </span>
         <ChevronRight size={20} className="muted" />
       </a>
+      )}
 
       {live.length > 0 && (
         <>

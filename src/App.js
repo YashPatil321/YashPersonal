@@ -1,6 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from 'react';
-import { Activity, ClipboardList, Ellipsis, House, LayoutGrid, LogIn, LogOut, Settings as SettingsIcon, ShieldCheck, Trophy, UserRound, } from 'lucide-react';
+import { Activity, ClipboardList, Ellipsis, HandHeart, House, LayoutGrid, LogIn, LogOut, Settings as SettingsIcon, ShieldCheck, Trophy, UserRound, } from 'lucide-react';
 import { BRAND } from './brand';
 import { FundraiserCard } from './components/Fundraiser';
 import { BallIcon, BrandName, CauseCard, Mandala, Modal, Toran } from './components/ui';
@@ -16,6 +16,7 @@ import { Brackets, Standings } from './pages/Standings';
 import { TeamDetail, Teams } from './pages/Teams';
 import { useRoute } from './state/router';
 import { useStore } from './state/store';
+import { tournamentOver } from './lib/resolve';
 import { canSimulate, simulateAll, simulateWave } from './lib/simulate';
 import { useEventInfo } from './state/useEventInfo';
 export function App() {
@@ -57,7 +58,7 @@ function PracticeBar() {
 }
 function Page({ onLogin }) {
     const route = useRoute();
-    const { t, isAdmin } = useStore();
+    const { t, isAdmin, resolved } = useStore();
     const [page, id] = route.parts;
     if (page === 'admin')
         return _jsx(Admin, {});
@@ -69,6 +70,9 @@ function Page({ onLogin }) {
         return isAdmin ? _jsx(Settings, {}) : _jsx(AdminOnly, { onLogin: onLogin });
     if (!t)
         return _jsx(Landing, {});
+    // After the tournament, players get results only; the courts and team pages are closed.
+    if (!isAdmin && resolved && tournamentOver(t, resolved) && ['courts', 'matches', 'teams', 'score'].includes(page ?? ''))
+        return _jsx(Brackets, {});
     switch (page) {
         case undefined:
             return _jsx(Overview, {});
@@ -90,7 +94,18 @@ function Page({ onLogin }) {
 }
 /** Public navigation. Organizer pages only appear once the organizer has a draw on this device. */
 function useNavItems() {
-    const { t, isAdmin } = useStore();
+    const { t, isAdmin, resolved } = useStore();
+    if (t && resolved && tournamentOver(t, resolved)) {
+        // Tournament's over: results and donations only.
+        const items = [
+            { path: '', label: 'Home', icon: _jsx(House, { size: 18 }) },
+            { path: 'standings', label: 'Results', icon: _jsx(Trophy, { size: 18 }), match: ['standings', 'brackets'] },
+            { path: 'register?donate=1', label: 'Donate', icon: _jsx(HandHeart, { size: 18 }), match: ['register'] },
+        ];
+        if (isAdmin)
+            items.push({ path: 'admin', label: 'Organizer', icon: _jsx(SettingsIcon, { size: 18 }) });
+        return items;
+    }
     if (!t)
         return [
             { path: '', label: 'Home', icon: _jsx(House, { size: 18 }) },
@@ -133,7 +148,7 @@ function BottomNav({ onMore }) {
     const items = useNavItems();
     if (!items.length)
         return null;
-    const primaryPaths = ['', 'teams', 'courts', 'standings', 'register'];
+    const primaryPaths = ['', 'teams', 'courts', 'standings', 'register', 'register?donate=1'];
     const primary = items.filter((i) => primaryPaths.includes(i.path));
     const overflow = items.filter((i) => !primaryPaths.includes(i.path));
     const moreActive = overflow.some((i) => isActive(i, current)) && current !== 'brackets';
