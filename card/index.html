@@ -205,7 +205,7 @@ const ME = {
   first: "Yash", last: "Patil",
   role: "Builder · Founder · Athlete",
   sub: "17 · Senior @ Del Norte HS",
-  bio: "I love <b>building</b>. Companies, products, and the software that runs them. My manufacturing app supports <b>hundreds of thousands in revenue</b>. Worked in the <b>UK</b> and at <b>Geneonaut</b> in San Diego. Now building <b>virtual reality</b> and training for an <b>Ironman</b>.",
+  bio: "I love <b>building</b>. Companies, products, and the software that runs them. Helped scale SolidHauz past <b>$500K+ in under 8 months</b> on software I built. Worked in the <b>UK</b> and at <b>Geneonaut</b> in San Diego. Now building <b>virtual reality</b> and training for an <b>Ironman</b>.",
   tags: ["Startups", "Manufacturing software", "Full stack", "AI agents", "Virtual reality", "Ironman training"],
   status: "Open to collabs",
   location: "San Diego, CA",
@@ -218,7 +218,7 @@ const ME = {
   url: location.origin + "/"
 };
 const STATS = [
-  ["$100Ks", "in revenue running on an app I built"],
+  ["$500K+", "through SolidHauz in under 8 months"],
   ["100s", "of jobs run through Tradesmonk"],
   ["2", "countries I have worked in"],
   ["140.6", "miles. Training for an Ironman"]
@@ -227,15 +227,15 @@ const STORY = [
   ["Age 15", "Worked in the UK", "A cold LinkedIn message turned into a placement at Publicis Sapient in London."],
   ["San Diego", "Geneonaut", "Worked with the team at Geneonaut."],
   ["Founder", "Tradesmonk", "Home services company. Hundreds of jobs in real houses. Closed it while profitable."],
-  ["Now", "Manufacturing software", "Built a working application that supports hundreds of thousands in revenue. Helping scale SolidHauz."],
+  ["Now", "Manufacturing software", "Built the working application behind SolidHauz. $500K+ in under 8 months, and scaling."],
   ["Now", "Virtual reality", "Building virtual reality solutions."],
   ["Next", "Ironman", "Swim, bike, run. 140.6 miles. Training now."]
 ];
 const PROJECTS = [
-  { name: "Manufacturing software", tag: "LIVE", desc: "Design, quoting and shop floor tracking for a custom cabinetry shop. Supports hundreds of thousands in revenue. Helping scale SolidHauz.", href: "https://solidhauz.com" },
+  { name: "Manufacturing software", tag: "LIVE", desc: "Design, quoting and shop floor tracking for a custom cabinetry shop. $500K+ through it in under 8 months. Helping scale SolidHauz.", href: "https://solidhauz.com" },
   { name: "Mantelkeep", tag: "LIVE", desc: "Vetted pros come into San Diego homes and do the work. Every visit is photographed and becomes your Home Profile.", href: "https://www.mantelkeep.com" },
   { name: "Virtual reality", tag: "VR", desc: "Building virtual reality solutions. Immersive experiences built for real use, not just demos." },
-  { name: "Atlas", tag: "AI", desc: "My personal AI operating system. Say \"hey jarvis\" or clap twice and my room wakes up. A wall dashboard runs my calendar, inbox, tasks and agents.", href: "", hrefLabel: "See the code" }
+  { name: "Atlas", tag: "AI", desc: "My personal AI operating system. Say \"hey jarvis\" or clap twice and my room wakes up. A wall dashboard runs my calendar, inbox, tasks and agents.", href: "https://github.com/YashPatil321/atlas", hrefLabel: "See the code" }
 ];
 const OFF = [ ["🏊","Ironman","in training"], ["⚽","Soccer","Del Norte"], ["🏃","Track","speed"] ];
 /* ========================================================= */
@@ -342,8 +342,8 @@ function toast(msg){ $("toastText").textContent = msg; const t = $("toast"); t.c
 
 /* scroll reveal + count up */
 const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in"); io.unobserve(e.target);
-  e.target.querySelectorAll("[data-n]").forEach(el => { const m = el.dataset.n.match(/^(\d+)(\.\d+)?(.*)$/); if (!m) return; const n = +m[1], suf = (m[2]||"") + m[3]; let i = 0;
-    const st = () => { i++; el.textContent = Math.round(n * Math.min(1, i/40)) + suf; if (i < 40) requestAnimationFrame(st); }; st(); }); }), {threshold:.2});
+  e.target.querySelectorAll("[data-n]").forEach(el => { const m = el.dataset.n.match(/^(\D*)(\d+)(\.\d+)?(.*)$/); if (!m) return; const pre = m[1], n = +m[2], suf = (m[3]||"") + m[4]; let i = 0;
+    const st = () => { i++; el.textContent = pre + Math.round(n * Math.min(1, i/40)) + suf; if (i < 40) requestAnimationFrame(st); }; st(); }); }), {threshold:.2});
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
 /* NFC / QR welcome */
