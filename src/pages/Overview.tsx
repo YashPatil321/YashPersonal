@@ -113,14 +113,20 @@ export function Overview() {
 
       <div className="donate-strip">
         <div style={{ minWidth: 0 }}>
-          <h3>Donations are still open</h3>
+          <h3>Payments and donations are still open</h3>
           <div className="small">
-            Thank you for supporting the tournament! You can still give to SACS and the {BRAND.charity.name}.
+            Thank you for supporting the tournament! If you still owe your entry fee, you can pay it here, and donations to SACS and
+            the {BRAND.charity.name} are always welcome.
           </div>
         </div>
-        <a className="btn btn-primary btn-lg" href="#/register?donate=1">
-          <HandHeart size={18} /> Donate
-        </a>
+        <div className="row">
+          <a className="btn btn-on-night btn-lg" href="#/register?fee=1">
+            Pay entry fee
+          </a>
+          <a className="btn btn-primary btn-lg" href="#/register?donate=1">
+            <HandHeart size={18} /> Donate
+          </a>
+        </div>
       </div>
 
       <div style={{ marginTop: 16 }}>

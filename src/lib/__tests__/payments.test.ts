@@ -23,3 +23,16 @@ describe('payments', () => {
     expect(playerPayments(t2, rows).get(b.id)).toMatchObject({ status: 'collected', due: 0 });
   });
 });
+
+describe('entry fees paid on the website', () => {
+  it('reads payer names from the donations and marks them paid', async () => {
+    const { feePayers } = await import('../payments');
+    const names = feePayers(['Jane  Doe + Sam Lee (entry fee)', 'Big Donor', 'Ann Smith (entry fee)']);
+    expect([...names].sort()).toEqual(['ann smith', 'jane doe', 'sam lee']);
+    const { t } = quickDraw(sampleRegistrations());
+    const pid = t.divisions[0].teamIds.map((id) => t.teams[id].playerIds[0])[0];
+    const who = t.players[pid].name;
+    const p = playerPayments(t, [['Full name']], feePayers([`${who} (entry fee)`]));
+    expect(p.get(pid)).toMatchObject({ status: 'online', method: 'website', due: 0 });
+  });
+});

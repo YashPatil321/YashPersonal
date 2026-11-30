@@ -1,4 +1,20 @@
 export const ENTRY_FEE = 20;
+/** Marks an entry fee paid on the website after sign-ups closed (stored with the donations). */
+export const FEE_TAG = '(entry fee)';
+/** Names covered by entry-fee payments made on the website ("Jane Doe + Sam Lee (entry fee)"). */
+export function feePayers(donationNames) {
+    const out = new Set();
+    for (const n of donationNames) {
+        if (!n.toLowerCase().includes(FEE_TAG))
+            continue;
+        n.replace(FEE_TAG, '')
+            .split('+')
+            .map((x) => x.trim().toLowerCase().replace(/\s+/g, ' '))
+            .filter(Boolean)
+            .forEach((x) => out.add(x));
+    }
+    return out;
+}
 const norm = (v) => v.trim().toLowerCase().replace(/\s+/g, ' ');
 const money = (v) => Number(String(v ?? '').replace(/[^0-9.]/g, '')) || 0;
 /**
@@ -6,7 +22,7 @@ const money = (v) => Number(String(v ?? '').replace(/[^0-9.]/g, '')) || 0;
  * to their own sign-up by full name. Anyone with no sign-up of their own (a partner who
  * never registered) owes the fee too.
  */
-export function playerPayments(t, rows) {
+export function playerPayments(t, rows, paidOnSite = new Set()) {
     const out = new Map();
     const header = rows?.[0] ?? [];
     const col = (name) => header.indexOf(name);
@@ -28,6 +44,8 @@ export function playerPayments(t, rows) {
         const base = { playerId: id, name: p.name, status: 'due', method, due: ENTRY_FEE + donation, donation: donation || undefined };
         if (online)
             out.set(id, { ...base, status: 'online', due: 0, donation: undefined });
+        else if (paidOnSite.has(norm(p.name)))
+            out.set(id, { ...base, method: 'website', status: 'online', due: 0, donation: undefined });
         else if (p.paidAt)
             out.set(id, { ...base, status: 'collected', due: 0 });
         else

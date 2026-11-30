@@ -5,6 +5,7 @@ import { BRAND } from '../brand';
 import { remote } from '../lib/sync';
 import type { RegistrationEntry } from '../lib/sync';
 import { DonateForm } from '../components/DonateForm';
+import { PayFeeForm } from '../components/PayFeeForm';
 import { FundraiserSidebar } from '../components/Fundraiser';
 import { CauseCard } from '../components/ui';
 import { useRoute } from '../state/router';
@@ -93,7 +94,9 @@ function Hero({ children }: { children?: ReactNode }) {
 export function Register() {
   const { t, sync, isAdmin } = useStore();
   const { info, loading, refresh } = useEventInfo();
-  const donateMode = useRoute().query.get('donate') === '1';
+  const query = useRoute().query;
+  const feeMode = query.get('fee') === '1';
+  const donateMode = query.get('donate') === '1' || feeMode;
   const [form, setForm] = useState<RegistrationEntry>(EMPTY);
   const [honeypot, setHoneypot] = useState('');
   const [donationChoice, setDonationChoice] = useState('No thanks');
@@ -151,7 +154,8 @@ export function Register() {
         <div className="card empty" style={{ color: 'var(--ink)' }}>
           {closed}
           <p className="small muted" style={{ marginTop: 14 }}>
-            You can still support SACS and the {BRAND.charity.name}. <a href="#/register?donate=1">Make a donation</a>
+            Still need to pay? <a href="#/register?fee=1">Pay your entry fee</a>. You can also support SACS and the {BRAND.charity.name}:{' '}
+            <a href="#/register?donate=1">make a donation</a>.
           </p>
         </div>
         <div style={{ marginTop: 16 }}>
@@ -265,14 +269,22 @@ export function Register() {
           </p>
         </div>
         <div id="register-form" className="mode-switch" role="tablist" aria-label="Register or donate">
-          <a href="#/register" role="tab" aria-selected={!donateMode} className={donateMode ? '' : 'on'}>
-            Register to play
-          </a>
-          <a href="#/register?donate=1" role="tab" aria-selected={donateMode} className={donateMode ? 'on' : ''}>
+          {closed ? (
+            <a href="#/register?fee=1" role="tab" aria-selected={feeMode} className={feeMode ? 'on' : ''}>
+              Pay entry fee
+            </a>
+          ) : (
+            <a href="#/register" role="tab" aria-selected={!donateMode} className={donateMode ? '' : 'on'}>
+              Register to play
+            </a>
+          )}
+          <a href="#/register?donate=1" role="tab" aria-selected={donateMode && !feeMode} className={donateMode && !feeMode ? 'on' : ''}>
             Donate
           </a>
         </div>
-        {donateMode ? (
+        {feeMode ? (
+          <PayFeeForm onDone={refresh} />
+        ) : donateMode ? (
           <DonateForm onDone={refresh} />
         ) : (
       <form
