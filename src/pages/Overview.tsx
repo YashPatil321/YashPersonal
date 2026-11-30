@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, MapPin, Search, Trophy, Zap } from 'lucide-react';
+import { CalendarDays, ChevronRight, HandHeart, MapPin, Search, Trophy, Zap } from 'lucide-react';
 import { courtStatus, fillCourts, matchQueue, waitEstimates } from '../lib/actions';
 import { formatDuration, projectSchedule } from '../lib/schedule';
 import { FORMAT_LABELS, teamName } from '../lib/tournament';
@@ -108,6 +108,18 @@ export function Overview() {
           </button>
         </div>
       )}
+
+      <div className="donate-strip">
+        <div style={{ minWidth: 0 }}>
+          <h3>Donations are still open</h3>
+          <div className="small">
+            Thank you for supporting the tournament! You can still give to SACS and the {BRAND.charity.name}.
+          </div>
+        </div>
+        <a className="btn btn-primary btn-lg" href="#/register?donate=1">
+          <HandHeart size={18} /> Donate
+        </a>
+      </div>
 
       <div style={{ marginTop: 16 }}>
         <CauseCard compact />
