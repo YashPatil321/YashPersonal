@@ -1,6 +1,22 @@
 import type { Tournament } from './types';
 
 export const ENTRY_FEE = 20;
+/** Marks an entry fee paid on the website after sign-ups closed (stored with the donations). */
+export const FEE_TAG = '(entry fee)';
+
+/** Names covered by entry-fee payments made on the website ("Jane Doe + Sam Lee (entry fee)"). */
+export function feePayers(donationNames: string[]): Set<string> {
+  const out = new Set<string>();
+  for (const n of donationNames) {
+    if (!n.toLowerCase().includes(FEE_TAG)) continue;
+    n.replace(FEE_TAG, '')
+      .split('+')
+      .map((x) => x.trim().toLowerCase().replace(/\s+/g, ' '))
+      .filter(Boolean)
+      .forEach((x) => out.add(x));
+  }
+  return out;
+}
 
 export interface PlayerPayment {
   playerId: string;
@@ -22,7 +38,7 @@ const money = (v: string) => Number(String(v ?? '').replace(/[^0-9.]/g, '')) || 
  * to their own sign-up by full name. Anyone with no sign-up of their own (a partner who
  * never registered) owes the fee too.
  */
-export function playerPayments(t: Tournament, rows: string[][] | null): Map<string, PlayerPayment> {
+export function playerPayments(t: Tournament, rows: string[][] | null, paidOnSite: Set<string> = new Set()): Map<string, PlayerPayment> {
   const out = new Map<string, PlayerPayment>();
   const header = rows?.[0] ?? [];
   const col = (name: string) => header.indexOf(name);
@@ -40,6 +56,7 @@ export function playerPayments(t: Tournament, rows: string[][] | null): Map<stri
     const donation = row && cDonation >= 0 && !online ? money(row[cDonation]) : 0;
     const base: PlayerPayment = { playerId: id, name: p.name, status: 'due', method, due: ENTRY_FEE + donation, donation: donation || undefined };
     if (online) out.set(id, { ...base, status: 'online', due: 0, donation: undefined });
+    else if (paidOnSite.has(norm(p.name))) out.set(id, { ...base, method: 'website', status: 'online', due: 0, donation: undefined });
     else if (p.paidAt) out.set(id, { ...base, status: 'collected', due: 0 });
     else
       out.set(id, {

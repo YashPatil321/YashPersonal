@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   Activity,
   ClipboardList,
+  CreditCard,
   Ellipsis,
   HandHeart,
   House,
@@ -182,7 +183,8 @@ function useNavItems() {
     const items: NavItem[] = [
       { path: '', label: 'Home', icon: <House size={18} /> },
       { path: 'standings', label: 'Results', icon: <Trophy size={18} />, match: ['standings', 'brackets'] },
-      { path: 'register?donate=1', label: 'Donate', icon: <HandHeart size={18} />, match: ['register'] },
+      { path: 'register?fee=1', label: 'Pay fee', icon: <CreditCard size={18} />, match: [] },
+      { path: 'register?donate=1', label: 'Donate', icon: <HandHeart size={18} />, match: [] },
     ];
     if (isAdmin) items.push({ path: 'admin', label: 'Organizer', icon: <SettingsIcon size={18} /> });
     return items;
@@ -263,7 +265,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const current = route.parts[0] ?? '';
   const items = useNavItems();
   if (!items.length) return null;
-  const primaryPaths = ['', 'teams', 'courts', 'standings', 'register', 'register?donate=1'];
+  const primaryPaths = ['', 'teams', 'courts', 'standings', 'register', 'register?donate=1', 'register?fee=1'];
   const primary = items.filter((i) => primaryPaths.includes(i.path));
   const overflow = items.filter((i) => !primaryPaths.includes(i.path));
   const moreActive = overflow.some((i) => isActive(i, current)) && current !== 'brackets';

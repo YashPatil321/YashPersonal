@@ -1,6 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from 'react';
-import { Activity, ClipboardList, Ellipsis, HandHeart, House, LayoutGrid, LogIn, LogOut, Settings as SettingsIcon, ShieldCheck, Trophy, UserRound, } from 'lucide-react';
+import { Activity, ClipboardList, CreditCard, Ellipsis, HandHeart, House, LayoutGrid, LogIn, LogOut, Settings as SettingsIcon, ShieldCheck, Trophy, UserRound, } from 'lucide-react';
 import { BRAND } from './brand';
 import { FundraiserCard } from './components/Fundraiser';
 import { BallIcon, BrandName, CauseCard, Mandala, Modal, Toran } from './components/ui';
@@ -100,7 +100,8 @@ function useNavItems() {
         const items = [
             { path: '', label: 'Home', icon: _jsx(House, { size: 18 }) },
             { path: 'standings', label: 'Results', icon: _jsx(Trophy, { size: 18 }), match: ['standings', 'brackets'] },
-            { path: 'register?donate=1', label: 'Donate', icon: _jsx(HandHeart, { size: 18 }), match: ['register'] },
+            { path: 'register?fee=1', label: 'Pay fee', icon: _jsx(CreditCard, { size: 18 }), match: [] },
+            { path: 'register?donate=1', label: 'Donate', icon: _jsx(HandHeart, { size: 18 }), match: [] },
         ];
         if (isAdmin)
             items.push({ path: 'admin', label: 'Organizer', icon: _jsx(SettingsIcon, { size: 18 }) });
@@ -148,7 +149,7 @@ function BottomNav({ onMore }) {
     const items = useNavItems();
     if (!items.length)
         return null;
-    const primaryPaths = ['', 'teams', 'courts', 'standings', 'register', 'register?donate=1'];
+    const primaryPaths = ['', 'teams', 'courts', 'standings', 'register', 'register?donate=1', 'register?fee=1'];
     const primary = items.filter((i) => primaryPaths.includes(i.path));
     const overflow = items.filter((i) => !primaryPaths.includes(i.path));
     const moreActive = overflow.some((i) => isActive(i, current)) && current !== 'brackets';

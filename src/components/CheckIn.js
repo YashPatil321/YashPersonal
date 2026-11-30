@@ -1,7 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useMemo, useState } from 'react';
 import { Check, RefreshCw, Search } from 'lucide-react';
-import { ENTRY_FEE, playerPayments } from '../lib/payments';
+import { ENTRY_FEE, feePayers, playerPayments } from '../lib/payments';
 import { slotTime } from '../lib/plan';
 import { remote } from '../lib/sync';
 import { useStore } from '../state/store';
@@ -12,6 +12,7 @@ import { useStore } from '../state/store';
 export function CheckInTab() {
     const { t, sync, update } = useStore();
     const [rows, setRows] = useState(null);
+    const [feeNames, setFeeNames] = useState(new Set());
     const [loadError, setLoadError] = useState(null);
     const [q, setQ] = useState('');
     const [filter, setFilter] = useState('all');
@@ -23,9 +24,13 @@ export function CheckInTab() {
             .registrations(sync.url, sync.passcode)
             .then(setRows)
             .catch((e) => setLoadError(e.message || 'Could not load sign-ups'));
+        remote
+            .donations(sync.url, sync.passcode)
+            .then((d) => setFeeNames(feePayers(d.map((x) => x.name))))
+            .catch(() => undefined);
     };
     useEffect(load, [sync?.url, sync?.passcode]); // eslint-disable-line react-hooks/exhaustive-deps
-    const pay = useMemo(() => (t ? playerPayments(t, rows) : new Map()), [t, rows]);
+    const pay = useMemo(() => (t ? playerPayments(t, rows, feeNames) : new Map()), [t, rows, feeNames]);
     if (!t)
         return _jsx("div", { className: "card empty", children: "Create the draw first." });
     const teamsIn = t.divisions.flatMap((d) => d.teamIds.map((id) => ({ id, d })));
@@ -78,7 +83,7 @@ function TeamRow({ t, teamId, pay, onCheck, onPaid, }) {
                             if (!p)
                                 return _jsx("span", { className: "pay-chip", children: name }, pid);
                             if (p.status === 'online')
-                                return (_jsxs("span", { className: "pay-chip ok", children: [name, " \u00B7 paid (", p.method, ")"] }, pid));
+                                return (_jsxs("span", { className: "pay-chip ok", children: [name, " \u00B7 paid (", p.method === 'website' ? 'on website' : p.method, ")"] }, pid));
                             if (p.status === 'collected')
                                 return (_jsxs("button", { className: "pay-chip ok", title: "Tap to undo", onClick: () => onPaid(pid, false), children: [_jsx(Check, { size: 12 }), " ", name, " \u00B7 paid at desk"] }, pid));
                             return (_jsxs("button", { className: "pay-chip due", title: p.note, onClick: () => onPaid(pid, true), children: [name, " \u00B7 owes $", p.due, p.donation ? ` (incl. $${p.donation} donation)` : '', " \u00B7 tap when paid"] }, pid));

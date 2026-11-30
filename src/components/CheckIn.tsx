@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, RefreshCw, Search } from 'lucide-react';
-import { ENTRY_FEE, playerPayments } from '../lib/payments';
+import { ENTRY_FEE, feePayers, playerPayments } from '../lib/payments';
 import type { PlayerPayment } from '../lib/payments';
 import { slotTime } from '../lib/plan';
 import { remote } from '../lib/sync';
@@ -16,6 +16,7 @@ type Filter = 'all' | 'waiting' | 'owes';
 export function CheckInTab() {
   const { t, sync, update } = useStore();
   const [rows, setRows] = useState<string[][] | null>(null);
+  const [feeNames, setFeeNames] = useState<Set<string>>(new Set());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -27,10 +28,14 @@ export function CheckInTab() {
       .registrations(sync.url, sync.passcode)
       .then(setRows)
       .catch((e: Error) => setLoadError(e.message || 'Could not load sign-ups'));
+    remote
+      .donations(sync.url, sync.passcode)
+      .then((d) => setFeeNames(feePayers(d.map((x) => x.name))))
+      .catch(() => undefined);
   };
   useEffect(load, [sync?.url, sync?.passcode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pay = useMemo(() => (t ? playerPayments(t, rows) : new Map<string, PlayerPayment>()), [t, rows]);
+  const pay = useMemo(() => (t ? playerPayments(t, rows, feeNames) : new Map<string, PlayerPayment>()), [t, rows, feeNames]);
   if (!t) return <div className="card empty">Create the draw first.</div>;
 
   const teamsIn = t.divisions.flatMap((d) => d.teamIds.map((id) => ({ id, d })));
@@ -175,7 +180,7 @@ function TeamRow({
             if (p.status === 'online')
               return (
                 <span key={pid} className="pay-chip ok">
-                  {name} · paid ({p.method})
+                  {name} · paid ({p.method === 'website' ? 'on website' : p.method})
                 </span>
               );
             if (p.status === 'collected')
