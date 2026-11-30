@@ -205,8 +205,8 @@ const ME = {
   first: "Yash", last: "Patil",
   role: "Builder · Founder · Athlete",
   sub: "17 · Senior @ Del Norte HS",
-  bio: "I love <b>building</b>. Companies, products, and the software that runs them. My manufacturing app supports <b>hundreds of thousands in revenue</b>. Worked in the <b>UK</b> and at <b>Geneonaut</b> in San Diego. Now training for an <b>Ironman</b>.",
-  tags: ["Startups", "Manufacturing software", "Full stack", "AI agents", "Ironman training", "Soccer"],
+  bio: "I love <b>building</b>. Companies, products, and the software that runs them. My manufacturing app supports <b>hundreds of thousands in revenue</b>. Worked in the <b>UK</b> and at <b>Geneonaut</b> in San Diego. Now building <b>virtual reality</b> and training for an <b>Ironman</b>.",
+  tags: ["Startups", "Manufacturing software", "Full stack", "AI agents", "Virtual reality", "Ironman training"],
   status: "Open to collabs",
   location: "San Diego, CA",
   email: "yashp.d39@gmail.com",
@@ -228,13 +228,14 @@ const STORY = [
   ["San Diego", "Geneonaut", "Worked with the team at Geneonaut."],
   ["Founder", "Tradesmonk", "Home services company. Hundreds of jobs in real houses. Closed it while profitable."],
   ["Now", "Manufacturing software", "Built a working application that supports hundreds of thousands in revenue. Helping scale SolidHauz."],
+  ["Now", "Virtual reality", "Building virtual reality solutions."],
   ["Next", "Ironman", "Swim, bike, run. 140.6 miles. Training now."]
 ];
 const PROJECTS = [
   { name: "Manufacturing software", tag: "LIVE", desc: "Design, quoting and shop floor tracking for a custom cabinetry shop. Supports hundreds of thousands in revenue. Helping scale SolidHauz.", href: "https://solidhauz.com" },
-  { name: "SACS Pickleball Tournament", tag: "LIVE", desc: "Tournament platform for the South Asian Culture Show. Live courts, brackets and scoring on every phone. Raised money for Akshaya Patra.", href: "https://pickleball-tournament-jet.vercel.app" },
-  { name: "Jarvis", tag: "AI", desc: "My own voice assistant. Wake word, speech recognition, Claude as the brain, and a double clap that wakes my whole setup." },
-  { name: "Yash HQ", tag: "AI", desc: "An always on wall dashboard. Calendar, AI filtered inbox, task queue and agent status in one screen." }
+  { name: "Mantelkeep", tag: "LIVE", desc: "Vetted pros come into San Diego homes and do the work. Every visit is photographed and becomes your Home Profile.", href: "https://www.mantelkeep.com" },
+  { name: "Virtual reality", tag: "VR", desc: "Building virtual reality solutions. Immersive experiences built for real use, not just demos." },
+  { name: "Atlas", tag: "AI", desc: "My personal AI operating system. Say \"hey jarvis\" or clap twice and my room wakes up. A wall dashboard runs my calendar, inbox, tasks and agents.", href: "", hrefLabel: "See the code" }
 ];
 const OFF = [ ["🏊","Ironman","in training"], ["⚽","Soccer","Del Norte"], ["🏃","Track","speed"] ];
 /* ========================================================= */
@@ -270,7 +271,7 @@ if (ME.x) links.push({ic:I.x, bg:"#000", t:"X", s:ME.x.replace(/https?:\/\/(www\
 $("links").innerHTML = links.map((l,i) => `<a class="lk ${l.big?"big":""}" href="${l.h}" target="_blank" rel="noopener" style="animation-delay:${.15+i*.07}s">
   <span class="ic" style="background:${l.bg}">${l.ic}</span><span class="lt"><b>${l.t}</b><span>${l.s}</span></span><span class="arr">↗</span></a>`).join("");
 
-$("proj").innerHTML = PROJECTS.map(p => `<div class="pj"><h3>${p.name}<span class="pill">${p.tag}</span></h3><p>${p.desc}</p>${p.href?`<a class="go" href="${p.href}" target="_blank" rel="noopener">See it live ↗</a>`:""}</div>`).join("");
+$("proj").innerHTML = PROJECTS.map(p => `<div class="pj"><h3>${p.name}<span class="pill">${p.tag}</span></h3><p>${p.desc}</p>${p.href?`<a class="go" href="${p.href}" target="_blank" rel="noopener">${p.hrefLabel||"See it live"} ↗</a>`:""}</div>`).join("");
 $("off").innerHTML = OFF.map(o => `<div class="of"><i>${o[0]}</i><b>${o[1]}</b><span>${o[2]}</span></div>`).join("");
 
 /* clock */
