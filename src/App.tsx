@@ -4,6 +4,7 @@ import {
   Activity,
   ClipboardList,
   Ellipsis,
+  HandHeart,
   House,
   LayoutGrid,
   LogIn,
@@ -28,6 +29,7 @@ import { Brackets, Standings } from './pages/Standings';
 import { TeamDetail, Teams } from './pages/Teams';
 import { useRoute } from './state/router';
 import { useStore } from './state/store';
+import { tournamentOver } from './lib/resolve';
 import { canSimulate, simulateAll, simulateWave } from './lib/simulate';
 import { useEventInfo } from './state/useEventInfo';
 
@@ -130,7 +132,7 @@ function PracticeBar() {
 
 function Page({ onLogin }: { onLogin: () => void }) {
   const route = useRoute();
-  const { t, isAdmin } = useStore();
+  const { t, isAdmin, resolved } = useStore();
   const [page, id] = route.parts;
 
   if (page === 'admin') return <Admin />;
@@ -138,6 +140,9 @@ function Page({ onLogin }: { onLogin: () => void }) {
   if (page === 'setup') return isAdmin ? <Setup /> : <AdminOnly onLogin={onLogin} />;
   if (page === 'settings') return isAdmin ? <Settings /> : <AdminOnly onLogin={onLogin} />;
   if (!t) return <Landing />;
+  // After the tournament, players get results only; the courts and team pages are closed.
+  if (!isAdmin && resolved && tournamentOver(t, resolved) && ['courts', 'matches', 'teams', 'score'].includes(page ?? ''))
+    return <Brackets />;
   switch (page) {
     case undefined:
       return <Overview />;
@@ -171,7 +176,17 @@ interface NavItem {
 
 /** Public navigation. Organizer pages only appear once the organizer has a draw on this device. */
 function useNavItems() {
-  const { t, isAdmin } = useStore();
+  const { t, isAdmin, resolved } = useStore();
+  if (t && resolved && tournamentOver(t, resolved)) {
+    // Tournament's over: results and donations only.
+    const items: NavItem[] = [
+      { path: '', label: 'Home', icon: <House size={18} /> },
+      { path: 'standings', label: 'Results', icon: <Trophy size={18} />, match: ['standings', 'brackets'] },
+      { path: 'register?donate=1', label: 'Donate', icon: <HandHeart size={18} />, match: ['register'] },
+    ];
+    if (isAdmin) items.push({ path: 'admin', label: 'Organizer', icon: <SettingsIcon size={18} /> });
+    return items;
+  }
   if (!t)
     return [
       { path: '', label: 'Home', icon: <House size={18} /> },
@@ -248,7 +263,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const current = route.parts[0] ?? '';
   const items = useNavItems();
   if (!items.length) return null;
-  const primaryPaths = ['', 'teams', 'courts', 'standings', 'register'];
+  const primaryPaths = ['', 'teams', 'courts', 'standings', 'register', 'register?donate=1'];
   const primary = items.filter((i) => primaryPaths.includes(i.path));
   const overflow = items.filter((i) => !primaryPaths.includes(i.path));
   const moreActive = overflow.some((i) => isActive(i, current)) && current !== 'brackets';

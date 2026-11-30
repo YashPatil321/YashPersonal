@@ -499,3 +499,10 @@ export function teamRecord(resolved: Resolved, teamId: string): { wins: number; 
   }
   return { wins, losses };
 }
+
+/** The draw is published and every game that needs playing has been played. */
+export function tournamentOver(t: Tournament, r: Resolved): boolean {
+  if (t.published !== true) return false;
+  const games = r.ordered.filter((x) => !x.notNeeded && !x.isBye);
+  return games.length > 0 && games.every((x) => x.done);
+}
