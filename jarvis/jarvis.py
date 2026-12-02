@@ -76,7 +76,8 @@ import jarvis_touch
 import jarvis_uia
 
 # ---------------- settings you might change ----------------
-MIC_DEVICE = None            # None = find the Focusrite by name. Or put a number from --devices
+MIC_DEVICE = "default"       # "default" = whatever mic Windows has as default (and it follows when you change it).
+                             # None = find the Focusrite by name. Or a number from --devices / jarvis_setup.py
 MIC_NAME_HINTS = ["focusrite", "scarlett"]
 MIC_CHANNEL = 0              # Focusrite input 1 = 0, input 2 = 1
 MIC_GAIN = 1.0               # software boost for a quiet mic (your Scarlett likes about 6)
@@ -402,9 +403,45 @@ def pick_device(devices, hostapis, hints, want_input=True):
     return min(found)[1] if found else None
 
 
+def default_mic_name():
+    """The name of the mic Windows has set as default right now, or "" if it can't tell."""
+    if not IS_WIN:
+        return ""
+    try:
+        from comtypes import CoInitialize
+        from pycaw.pycaw import AudioUtilities
+        CoInitialize()
+        dev = AudioUtilities.GetMicrophone()
+        return AudioUtilities.CreateDevice(dev).FriendlyName if dev else ""
+    except Exception:
+        return ""
+
+
+def follow_default_mic(jarvis):
+    """When Atlas uses the Windows default mic and you pick a different default (Sound settings or the taskbar),
+    Atlas restarts itself onto the new one a few seconds later."""
+    start = default_mic_name()
+    if not start:
+        return
+    log(f"mic: Windows default ({start})")
+    while True:
+        time.sleep(4)
+        now = default_mic_name()
+        if now and now != start:
+            log(f"Windows default mic changed to {now}, switching")
+            try:
+                jarvis.speaker.say("Switching to " + re.sub(r"\s*\(.*?\)", "", now) + ".")
+            except Exception:
+                pass
+            jarvis.restart_for_update = True
+            return
+
+
 def resolve_devices():
     sd = _sd()
     mic = MIC_DEVICE
+    if mic == "default":
+        return None, SPEAKER_DEVICE   # PortAudio's default input is Windows' default mic
     if mic is None:
         mic = pick_device(sd.query_devices(), sd.query_hostapis(), MIC_NAME_HINTS, True)
     return mic, SPEAKER_DEVICE
@@ -1144,6 +1181,8 @@ def _route(text):
         return ("confirm", True)
     if re.fullmatch(r"(no|nope|cancel|never ?mind|don't)", t):
         return ("confirm", False)
+    if re.fullmatch(r"(?:use|switch to|go back to) (?:the )?(?:windows )?default (?:mic|microphone)|(?:mic|microphone) (?:to )?default", t):
+        return ("mic_default", None)
     m = re.fullmatch(r"(?:make|turn|switch|change) (?:the )?(?:hq|dashboard|screen)(?: color| theme)? (?:to )?(blue|orange)", t)
     if m:
         return ("hq_theme", m.group(1))
@@ -2997,6 +3036,11 @@ class Jarvis:
             else:
                 say(f"{len(bad)} problem{'s' if len(bad) > 1 else ''}. First one: {bad[0][0]}. {bad[0][1]} The full list is in the Atlas window.")
             return True
+        if action == "mic_default":
+            set_local_setting("MIC_DEVICE", "default")
+            say("I'll use whatever mic Windows has as default. Restarting to switch.")
+            self.restart_for_update = True
+            return True
         if action == "hq_theme":
             set_local_setting("HQ_THEME", arg)
             globals()["HQ_THEME"] = arg
@@ -3901,6 +3945,8 @@ def main():
             jarvis_chatui.LISTENERS.append(SPACE.on_chat)
             threading.Thread(target=SPACE.watch, daemon=True).start()
             jarvis_monitors.track_last(None)
+            if MIC_DEVICE == "default" and VOICE_INPUT:
+                threading.Thread(target=follow_default_mic, args=(jarvis,), daemon=True).start()
 
             def head_now():
                 v = jarvis.vision

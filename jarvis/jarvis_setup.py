@@ -84,8 +84,10 @@ def microphone():
             continue   # Windows lists each mic once per driver: show it once
         seen.add(key)
         print(f"   {i}: {d['name']}  ({sd.query_hostapis(d['hostapi'])['name']})")
-    a = ask("   Number of the mic Atlas should listen with (Enter = keep the current one): ", [str(i) for i, _ in ins])
+    a = ask("   Number of the mic Atlas should listen with (Enter = always use the Windows default mic): ", [str(i) for i, _ in ins])
     if a is None:
+        save("MIC_DEVICE", "default")
+        print("   Atlas follows the Windows default mic now. Change it in Sound settings any time.")
         return
     dev = int(a)
     save("MIC_DEVICE", dev)
