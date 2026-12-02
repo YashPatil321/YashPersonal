@@ -108,6 +108,7 @@ TELEGRAM_CHAT_ID = 0         # filled in automatically when you pair
 PUSH_TO_TALK = True          # Ctrl+Alt+Space anywhere in Windows = talk to Atlas (no wake word, works with loud music)
 VOICE_INPUT = True           # False = no mic at all: you type to Atlas in its window (say or type "voice off" / "voice on")
 HQ_THEME = "blue"            # "blue" (navy and ice) or "orange" (ember). Or say "make HQ orange" / "make HQ blue"
+DESK_THEME = "orange"        # the desk view's colors on the mat ("orange" or "blue")
 HQ_ON_START = True           # open HQ every time Atlas starts (full screen on the Jarvis monitor when you have one)
 CHAT_ON_START = True         # open the Atlas chat window every time Atlas starts
 TYPE_TO_ATLAS = True         # type commands into the Atlas window too (handy with no mic or no GPU)
@@ -1805,7 +1806,13 @@ def ask_claude(prompt, session_id, claude=None, tools=None, full=False, on_text=
                   "code --title T --lang python --body CODE | doc --title T --body MARKDOWN | map --title T --place \"Carlsbad, CA\" "
                   "(or --lat --lon) | model --path FILE.glb/.gltf/.stl (or a URL) | image URL or --path FILE | video URL (YouTube "
                   "works) | link URL --title T | file --path ANY_FILE | gather / scatter / clear. Files must be in Downloads, "
-                  "Documents, Desktop, Pictures, Videos, OneDrive or the vault. "
+                  "Documents, Desktop, Pictures, Videos, OneDrive or the vault. THE SCREEN IS YOURS: whenever an answer is better "
+                  "seen than read in a chat (any request at all: a report, a plan, research, a comparison, a schedule, a workout, "
+                  "homework help, a shopping list, a trip, a recipe, a project overview), you decide the layout. Run space board "
+                  "--title T --sub SUBTITLE. That clears HQ into a full screen 12 column canvas that is yours to compose. Then add tiles in reading order, sizing each with "
+                  "--w (columns, 1 to 12) and --h (rows, 1 to 4): e.g. a row of 3 stats tiles at --w 4, a chart --w 8 --h 2 beside a "
+                  "list --w 4 --h 2, a table --w 12. Lead with the headline numbers, then the visuals, then detail. He says back to "
+                  "HQ when done (or run space home). space clear wipes everything. "
                   "For anything on screen, work in a loop: run jarvis_ctl.py look (a screenshot with a coordinate grid plus a "
                   "numbered list of everything clickable with positions), read the image, act with clicknum, typeinto, keys, "
                   "clickxy, drag or scroll, then look again to check it worked; use read to get the text of a page or doc. "
@@ -2324,7 +2331,8 @@ class Jarvis:
 
     def desk_calibrate(self, d, say):
         """Projects the markers (or, with the laser, 4 dots to touch), lines the camera up, then gets out of the way."""
-        self.open_desk_page("/desk")
+        self.close_desk_page()
+        self.open_desk_page("/deskcal")
         if jarvis_desk.DESK_TOUCH == "laser":
             say("Calibrating. Touch each dot as it shows up, and hold it for a second.")
         else:
@@ -2334,6 +2342,9 @@ class Jarvis:
             if d.mode == "screen":
                 time.sleep(0.8)
                 self.close_desk_page()
+                if getattr(self, "desk_view_wanted", False):   # came from "desk mode": bring the desk view up
+                    time.sleep(0.5)
+                    self.open_desk_page("/desk")
                 say("Calibrated. The mat's a touchscreen now. Point to aim, hold still to tap, pinch to drag, two fingers to scroll.")
             else:
                 say("Desk calibrated. Touch anything.")
@@ -3261,6 +3272,7 @@ class Jarvis:
                 mode = arg if arg in ("screen", "panels") else (jarvis_desk.DESK_MODE if arg else None)
                 if mode == "screen":
                     d.mode = "screen"
+                    self.desk_view_wanted = arg is True
                     d.start()
                     if not d.cal.ready:
                         self.desk_calibrate(d, say)
@@ -3978,6 +3990,18 @@ def main():
                                                state=jarvis.desk_state, say=speaker.say)
                 jarvis.desk.vision = jarvis.vision   # so a PC with one camera can share it with the desk
                 jarvis.desk.register(bridge)
+                desk_cal_page = bridge.routes["/desk"]   # the calibration squares live on the old desk page
+
+                def desk_view(h, q):   # the desk view is HQ itself, as a clear surface on the mat (in ember orange)
+                    body = hq_theme(open(os.path.join(WORKDIR, "hq.html"), encoding="utf-8").read(), q.get("theme") or DESK_THEME).encode("utf-8")
+                    h.send_response(200)
+                    h.send_header("Content-Type", "text/html; charset=utf-8")
+                    h.send_header("Content-Length", str(len(body)))
+                    h.send_header("Cache-Control", "no-store")
+                    h.end_headers()
+                    h.wfile.write(body)
+                bridge.routes["/desk"] = desk_view
+                bridge.routes["/deskcal"] = desk_cal_page
         except Exception as e:
             log(f"phone bridge off: {e}")
     claps = ClapDetector()

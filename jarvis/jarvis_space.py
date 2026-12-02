@@ -92,6 +92,7 @@ class Space:
         self.source = "webcam"
         self.cond = threading.Condition()
         self.reply_id = None
+        self.board = None          # {"title", "ids"} while Atlas has HQ laid out as a full screen report
         self._next = 1
 
     # ---------- objects ----------
@@ -105,9 +106,13 @@ class Space:
     def add(self, kind, **data):
         if kind != "reply" and self.reply_id and time.time() - getattr(self, "reply_t", 0) < 180 and "parent" not in data:
             data["parent"] = self.reply_id   # made for the question being answered: tie it to that answer
+        if self.board is not None and kind != "reply":
+            data["inboard"] = 1   # part of the report on screen
         obj = {"id": f"o{self._next}", "kind": kind, **{k: v for k, v in data.items() if v not in (None, "", [])}}
         self._next += 1
-        self.objects = (self.objects + [obj])[-40:]
+        self.objects = (self.objects + [obj])[-60:]
+        if self.board is not None and kind != "reply":
+            self.board["ids"].append(obj["id"])
         self._emit({"type": "add", "obj": obj})
         return obj["id"]
 
@@ -124,6 +129,11 @@ class Space:
             more["region"] = list(SPACE_REGION)
         if what == "clear":
             self.objects = [o for o in self.objects if o.get("pinned")]
+            self.board = None
+        if what == "board":   # Atlas takes over HQ: a clean full screen layout it fills with tiles
+            self.board = {"title": more.get("title", ""), "sub": more.get("sub", ""), "ids": []}
+        if what == "home":
+            self.board = None
         if what == "close" and more.get("id"):
             self.objects = [o for o in self.objects if o["id"] != more["id"]]
         self._emit({"type": "cmd", "do": what, **more})
@@ -208,7 +218,8 @@ class Space:
                 send(h, 200, f.read(), "text/html; charset=utf-8")
 
         def state(h, q):
-            send(h, 200, json.dumps({"objects": space.objects, "seq": space.seq, "source": space.source, "region": list(SPACE_REGION)}), "application/json")
+            send(h, 200, json.dumps({"objects": space.objects, "seq": space.seq, "source": space.source, "region": list(SPACE_REGION),
+                                     "board": space.board}), "application/json")
 
         def stream(h, q):
             h.send_response(200)
@@ -281,7 +292,8 @@ class Space:
             send(h, 200, oid, "text/plain")
 
         def cmd(h, q):
-            space.command(q.get("do", ""))
+            q.pop("token", None)
+            space.command(q.pop("do", ""), **{k: v for k, v in q.items() if k in ("title", "sub")})
             send(h, 200, "ok", "text/plain")
 
         def do(h, q):   # buttons on objects
@@ -382,6 +394,8 @@ def route_space(t):
         return ("space_cmd", "gather")
     if re.fullmatch(r"(?:spread|lay) (?:everything|it all|them|it) (?:out|apart)|spread out|scatter(?: everything)?|organize the space", t):
         return ("space_cmd", "scatter")
-    if re.fullmatch(r"(?:clear|clean|empty|wipe) (?:the |my )?(?:space|desk|board)", t):
+    if sp is not None and sp.board is not None and re.fullmatch(r"(?:back to (?:hq|home|normal)|go (?:back|home)|close (?:the |this )?(?:report|board|dashboard)|exit (?:the )?(?:report|board)|home(?: screen)?)", t):
+        return ("space_cmd", "home")
+    if re.fullmatch(r"(?:clear|clean|empty|wipe) (?:the |my )?(?:space|desk|board|hq|screen|tiles)", t):
         return ("space_cmd", "clear")
     return None

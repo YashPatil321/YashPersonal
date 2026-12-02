@@ -167,7 +167,7 @@
     background: linear-gradient(180deg, rgba(255,106,77,.24), rgba(255,106,77,.09)); border: 1px solid rgba(255,150,120,.25); }
   .say { font-size: 1.95vh; line-height: 1.5; max-width: 92%; white-space: pre-wrap; }
   .say::before { content: "ATLAS"; display: block; font: 600 1.1vh "JetBrains Mono", monospace; letter-spacing: .24em; color: var(--ember); margin-bottom: .5vh; }
-  #thread .obj { position: relative; left: auto; top: auto; transform: none !important; width: auto; max-width: 100%; animation: none; }
+
   #thread .obj.out { opacity: .25; filter: grayscale(.6); }
   #thread .obj h4 .x { display: none; }
   .empty { margin: auto; text-align: center; color: var(--dim); }
@@ -217,6 +217,48 @@
   .pi.sel, .pi:hover { background: rgba(255,106,77,.2); }
   .palfoot { font-size: 1.25vh; color: var(--dim); padding: 1.2vh 1.6vw; border-top: 1px solid rgba(255,255,255,.08); }
 
+  /* ===== board: Atlas clears the screen and lays out whatever it decided to show you ===== */
+  #board { position: fixed; left: 1.6vw; right: 1.6vw; top: 9vh; bottom: 2vh; z-index: 3; display: none; flex-direction: column; gap: 1.6vh; }
+  body.board #board { display: flex; }
+  body.board #hq > section { visibility: hidden; }
+  .bhead { display: flex; align-items: flex-end; gap: 1.4vw; }
+  .bhead > div:first-child { flex: 1; }
+  #bTitle { font: 700 4.4vh/1.05 Inter, sans-serif; letter-spacing: -.02em; }
+  #bSub { color: var(--dim); font-size: 1.9vh; margin-top: .6vh; }
+  #bgrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(15vh, auto);
+    gap: 1.6vh 1.2vw; align-content: start; padding-bottom: 2vh; }
+  #bgrid::-webkit-scrollbar { width: 0; }
+  #bgrid .obj, #thread .obj { position: relative; left: auto; top: auto; transform: none !important; width: auto; max-width: 100%; animation: none; }
+  #bgrid .obj { animation: rise .5s cubic-bezier(.2,.9,.3,1) both; }
+  #bgrid .obj { display: flex; flex-direction: column; overflow: hidden; }
+  #bgrid .obj .viz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #bgrid .obj .viz svg { flex: 1; min-height: 0; height: 100%; max-height: 100%; }
+  #bgrid .obj .body, #bgrid .obj .docbody, #bgrid .obj pre.code { max-height: none; flex: 1; min-height: 0; overflow: hidden; }
+  #bgrid .obj h4 .x { display: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(2vh) scale(.98); } }
+
+  /* ===== desk view: the same Atlas, as a clear surface on the mat. Black projects nothing, so only the tiles glow ===== */
+  body.deskview, html.deskview { background: #000; }
+  body.deskview #bg { display: none; }
+  body.deskview #hq { grid-template-columns: 1fr; padding: 2.4vh 2vw 14vh; }
+  body.deskview #hq > section.col, body.deskview #coreWrap, body.deskview #chips, body.deskview .composer,
+  body.deskview header .pill, body.deskview #status { display: none; }
+  body.deskview header { justify-content: flex-start; }
+  body.deskview .mark { display: none; }
+  body.deskview header .now { font-size: 3vh; }
+  body.deskview #thread { flex-direction: row; flex-wrap: wrap; align-content: flex-start; mask-image: none; gap: 2vh 1.4vw; }
+  body.deskview #thread .turn { display: none; }
+  body.deskview #thread .turn:last-of-type { display: flex; width: 100%; }
+  body.deskview #thread .turn .you { display: none; }
+  body.deskview #thread .obj { width: calc(33.3% - 1vw); }
+  body.deskview #thread .obj.wide { width: calc(50% - .7vw); }
+  body.deskview .obj, body.deskview .btn { background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); }
+  body.deskview .empty b { font-size: 4vh; }
+  #dock { display: none; }
+  body.deskview #dock { display: flex; position: fixed; left: 50%; bottom: 2.4vh; transform: translateX(-50%); z-index: 5; gap: .8vw; }
+  body.deskview #dock .btn { min-width: 9vh; min-height: 8vh; font-size: 2.2vh; white-space: nowrap; padding: 0 1.4vw; }
+  body.deskview #board { top: 8vh; bottom: 13vh; }
+
   /* memory drawer */
   #mem { position: fixed; top: 0; right: 0; bottom: 0; width: 30vw; z-index: 9; transform: translateX(105%); transition: transform .3s; overflow-y: auto;
     padding: 3vh 1.6vw; background: rgba(20,10,7,.82); backdrop-filter: blur(26px); border-left: 1px solid rgba(255,255,255,.12); }
@@ -253,7 +295,7 @@
 
   <section id="mid">
     <div id="coreWrap"><canvas id="coreCv"></canvas><div id="said">Say "Atlas" or type below. Answers, charts, plans and files land here.<br>Press <b>/</b> to type, <b>G</b> to put everything back.</div></div>
-    <div id="thread"><div class="empty" id="empty"><b>What do you need?</b>Grab anything Atlas shows you and pull it out to keep it in view.</div></div>
+    <div id="thread"><div class="empty" id="empty"><b>What do you need?</b>Anything Atlas shows you lands here. Grab a card to pull it out.</div></div>
     <div id="chips"><div class="pill" data-chat="what's my day look like">My day</div><div class="pill" data-chat="what's due">What's due</div>
       <div class="pill" data-chat="visualize my week">Visualize my week</div><div class="pill" data-chat="anything at the shop">Shop</div>
       <div class="pill" data-chat="pull everything together">Gather</div><div class="pill" id="paletteBtn2" onclick="openPal()">More: Ctrl K</div></div>
@@ -267,6 +309,11 @@
     <div class="pane grow"><h4>Screens<small>drag a window to move it</small></h4><div id="screens"></div></div>
     <div class="pane"><h4>System<small id="spice"></small></h4><div id="sys"></div><div id="self"></div></div>
   </section>
+</div>
+<div id="board"><div class="bhead"><div><h1 id="bTitle"></h1><div id="bSub"></div></div><div class="pill" data-chat="back to hq">Back to HQ</div></div><div id="bgrid"></div></div>
+<div id="dock">
+  <div class="btn" data-key="play_pause">&#9199;</div><div class="btn" data-key="next">&#9197;</div><div class="btn" data-key="vol_down">&minus;</div><div class="btn" data-key="vol_up">+</div>
+  <div class="btn" data-timer="25">Focus 25</div><div class="btn" data-chat="pull everything together">Gather</div><div class="btn" data-chat="clear the space">Clear</div>
 </div>
 <div id="pal"><div class="palbox">
   <input id="palIn" placeholder="Search everything Atlas can do, or type anything to ask" autocomplete="off">
@@ -290,6 +337,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<"
 const fmt = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
 const W = () => innerWidth, H = () => innerHeight;
 const world = $("world");
+const VIEW = new URLSearchParams(location.search).get("view") || (location.pathname.startsWith("/desk") ? "desk" : "hq");
+if (VIEW === "desk") { document.body.classList.add("deskview"); document.documentElement.classList.add("deskview"); document.title = "Jarvis Desk · Atlas"; }
 function flash(t) { const f = $("flash"); f.textContent = t; f.style.opacity = 1; clearTimeout(flash.h); flash.h = setTimeout(() => f.style.opacity = 0, 1200); }
 
 // ================= objects =================
@@ -649,7 +698,8 @@ function objAt(x, y, pad = 0) {
   let best = null, bestD = 1e9;
   for (const [id, t] of THREAD) {
     if (objs.has(id) || t.el.classList.contains("out")) continue;
-    const r = t.el.getBoundingClientRect(), th = $("thread").getBoundingClientRect();
+    if (boardOn !== !!t.el.closest("#bgrid") && !t.el.closest("#bgrid") && boardOn) continue;   // the conversation is hidden behind a board
+    const r = t.el.getBoundingClientRect(), th = t.el.parentElement.getBoundingClientRect();
     if (r.bottom < th.top || r.top > th.bottom) continue;
     if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) { best = { thread: true, el: t.el, data: t.data }; bestD = 0; }
   }
@@ -968,10 +1018,12 @@ addEventListener("keydown", (e) => { if (e.target.closest && e.target.closest("t
 // ================= Atlas: the conversation and everything it shows =================
 const THREAD = new Map();   // id -> {el, data}: replies and the visuals made for them, in order
 const VISUAL = ["chart", "table", "diagram", "stats", "math", "code", "doc", "map", "model", "video", "pdf", "image", "list", "link", "card"];
-function threadAdd(d) {
-  $("empty")?.remove();
+let boardOn = false;
+function threadAdd(d, intoBoard) {
   if (THREAD.has(d.id)) return;
-  const th = $("thread"), stick = th.scrollHeight - th.scrollTop - th.clientHeight < 120;
+  intoBoard = intoBoard ?? (boardOn && d.inboard && d.kind !== "reply");
+  if (!intoBoard) $("empty")?.remove();
+  const th = intoBoard ? $("bgrid") : $("thread"), stick = th.scrollHeight - th.scrollTop - th.clientHeight < 120;
   let el;
   if (d.kind === "reply") {
     el = document.createElement("div"); el.className = "turn"; el.dataset.id = d.id;
@@ -981,10 +1033,15 @@ function threadAdd(d) {
     el = document.createElement("div"); el.className = "obj " + d.kind; el.dataset.id = d.id; el.innerHTML = html(d);
     if (d.kind === "model") el.style.minHeight = "40vh";
   }
+  if (intoBoard) {   // Atlas's layout: how many of the 12 columns and how many rows this tile takes
+    const w = Math.max(1, Math.min(12, parseInt(d.w) || (["chart", "table", "diagram", "map", "doc", "code", "model", "video"].includes(d.kind) ? 8 : 4)));
+    const hh = Math.max(1, Math.min(4, parseInt(d.h) || (["chart", "map", "model", "video", "diagram"].includes(d.kind) ? 2 : 1)));
+    el.style.gridColumn = `span ${w}`; el.style.gridRow = `span ${hh}`; el.classList.add("inboard");
+  }
   th.appendChild(el);
   const t = { el, data: d }; THREAD.set(d.id, t);
   if (d.kind !== "reply") enhance({ el, data: d });
-  if (stick) th.scrollTop = th.scrollHeight;
+  if (stick && !intoBoard) th.scrollTop = th.scrollHeight;
 }
 function threadUpdate(id, patch) {
   const t = THREAD.get(id); if (!t) return;
@@ -1003,6 +1060,20 @@ function pullOut(id) {
   t.el.classList.add("out");
   return o;
 }
+function startBoard(title, sub) {
+  for (const o of [...objs.values()]) dock(o);
+  for (const el of [...$("bgrid").children]) moveToThread(el);
+  boardOn = true; document.body.classList.add("board");
+  $("bTitle").textContent = title || ""; $("bSub").textContent = sub || "";
+}
+function endBoard() {
+  for (const el of [...$("bgrid").children]) moveToThread(el);
+  boardOn = false; document.body.classList.remove("board");
+  const th = $("thread"); th.scrollTop = th.scrollHeight;
+}
+function moveToThread(el) {   // a board tile joins the conversation history when the board closes
+  el.style.gridColumn = el.style.gridRow = ""; el.classList.remove("inboard"); $("empty")?.remove(); $("thread").appendChild(el);
+}
 function onEvent(ev) {
   if (ev.type === "add") threadAdd(ev.obj);
   else if (ev.type === "update") { threadUpdate(ev.id, ev.patch); if (objs.has(ev.id)) update(ev.id, ev.patch); }
@@ -1016,9 +1087,11 @@ function onEvent(ev) {
     if (ev.do === "front" && o) { focus(o); return; }
     if (ev.do === "unfocus") { unfocus(); return; }
     if (ev.do === "reload") { location.reload(); return; }
+    if (ev.do === "board") { startBoard(ev.title, ev.sub); return; }
+    if (ev.do === "home") { endBoard(); return; }
     if (ev.do === "calibrate") { startCalib(ev.region); return; }
     if (ev.do === "gather") gather(); else if (ev.do === "scatter") scatter();
-    else if (ev.do === "clear") { for (const o of [...objs.values()]) remove(o); for (const [id, t] of [...THREAD]) { t.el.remove(); THREAD.delete(id); } }
+    else if (ev.do === "clear") { for (const o of [...objs.values()]) remove(o); for (const [id, t] of [...THREAD]) { t.el.remove(); THREAD.delete(id); } endBoard(); }
   }
 }
 
@@ -1147,12 +1220,17 @@ async function openMem() {
 async function boot() {
   $("box").focus();
   if (!TOKEN) return;
-  try { const s = await (await fetch(q("/space/state"))).json(); if (s.region) region = s.region; for (const d of s.objects) threadAdd(d); } catch (e) {}
+  try {
+    const s = await (await fetch(q("/space/state"))).json(); if (s.region) region = s.region;
+    const ids = new Set((s.board && s.board.ids) || []);
+    for (const d of s.objects) if (!ids.has(d.id)) threadAdd(d, false);
+    if (s.board) { startBoard(s.board.title, s.board.sub); for (const d of s.objects) if (ids.has(d.id)) threadAdd(d, true); }
+  } catch (e) {}
   const es = new EventSource(q("/space/stream"));
   es.onmessage = (e) => { const d = JSON.parse(e.data); (d.ev || []).forEach(onEvent); if (d.hands) onHands(d.hands, d.ct); };
   es.onerror = () => { es.close(); setTimeout(boot2, 2000); };
   setInterval(refresh, 4000); refresh();
-  setInterval(() => { if (!dragWin) loadScreens(); }, 2500); loadScreens();
+  if (VIEW !== "desk") { setInterval(() => { if (!dragWin) loadScreens(); }, 2500); loadScreens(); }
   const cs = new EventSource(q("/chat/stream"));
   cs.onmessage = (e) => { const d = JSON.parse(e.data); if (d.state) orb = d.state; };
 }

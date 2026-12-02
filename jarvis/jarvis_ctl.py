@@ -316,8 +316,17 @@ def space(args):
     kind, rest = args[0], args[1:]
     base = f"http://127.0.0.1:{jarvis_phone.PHONE_PORT}"
     tok = jarvis_phone.token()
-    if kind in ("gather", "scatter", "clear"):
-        urllib.request.urlopen(f"{base}/space/cmd?do={kind}&token={tok}", data=b"{}", timeout=10).read()
+    if kind in ("gather", "scatter", "clear", "board", "home"):
+        extra = {}
+        i = 0
+        while i < len(rest) - 1:
+            if rest[i].startswith("--"):
+                extra[rest[i][2:]] = rest[i + 1]
+                i += 2
+            else:
+                i += 1
+        req = urllib.request.Request(f"{base}/space/cmd?do={kind}&token={tok}", data=json.dumps(extra).encode(), headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=10).read()
         print("ok")
         return 0
     data, items, i = {}, [], 0
