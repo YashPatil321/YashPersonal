@@ -1015,6 +1015,7 @@ function onEvent(ev) {
     if (ev.do === "scale" && o) { o.target = { x: o.x, y: o.y, s: ev.reset ? 1 : Math.max(.4, Math.min(3, o.s * ev.by)), rot: o.rot }; return; }
     if (ev.do === "front" && o) { focus(o); return; }
     if (ev.do === "unfocus") { unfocus(); return; }
+    if (ev.do === "reload") { location.reload(); return; }
     if (ev.do === "calibrate") { startCalib(ev.region); return; }
     if (ev.do === "gather") gather(); else if (ev.do === "scatter") scatter();
     else if (ev.do === "clear") { for (const o of [...objs.values()]) remove(o); for (const [id, t] of [...THREAD]) { t.el.remove(); THREAD.delete(id); } }

@@ -107,6 +107,7 @@ TELEGRAM_TOKEN = ""          # your own Telegram bot (from @BotFather) to talk t
 TELEGRAM_CHAT_ID = 0         # filled in automatically when you pair
 PUSH_TO_TALK = True          # Ctrl+Alt+Space anywhere in Windows = talk to Atlas (no wake word, works with loud music)
 VOICE_INPUT = True           # False = no mic at all: you type to Atlas in its window (say or type "voice off" / "voice on")
+HQ_THEME = "blue"            # "blue" (navy and ice) or "orange" (ember). Or say "make HQ orange" / "make HQ blue"
 HQ_ON_START = True           # open HQ every time Atlas starts (full screen on the Jarvis monitor when you have one)
 CHAT_ON_START = True         # open the Atlas chat window every time Atlas starts
 TYPE_TO_ATLAS = True         # type commands into the Atlas window too (handy with no mic or no GPU)
@@ -207,6 +208,27 @@ def system_stats():
     k.GetTickCount64.restype = ctypes.c_ulonglong
     out["uptime_h"] = round(k.GetTickCount64() / 3.6e6, 1)
     return out
+
+
+# HQ is written in ember orange; blue swaps every color for the navy and ice look (the desk view stays orange)
+HQ_BLUE = [("rgba(255,${90 + m.h * 70 | 0},60,.10)", "rgba(${50 + m.h * 60 | 0},${140 + m.h * 70 | 0},255,.10)"),
+           ("255,106,77", "86,176,255"), ("255, 106, 77", "86, 176, 255"), ("#ff6a4d", "#56b0ff"),
+           ("255,184,77", "150,226,255"), ("255, 184, 77", "150, 226, 255"), ("#ffb84d", "#96e2ff"),
+           ("255,150,120", "140,200,255"), ("255, 150, 120", "140, 200, 255"), ("255,140,110", "120,195,255"), ("255, 140, 110", "120, 195, 255"),
+           ("255,170,120", "150,205,255"), ("255,170,140", "160,210,255"), ("255, 170, 140", "160, 210, 255"), ("255,150,110", "120,190,255"), ("255,90,60", "60,150,240"), ("255, 90, 60", "60, 150, 240"),
+           ("255,200,180", "190,225,255"), ("255, 200, 180", "190, 225, 255"), ("255,200,170", "190,225,255"), ("255, 200, 170", "190, 225, 255"),
+           ("255,230,220", "225,240,255"), ("255, 240, 230", "230, 242, 255"), ("255,240,230", "230,242,255"), ("255,220,210", "210,230,255"), ("255, 220, 210", "210, 230, 255"),
+           ("60,25,18", "14,30,60"), ("60, 25, 18", "14, 30, 60"), ("60,18,10", "8,24,52"), ("5,3,2", "3,6,11"), ("5, 3, 2", "3, 6, 11"), ("20,10,7", "6,12,22"),
+           ("#fff1ea", "#eaf4ff"), ("#ffe2d8", "#d8e9ff"), ("#e9c9bf", "#c5d8ee"), ("#c2978c", "#8fa6bf"), ("#ffd6a8", "#bfe6ff"), ("#ff9a7a", "#7cc6ff"),
+           ("#e8573f", "#3f8fe8"), ("#1c0803", "#031427"), ("#050302", "#03060b"), ("#3a1610", "#0e2440"), ("#2a120c", "#0b1c33"), ("#1c0c08", "#08142a")]
+
+
+def hq_theme(html, theme):
+    if (theme or "").lower() != "blue":
+        return html
+    for a, b in HQ_BLUE:
+        html = html.replace(a, b)
+    return html
 
 
 def typing_console():
@@ -1121,6 +1143,9 @@ def _route(text):
         return ("confirm", True)
     if re.fullmatch(r"(no|nope|cancel|never ?mind|don't)", t):
         return ("confirm", False)
+    m = re.fullmatch(r"(?:make|turn|switch|change) (?:the )?(?:hq|dashboard|screen)(?: color| theme)? (?:to )?(blue|orange)", t)
+    if m:
+        return ("hq_theme", m.group(1))
     if re.fullmatch(r"(?:turn (?:off|on) (?:the )?(?:voice|mic|microphone)(?: input)?|(?:voice|mic|microphone) (?:off|on)|(?:typing|type) (?:mode|only))", t):
         return ("voice_input", not re.search(r"\boff\b|typ", t))
     if re.fullmatch(r"(?:(?:can you |please |go )?(?:update|upgrade) (?:yourself|jarvis|atlas|your ?self|now|the code)|check for (?:an )?updates?|"
@@ -2961,6 +2986,12 @@ class Jarvis:
             else:
                 say(f"{len(bad)} problem{'s' if len(bad) > 1 else ''}. First one: {bad[0][0]}. {bad[0][1]} The full list is in the Atlas window.")
             return True
+        if action == "hq_theme":
+            set_local_setting("HQ_THEME", arg)
+            globals()["HQ_THEME"] = arg
+            SPACE.command("reload")
+            say(f"HQ's {arg} now.")
+            return True
         if action == "voice_input":
             set_local_setting("VOICE_INPUT", bool(arg))
             say("Mic on. Restarting to load it." if arg else "Typing only from now on. Restarting.")
@@ -3868,7 +3899,7 @@ def main():
                 threading.Timer(6.0, jarvis.open_hq).start()
             bridge.routes["/command/state"] = command_json
             def hq_page(h, q):
-                body = open(os.path.join(WORKDIR, "hq.html"), encoding="utf-8").read().encode("utf-8")
+                body = hq_theme(open(os.path.join(WORKDIR, "hq.html"), encoding="utf-8").read(), q.get("theme") or HQ_THEME).encode("utf-8")
                 h.send_response(200)
                 h.send_header("Content-Type", "text/html; charset=utf-8")
                 h.send_header("Content-Length", str(len(body)))
