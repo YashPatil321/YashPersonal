@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GOLD AI Growth Plan</title>
-<meta name="description" content="A growth plan for GOLD AI, written by Yash Patil.">
+<title>GOLD AI Breakdown</title>
+<meta name="description" content="A breakdown of GOLD AI's business, market and growth options, by Yash Patil.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f5f0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1b19'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-weight='700' font-size='28' text-anchor='middle' fill='%23f7f5f0'%3EYP%3C/text%3E%3C/svg%3E">
@@ -13,8 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#f7f5f0; --paper2:#efece4; --ink:#1c1b19; --body:#3b3934; --mute:#76726a; --rule:#dcd7cb;
-  --accent:#9a6b12; --accent-bg:#f3e8cf; --good:#2f6b4f; --warn:#a24a2a;
+  --paper:#f7f5f0; --ink:#1c1b19; --body:#3b3934; --mute:#76726a; --rule:#dcd7cb;
+  --accent:#9a6b12; --accent-bg:#f3e8cf; --good:#2f6b4f; --good-bg:#e6f0ea; --warn:#a24a2a; --warn-bg:#f6e4dc;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -26,47 +26,41 @@ strong,b{color:var(--ink);font-weight:600}
 .wide{max-width:980px;margin:0 auto;padding:0 20px}
 .label{font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 
-/* header */
 .top{border-bottom:1px solid var(--rule)}
 .top .wide{display:flex;justify-content:space-between;align-items:center;height:52px;font-size:14px}
 .top a{text-decoration:none;color:var(--mute)}
 .top a:hover{color:var(--ink)}
 .top .me{color:var(--ink);font-weight:600}
 
-/* title block */
 .title{padding:64px 0 36px}
 .title h1{font:600 clamp(34px,5.6vw,52px)/1.08 Newsreader,Georgia,serif;color:var(--ink);letter-spacing:-.015em;margin:12px 0 18px}
-.title .dek{font-size:19px;line-height:1.55;color:var(--body);max-width:60ch}
+.title .dek{font-size:19px;line-height:1.55;max-width:60ch}
 .memo{margin-top:30px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,1fr)}
 .memo div{padding:12px 14px 12px 0;font-size:14.5px}
 .memo div span{display:block}
 @media (max-width:620px){.memo{grid-template-columns:1fr 1fr}}
 
-/* toc */
-.toc{margin:6px 0 0;padding:18px 0;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.toc{padding:18px 0;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
 .toc a{text-decoration:none;color:var(--mute)}
 .toc a:hover{color:var(--ink)}
 .toc b{font:500 12px "IBM Plex Mono",monospace;color:var(--accent);margin-right:5px}
 
-/* sections */
 section{padding:56px 0 8px}
 h2{font:600 clamp(25px,3.6vw,32px)/1.2 Newsreader,Georgia,serif;color:var(--ink);letter-spacing:-.01em;margin:6px 0 16px}
 h3{font:600 17px/1.4 Inter,sans-serif;color:var(--ink);margin:28px 0 8px}
 p{margin:0 0 14px}
 .lead{font-size:18px;line-height:1.6;color:var(--ink)}
-ul.list,ol.list{margin:4px 0 16px 0;padding-left:22px}
-ul.list li,ol.list li{margin:6px 0}
+ul.list{margin:4px 0 16px;padding-left:22px}
+ul.list li{margin:6px 0}
 ul.list li::marker{color:var(--accent)}
-ol.list li::marker{color:var(--accent);font-weight:600}
 .note{font-size:13.5px;color:var(--mute);line-height:1.5}
 sup a{font:500 10.5px "IBM Plex Mono",monospace;text-decoration:none;color:var(--accent);margin-left:1px}
+sup{color:var(--accent)}
 
-/* callout */
 .callout{background:var(--accent-bg);border-left:3px solid var(--accent);padding:18px 20px;margin:22px 0;border-radius:0 6px 6px 0}
 .callout p:last-child{margin:0}
 .callout .label{color:var(--accent);margin-bottom:6px;display:block}
 
-/* numbers row */
 .nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:22px 0}
 .nums div{padding:16px 16px 16px 0}
 .nums div+div{padding-left:16px;border-left:1px solid var(--rule)}
@@ -74,7 +68,6 @@ sup a{font:500 10.5px "IBM Plex Mono",monospace;text-decoration:none;color:var(-
 .nums span{display:block;font-size:13.5px;margin-top:6px;line-height:1.45}
 @media (max-width:600px){.nums{grid-template-columns:1fr}.nums div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}}
 
-/* tables */
 .tw{overflow-x:auto;margin:18px 0 22px;border-top:2px solid var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:600px}
 th{text-align:left;font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
@@ -82,87 +75,74 @@ td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:t
 td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
 tr.hl td{background:var(--accent-bg)}
 tr.hl td:first-child{padding-left:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.d3{background:var(--good)}.d2{background:var(--accent)}.d1{background:#bdb7aa}
 
-/* ---------- flowcharts ---------- */
+/* figures */
 .fig{margin:26px 0 30px;padding:22px 20px 18px;background:#fff;border:1px solid var(--rule);border-radius:8px}
 .fig .cap{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;align-items:baseline}
 .fig .cap b{font:600 15px Inter,sans-serif}
-.flow{display:flex;align-items:stretch;gap:0}
+.fig .foot{margin-top:14px}
+
+/* business on one page */
+.canvas{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,auto);gap:10px}
+.cell{border:1.5px solid var(--ink);border-radius:6px;padding:12px 13px;background:var(--paper)}
+.cell .label{display:block;color:var(--accent);margin-bottom:6px}
+.cell ul{list-style:none}
+.cell li{font-size:13.5px;line-height:1.45;margin:4px 0;color:var(--ink)}
+.cell li.q{color:var(--mute);font-style:italic}
+.cell.center{grid-column:2 / span 2;background:var(--ink);border-color:var(--ink)}
+.cell.center .label{color:#e3c47c}
+.cell.center li{color:#fff;font-size:15px}
+.cell.span2{grid-column:span 2}
+@media (max-width:760px){.canvas{grid-template-columns:1fr 1fr}.cell.center{grid-column:1 / -1;order:-1}.cell.span2{grid-column:1 / -1}}
+@media (max-width:460px){.canvas{grid-template-columns:1fr}}
+
+/* flow */
+.flow{display:flex;align-items:stretch}
 .node{flex:1;border:1.5px solid var(--ink);border-radius:6px;padding:10px 11px;background:var(--paper);min-width:0}
 .node .t{font-weight:600;color:var(--ink);font-size:14px;line-height:1.3}
 .node .d{font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:4px}
-.node.key{background:var(--ink);border-color:var(--ink)}
+.node.key{background:var(--ink)}
 .node.key .t{color:#fff}.node.key .d{color:#cfcac0}
 .node.acc{border-color:var(--accent);background:var(--accent-bg)}
+.node.gap{border-style:dashed;border-color:var(--warn);background:var(--warn-bg)}
+.node.gap .t{color:var(--warn)}
 .arrow{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .arrow svg{width:22px;height:12px}
 .loopback{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--accent)}
-.loopback::before{content:"";flex:1;height:0;border-top:1.5px dashed var(--accent)}
-.loopback::after{content:"";flex:1;height:0;border-top:1.5px dashed var(--accent)}
+.loopback::before,.loopback::after{content:"";flex:1;border-top:1.5px dashed var(--accent)}
 .loopback span{font-weight:500;text-align:center;max-width:80%}
-@media (max-width:720px){
-  .flow{flex-direction:column}
-  .arrow{flex:0 0 22px}
-  .arrow svg{transform:rotate(90deg)}
-}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
+.legend i.k{background:var(--ink)}.legend i.a{background:var(--accent-bg);border-color:var(--accent)}.legend i.g{background:var(--warn-bg);border:1.5px dashed var(--warn)}
+@media (max-width:720px){.flow{flex-direction:column}.arrow{flex:0 0 22px}.arrow svg{transform:rotate(90deg)}}
 
-/* decision diagram */
-.decide{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:center}
-.branches{display:grid;gap:10px}
-.br{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center}
-.br .if{font:500 12px "IBM Plex Mono",monospace;color:var(--mute);text-align:right}
-.br .node{padding:9px 11px}
-.node.cut{border-color:var(--warn)}.node.cut .t{color:var(--warn)}
-.node.keep{border-color:var(--mute)}
-.node.dbl{border-color:var(--good);background:#e6f0ea}.node.dbl .t{color:var(--good)}
-@media (max-width:720px){.decide{grid-template-columns:1fr}.br{grid-template-columns:1fr}.br .if{text-align:left}}
-
-/* gantt */
-.gantt{display:grid;grid-template-columns:150px repeat(12,1fr);font-size:12.5px;row-gap:6px;min-width:620px}
-.gantt .h{font:500 10.5px "IBM Plex Mono",monospace;color:var(--mute);text-align:center;border-bottom:1px solid var(--rule);padding-bottom:6px}
-.gantt .h.l{text-align:left}
-.gantt .r{color:var(--ink);font-weight:500;padding-right:8px;display:flex;align-items:center}
-.gantt .bar{height:22px;border-radius:4px;background:var(--ink);align-self:center;color:#fff;font-size:11px;display:flex;align-items:center;padding:0 7px;white-space:nowrap;overflow:hidden}
-.gantt .bar.a{background:var(--accent)}
-.gantt .bar.m{background:#8a857a}
-.gscroll{overflow-x:auto}
-
-/* split */
+/* two column */
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 22px}
 .split > div{border:1px solid var(--rule);border-radius:8px;padding:16px 18px;background:#fff}
 .split h3{margin-top:0}
 .split ul{padding-left:20px}
-.split li{margin:5px 0;font-size:15px}
+.split li{margin:6px 0;font-size:15px}
 .split li::marker{color:var(--accent)}
+.split .pos{border-top:3px solid var(--good)}
+.split .neg{border-top:3px solid var(--warn)}
 @media (max-width:640px){.split{grid-template-columns:1fr}}
 
-/* weeks */
-.weeks{border-top:2px solid var(--ink);margin:18px 0}
-.wk{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--rule)}
-.wk .when{font:500 12.5px "IBM Plex Mono",monospace;color:var(--accent);padding-top:2px}
-.wk ul{padding-left:18px}
-.wk li{margin:3px 0;font-size:15px}
-.wk .done{font-size:13.5px;color:var(--mute);margin-top:6px}
-@media (max-width:560px){.wk{grid-template-columns:1fr;gap:4px}}
+/* value areas */
+.vals{border-top:2px solid var(--ink);margin:18px 0}
+.val{display:grid;grid-template-columns:200px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.val h3{margin:0;font-size:16.5px}
+.val .why{font-size:13px;color:var(--mute);margin-top:4px}
+.val p{margin:0 0 6px;font-size:15.5px}
+.val .ex{font-size:14px;color:var(--mute)}
+.val .ex b{color:var(--body);font-weight:600}
+@media (max-width:600px){.val{grid-template-columns:1fr;gap:6px}}
 
-/* calculator */
-.calc{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-@media (max-width:680px){.calc{grid-template-columns:1fr}}
-.in{margin-bottom:14px}
-.in label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink);margin-bottom:6px}
-.in output{font:500 13.5px "IBM Plex Mono",monospace;color:var(--accent)}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.out{border-top:2px solid var(--ink)}
-.out div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
-.out div b{font:500 15px "IBM Plex Mono",monospace}
-.out div.tot b{color:var(--accent);font-size:17px}
-
-/* questions */
 .qs{counter-reset:q;list-style:none;margin:16px 0}
 .qs li{counter-increment:q;position:relative;padding:12px 0 12px 40px;border-bottom:1px solid var(--rule)}
 .qs li::before{content:"Q" counter(q);position:absolute;left:0;top:13px;font:500 12px "IBM Plex Mono",monospace;color:var(--accent)}
 
-/* sign-off */
 .sign{margin:30px 0 10px;padding:26px 0;border-top:2px solid var(--ink)}
 .sign .name{font:600 22px Newsreader,Georgia,serif;color:var(--ink)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -170,17 +150,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .btn.p{background:var(--ink);color:var(--paper)}
 .btn.p:hover{background:var(--accent);border-color:var(--accent);color:#fff}
 
-/* sources */
 .src{font-size:13px;color:var(--mute);padding-left:22px;margin-top:10px}
 .src li{margin:5px 0}
 .src a{color:var(--body)}
 footer{padding:30px 0 60px;font-size:12.5px;color:var(--mute)}
 
-@media print{
-  .top,.toc,.btns{display:none}
-  section{padding-top:28px}
-  .fig{break-inside:avoid}
-}
+@media print{.top,.toc,.btns{display:none}section{padding-top:28px}.fig{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -189,281 +164,208 @@ footer{padding:30px 0 60px;font-size:12.5px;color:var(--mute)}
 
 <div class="page">
   <header class="title">
-    <span class="label">Growth plan · December 2026</span>
-    <h1>How I'd grow GOLD AI with athletes, starting in San Diego</h1>
-    <p class="dek">A short plan for getting GOLD in front of high school and college athletes through small creators, what it would cost, and the parts I can run myself.</p>
+    <span class="label">Business breakdown · December 2026</span>
+    <h1>GOLD AI, taken apart piece by piece</h1>
+    <p class="dek">After we met, I went through GOLD the way I'd go through my own business: what it is, who it's for, who it's up against, what's working, what's in the way, and where I think I can help.</p>
     <div class="memo">
-      <div><span class="label">To</span>Sky Christopherson</div>
+      <div><span class="label">For</span>Sky Christopherson</div>
       <div><span class="label">From</span>Yash Patil</div>
-      <div><span class="label">Length</span>About 10 minutes</div>
-      <div><span class="label">Sources</span>Public data, linked</div>
+      <div><span class="label">Read time</span>About 8 minutes</div>
+      <div><span class="label">Based on</span>Public info, linked</div>
     </div>
   </header>
 
   <nav class="toc">
-    <a href="#why"><b>1</b>Why I'm writing</a>
+    <a href="#onepage"><b>1</b>The business</a>
     <a href="#market"><b>2</b>The market</a>
-    <a href="#channel"><b>3</b>The channel</a>
-    <a href="#loop"><b>4</b>How it works</a>
-    <a href="#help"><b>5</b>What I'd do</a>
-    <a href="#first30"><b>6</b>First 30 days</a>
-    <a href="#money"><b>7</b>Budget</a>
-    <a href="#questions"><b>8</b>Questions for you</a>
+    <a href="#competition"><b>3</b>Competition</a>
+    <a href="#position"><b>4</b>Where GOLD stands</a>
+    <a href="#growth"><b>5</b>How users could find it</a>
+    <a href="#value"><b>6</b>Where I can help</a>
+    <a href="#questions"><b>7</b>Open questions</a>
   </nav>
 
   <!-- 1 -->
-  <section id="why">
-    <span class="label">1 · Why I'm writing</span>
-    <h2>The short version</h2>
-    <p class="lead">I'm a senior at Del Norte High School. I play soccer, run track and I'm training for an Ironman, so I'm the kind of person GOLD should be reaching. I also build software: I built the system that runs a custom cabinetry business here, which has done over $500K in under 8 months.</p>
-    <p>I think GOLD's best route to its first big wave of users is creators: lots of small, real athletes posting about it, not ads and not famous names. I'd like to run a 90-day pilot of that, starting with athletes I already know, and give you real numbers at the end.</p>
-    <div class="callout">
-      <span class="label">What I'm asking for</span>
-      <p>A part-time, 90-day pilot running a student-athlete creator program for GOLD. You'd get a weekly report, the creator playbook, and a clear answer on whether this channel works for GOLD. If it doesn't hit the numbers we agree on up front, we stop.</p>
-    </div>
+  <section id="onepage">
+    <span class="label">1 · The business</span>
+    <h2>GOLD on one page</h2>
+    <p>Here's how I understand the business today. Anything I couldn't confirm from the outside is in grey italics; those are questions, not assumptions.</p>
   </section>
+</div>
 
+<div class="wide">
+  <div class="fig">
+    <div class="cap"><b>Figure 1. How GOLD fits together</b><span class="label">From public info</span></div>
+    <div class="canvas">
+      <div class="cell"><span class="label">Who it's for</span><ul><li>People who want an athlete's daily structure</li><li>iPhone 14+ owners</li><li class="q">Which group uses it most today?</li></ul></div>
+      <div class="cell center"><span class="label">What it does</span><ul><li>Plans your whole day — training, meals and sleep — around your goals, and coaches you through it by voice or chat.</li><li>Built on what worked for Olympic athletes.</li></ul></div>
+      <div class="cell"><span class="label">Why it's hard to copy</span><ul><li>An Olympian founder and the <i>Personal Gold</i> story</li><li>Issued AI coaching patents</li><li>Tom Gruber (Siri) as founding advisor</li></ul></div>
+      <div class="cell"><span class="label">Data in</span><ul><li>Apple Health: sleep, steps, heart rate, activity</li><li>The user's goals and schedule</li></ul></div>
+      <div class="cell span2"><span class="label">How people find it today</span><ul><li>Sky's story, press, Olympic moments (Paris 2024 launch)</li><li>Talks like Ai4</li><li class="q">No repeatable channel visible from the outside yet</li></ul></div>
+      <div class="cell"><span class="label">Money</span><ul><li>Free while in beta</li><li>Pre-seed investors listed on the site</li><li class="q">Pricing plan not public yet</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
   <!-- 2 -->
   <section id="market">
     <span class="label">2 · The market</span>
-    <h2>Lots of fitness apps, but nobody covers the whole day</h2>
-    <p>AI fitness coaching apps are a $1.5–6.2 billion market depending on whose estimate you use, and both firms expect it to grow 20–25% a year.<sup><a href="#s1">1</a></sup><sup>,</sup><sup><a href="#s2">2</a></sup> The bigger point is how the competitors are split up:</p>
-    <div class="tw">
-      <table>
-        <thead><tr><th>App</th><th>What it does</th><th>Price</th><th>The catch</th></tr></thead>
-        <tbody>
-          <tr><td>Whoop</td><td>AI coach built on its wearable's recovery data</td><td>£169–349/yr</td><td>You need the band</td></tr>
-          <tr><td>Fitbod</td><td>Plans strength workouts</td><td>~$16/mo</td><td>Workouts only</td></tr>
-          <tr><td>Future</td><td>Human coach through an app</td><td>~$199/mo</td><td>Too expensive for most athletes</td></tr>
-          <tr><td>Cal AI</td><td>Calorie tracking from photos</td><td>$10/mo or $30/yr</td><td>Nutrition only</td></tr>
-          <tr class="hl"><td>GOLD AI</td><td>Plans training, meals and sleep together</td><td>Free (beta)</td><td>Not many people know about it yet</td></tr>
-        </tbody>
-      </table>
+    <h2>Big, growing, and nobody owns it yet</h2>
+    <p>AI fitness coaching apps are a $1.5–6.2 billion market today, depending on how the category is defined, and both research firms expect 20–25% growth a year.<sup><a href="#s1">1</a>,<a href="#s2">2</a></sup> The whole digital fitness app market is around $15 billion.<sup><a href="#s3">3</a></sup></p>
+    <div class="nums">
+      <div><b>$1.5–6.2B</b><span>AI fitness coaching apps today</span></div>
+      <div><b>20–25%</b><span>expected growth per year</span></div>
+      <div><b>~8M</b><span>US high school athletes alone<sup><a href="#s4">4</a></sup></span></div>
     </div>
-    <p class="note" style="margin-top:-10px">Prices from public listings and reviews.<sup><a href="#s3">3</a></sup><sup>,</sup><sup><a href="#s4">4</a></sup></p>
-    <p>GOLD is the only one that covers the whole day, doesn't need extra hardware, and has an Olympian behind it. The thing holding it back is awareness, and that's fixable.</p>
-    <p>For teenage athletes specifically: there are about 8 million high school athletes in the US,<sup><a href="#s5">5</a></sup> and almost none of them have a coach planning their sleep and food around practice. They're on TikTok every day, and they pass apps around their team. That's the group I'd start with.</p>
+    <p>Two things are shifting at once. People already have the data (their phone and watch track everything), and what they want now is someone to tell them what to do with it today. And new health apps are growing through creators on TikTok and Instagram rather than ads. Both shifts play to GOLD's strengths.</p>
   </section>
 
   <!-- 3 -->
-  <section id="channel">
-    <span class="label">3 · The channel</span>
-    <h2>Why creators, and why small ones</h2>
-    <p>The best recent example is Cal AI. Two teenagers built it, and it reached somewhere around $30–35 million a year in revenue without outside funding.<sup><a href="#s6">6</a></sup> Most of that growth came from paying roughly 250 creators a flat monthly fee to post regularly.<sup><a href="#s6">6</a></sup><sup>,</sup><sup><a href="#s7">7</a></sup></p>
-    <div class="nums">
-      <div><b>~250</b><span>creators on flat monthly fees</span></div>
-      <div><b>$30–35M</b><span>reported annual revenue run rate</span></div>
-      <div><b>0</b><span>download spike from paying big UFC names</span></div>
-    </div>
-    <p>That last number matters most. When Cal AI paid well-known fighters thousands of dollars to post, downloads didn't move.<sup><a href="#s8">8</a></sup> Small creators work because their followers actually trust them. A 16-year-old midfielder with 12,000 followers talking about her pre-game routine is more believable to other athletes than a celebrity ad.</p>
-    <p>GOLD has one thing Cal AI never had: Sky. An Olympian reacting to a high schooler's training week is content no other fitness app can make.</p>
-  </section>
-
-  <!-- 4 -->
-  <section id="loop">
-    <span class="label">4 · How it works</span>
-    <h2>The growth loop</h2>
-    <p>Here's the whole system on one page. Creators bring people in, the app turns them into paying users, and users bring in their teammates.</p>
-  </section>
-</div>
-
-<div class="wide">
-  <div class="fig">
-    <div class="cap"><b>Figure 1. How a creator post turns into paying users</b><span class="label">Repeats weekly</span></div>
-    <div class="flow">
-      <div class="node key"><div class="t">Creator posts</div><div class="d">Athlete with 5k–100k followers, unique link</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node"><div class="t">Install</div><div class="d">Tracked to that creator</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node"><div class="t">Onboarding quiz</div><div class="d">Sport, goals, schedule. Ends with "your plan is ready"</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node acc"><div class="t">Free trial → paid</div><div class="d">Needs a paywall first</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node"><div class="t">Share / invite team</div><div class="d">Weekly score card, team challenge</div></div>
-    </div>
-    <div class="loopback"><span>↺ teammates install, and the loop starts again without paying for it</span></div>
-  </div>
-</div>
-
-<div class="page">
-  <section style="padding-top:8px">
-    <h3>Running the creators</h3>
-    <p>Every creator follows the same path, and every month I sort them by how many installs they actually drove. Money moves toward whoever works.</p>
-  </section>
-</div>
-
-<div class="wide">
-  <div class="fig">
-    <div class="cap"><b>Figure 2. Creator pipeline</b><span class="label">One cycle = 30 days</span></div>
-    <div class="flow">
-      <div class="node"><div class="t">Find</div><div class="d">Teams, clubs, gym-tok, run clubs</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node"><div class="t">Vet</div><div class="d">Real views, engagement, fits the brand</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node"><div class="t">Sign &amp; brief</div><div class="d">Flat fee, 8–12 posts, approved claims, #ad</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node"><div class="t">Post</div><div class="d">Tested formats, own link</div></div>
-      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-      <div class="node key"><div class="t">Monthly review</div><div class="d">Installs and cost per install per creator</div></div>
-    </div>
-    <div style="margin-top:22px" class="decide">
-      <div>
-        <p style="font-size:14.5px;margin:0"><b>At each monthly review</b>, every creator lands in one of three buckets based on cost per install compared with the target we set in week 1.</p>
-      </div>
-      <div class="branches">
-        <div class="br"><div class="if">bottom half</div><div class="node cut"><div class="t">Cut</div><div class="d">Replace with a new creator</div></div></div>
-        <div class="br"><div class="if">middle</div><div class="node keep"><div class="t">Keep</div><div class="d">Try new hooks next month</div></div></div>
-        <div class="br"><div class="if">top 10%</div><div class="node dbl"><div class="t">Double</div><div class="d">More posts, bigger fee, reuse videos as ads</div></div></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="page">
-  <section style="padding-top:8px">
-    <h3>Video ideas I'd test first</h3>
-    <p>Each one shows the app within the first few seconds and uses something only GOLD has.</p>
-    <ul class="list">
-      <li>"My AI coach told me I'm overtraining, so I took the rest day." <span class="note">Shows the daily plan.</span></li>
-      <li>"Rating my teammates' sleep with an Olympian's AI coach." <span class="note">Shows the Apple Health sync.</span></li>
-      <li>"30 days training on an Olympic schedule." Weekly series. <span class="note">Builds an audience over time.</span></li>
-      <li>"An Olympian reviews my training week." Sky reacts to a creator's routine. <span class="note">The one nobody else can copy.</span></li>
-      <li>"I asked AI to fix my pre-game routine." <span class="note">Easy to film on match day.</span></li>
-    </ul>
-  </section>
-
-  <!-- 5 -->
-  <section id="help">
-    <span class="label">5 · What I'd do</span>
-    <h2>The parts I'd run, and what I'd need from GOLD</h2>
-    <p>I want to be clear about what I can own myself and where I'd need the team.</p>
-    <div class="split">
-      <div>
-        <h3>I'd handle</h3>
-        <ul>
-          <li>Finding, vetting and signing the first 20–50 creators</li>
-          <li>Writing creator briefs and the list of approved claims</li>
-          <li>Running 2–3 test TikTok accounts on GOLD's behalf</li>
-          <li>Filming my own "30 days on GOLD" series</li>
-          <li>A tracking sheet: every creator, post, view and install</li>
-          <li>A short report every Monday: what worked, what to cut</li>
-          <li>Recruiting campus ambassadors at San Diego schools</li>
-        </ul>
-      </div>
-      <div>
-        <h3>I'd need from GOLD</h3>
-        <ul>
-          <li>A tracked link or code per creator, so installs can be counted</li>
-          <li>A test budget (see section 7)</li>
-          <li>Sign-off on what creators can and can't claim</li>
-          <li>Brand basics: logo, colors, do's and don'ts</li>
-          <li>A paid plan or paywall before we scale past the pilot</li>
-          <li>30 minutes a week with you or whoever owns growth</li>
-          <li>Occasional time from Sky for "Olympian reacts" videos</li>
-        </ul>
-      </div>
-    </div>
-    <h3>Two things I'd be careful about</h3>
-    <ul class="list">
-      <li><b>Minors as creators.</b> Many student athletes are under 18. Their contracts need a parent's signature, every post needs a clear #ad, and a lawyer should look at the agreement once.</li>
-      <li><b>Health claims.</b> Creators should talk about habits and routines, not medical results. I'd write a one-page list of what's fine to say.</li>
-    </ul>
-  </section>
-
-  <!-- 6 -->
-  <section id="first30">
-    <span class="label">6 · First 30 days</span>
-    <h2>Week by week</h2>
-    <div class="weeks">
-      <div class="wk"><div class="when">Week 1</div><div><ul><li>Agree on targets with you: cost per install, trial rate, budget</li><li>Get tracked links set up</li><li>Shortlist 60 creators, reach out to 30</li></ul><div class="done">Done when: targets written down, links working</div></div></div>
-      <div class="wk"><div class="when">Week 2</div><div><ul><li>Sign the first 10 creators and send briefs</li><li>Launch 2 test accounts and start my own series</li><li>First posts go live</li></ul><div class="done">Done when: 10 creators posting</div></div></div>
-      <div class="wk"><div class="when">Week 3</div><div><ul><li>Sign 10 more creators</li><li>Test 5 different hooks on the owned accounts</li><li>First weekly report</li></ul><div class="done">Done when: 20 creators live, first numbers in</div></div></div>
-      <div class="wk"><div class="when">Week 4</div><div><ul><li>First monthly review: cut, keep, double</li><li>Pick the 2–3 formats that worked best</li><li>Plan for month 2</li></ul><div class="done">Done when: a clear read on whether this is worth scaling</div></div></div>
-    </div>
-    <h3>The full 90 days</h3>
-  </section>
-</div>
-
-<div class="wide">
-  <div class="fig">
-    <div class="cap"><b>Figure 3. 90-day timeline</b><span class="label">Weeks 1–12</span></div>
-    <div class="gscroll">
-      <div class="gantt">
-        <div class="h l">Workstream</div><div class="h">1</div><div class="h">2</div><div class="h">3</div><div class="h">4</div><div class="h">5</div><div class="h">6</div><div class="h">7</div><div class="h">8</div><div class="h">9</div><div class="h">10</div><div class="h">11</div><div class="h">12</div>
-        <div class="r">Setup &amp; targets</div><div class="bar m" style="grid-column:2 / span 1">setup</div><div style="grid-column:3 / span 11"></div>
-        <div class="r">Creators</div><div class="bar" style="grid-column:3 / span 3">sign 20</div><div class="bar" style="grid-column:6 / span 4">grow to 50</div><div class="bar" style="grid-column:10 / span 4">up to 100</div>
-        <div class="r">Owned accounts</div><div class="bar a" style="grid-column:3 / span 11">test hooks every week</div>
-        <div class="r">Ambassadors</div><div style="grid-column:2 / span 5"></div><div class="bar m" style="grid-column:7 / span 7">10 San Diego schools, then more</div>
-        <div class="r">Monthly review</div><div style="grid-column:2 / span 3"></div><div class="bar a" style="grid-column:5 / span 1">#1</div><div style="grid-column:6 / span 3"></div><div class="bar a" style="grid-column:9 / span 1">#2</div><div style="grid-column:10 / span 3"></div><div class="bar a" style="grid-column:13 / span 1">#3</div>
-      </div>
-    </div>
-    <p class="note" style="margin-top:14px">Moving to the next phase depends on the numbers. If week 4 shows the channel isn't working, we'd change approach before spending more.</p>
-  </div>
-</div>
-
-<div class="page">
-  <!-- 7 -->
-  <section id="money">
-    <span class="label">7 · Budget</span>
-    <h2>What it costs</h2>
-    <p>Three levels. I'd start at the first one and only move up once the numbers justify it.</p>
+  <section id="competition">
+    <span class="label">3 · Competition</span>
+    <h2>Everyone else covers one slice</h2>
     <div class="tw">
       <table>
-        <thead><tr><th>Level</th><th>Per month</th><th>What it buys</th><th>Move up when</th></tr></thead>
+        <thead><tr><th>App</th><th>What it does</th><th>Price</th><th>Where it falls short</th></tr></thead>
         <tbody>
-          <tr><td>Pilot</td><td>$2,000</td><td>5 creators at ~$300, plus $500 to boost the best posts</td><td>2+ formats hit the cost-per-install target</td></tr>
-          <tr><td>Growth</td><td>$10,000</td><td>15 creators at ~$500, plus $2,500 in boosts</td><td>Trial-to-paid rate holds for 3 weeks</td></tr>
-          <tr><td>Scale</td><td>$25,000</td><td>40 creators at ~$500, plus $5,000 in ads using the best videos</td><td>Known cost to get one paying user</td></tr>
+          <tr><td>Whoop</td><td>AI coach built on its wearable's recovery data</td><td>£169–349/yr</td><td>You have to buy and wear the band</td></tr>
+          <tr><td>Fitbod</td><td>Plans strength workouts</td><td>~$16/mo</td><td>Workouts only</td></tr>
+          <tr><td>Future</td><td>Human coach through an app</td><td>~$199/mo</td><td>Priced out of reach for most people</td></tr>
+          <tr><td>Cal AI</td><td>Calorie tracking from food photos</td><td>$10/mo or $30/yr</td><td>Nutrition only</td></tr>
+          <tr class="hl"><td>GOLD AI</td><td>Training, meals and sleep in one daily plan</td><td>Free (beta)</td><td>Awareness: not enough people know it exists</td></tr>
         </tbody>
       </table>
     </div>
-    <h3>What a month of spend could bring in</h3>
-    <p>This model is a rough starting point. Every number in it is a guess until the pilot measures it, so try the sliders.</p>
-    <div class="fig" style="margin-top:14px">
-      <div class="calc">
-        <div>
-          <div class="in"><label>Monthly creator budget <output id="o-b"></output></label><input id="b" type="range" min="2000" max="25000" step="1000" value="10000"></div>
-          <div class="in"><label>Cost per install <output id="o-c"></output></label><input id="c" type="range" min="0.5" max="6" step="0.25" value="2"></div>
-          <div class="in"><label>Extra free installs per paid one <output id="o-o"></output></label><input id="o" type="range" min="0" max="3" step="0.25" value="1"></div>
-          <div class="in"><label>Installs that start a trial <output id="o-t"></output></label><input id="t" type="range" min="2" max="40" step="1" value="12"></div>
-          <div class="in"><label>Trials that pay <output id="o-p"></output></label><input id="p" type="range" min="10" max="70" step="1" value="35"></div>
-          <div class="in"><label>Yearly plan price <output id="o-a"></output></label><input id="a" type="range" min="19.99" max="99.99" step="10" value="29.99"></div>
-        </div>
-        <div>
-          <div class="out">
-            <div><span>Installs</span><b id="r-i"></b></div>
-            <div><span>Trials</span><b id="r-t"></b></div>
-            <div><span>Paying users</span><b id="r-p"></b></div>
-            <div class="tot"><span>First-year revenue</span><b id="r-r"></b></div>
-            <div><span>Revenue per $1 spent</span><b id="r-x"></b></div>
-          </div>
-          <p class="note" style="margin-top:12px">Counts the first year of each yearly plan only. Leaves out renewals, refunds and App Store fees. "Extra free installs" are people who download after seeing a friend's post or a shared video; it's the biggest unknown, and one of the main things the pilot would measure.</p>
-        </div>
+    <p class="note" style="margin-top:-10px">Prices from public listings and reviews.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup></p>
+    <p>GOLD is the only one that covers the whole day without extra hardware or a big monthly bill. None of the others can say they were built by an Olympian. The gap between GOLD and the field isn't the product, it's how many people have heard of it.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="position">
+    <span class="label">4 · Where GOLD stands</span>
+    <h2>What's working, and what's in the way</h2>
+    <div class="split">
+      <div class="pos">
+        <h3>Working for GOLD</h3>
+        <ul>
+          <li>A founder story no competitor can match</li>
+          <li>Covers the whole day, not one habit</li>
+          <li>No wearable to buy</li>
+          <li>Free, so trying it costs nothing</li>
+          <li>Patents and a serious advisor bench</li>
+          <li>LA 2028 is a built-in moment to grow into</li>
+        </ul>
+      </div>
+      <div class="neg">
+        <h3>In the way</h3>
+        <ul>
+          <li>Low awareness outside Sky's own network</li>
+          <li>No public paid plan yet, so growth can't pay for itself</li>
+          <li>iPhone 14+ only, which cuts out a lot of teenagers</li>
+          <li>No repeatable way of bringing in new users yet</li>
+          <li>A well-funded app could move into the same space</li>
+        </ul>
+      </div>
+    </div>
+    <p>Most of the right-hand column comes down to one question: how do people find GOLD and stick with it? That's the part I looked at most closely.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="growth">
+    <span class="label">5 · How users could find it</span>
+    <h2>Comparing the ways GOLD could grow</h2>
+    <p>I compared the realistic options for an app like GOLD on cost, speed, and how well they fit its story.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Channel</th><th>Cost</th><th>Speed</th><th>Fit with GOLD</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Small athlete creators</td><td>Low–medium</td><td>Fast</td><td><span class="dot d3"></span>Strong</td><td>Real athletes showing their day. Proven by Cal AI.</td></tr>
+          <tr><td>Sky's own content</td><td>Low</td><td>Medium</td><td><span class="dot d3"></span>Strong</td><td>"Olympian reacts" videos only GOLD can make</td></tr>
+          <tr><td>Teams &amp; schools</td><td>Low</td><td>Slow</td><td><span class="dot d2"></span>Good</td><td>Spreads through whole rosters at once</td></tr>
+          <tr><td>Press &amp; Olympic moments</td><td>Low</td><td>Spiky</td><td><span class="dot d2"></span>Good</td><td>Big bursts around LA28; hard to repeat</td></tr>
+          <tr><td>Paid social ads</td><td>High</td><td>Fast</td><td><span class="dot d1"></span>Later</td><td>Works best once creator videos prove which messages land</td></tr>
+          <tr><td>Celebrity athletes</td><td>Very high</td><td>Fast</td><td><span class="dot d1"></span>Weak</td><td>Cal AI paid big UFC names and saw no download spike<sup><a href="#s9">9</a></sup></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The example worth studying: Cal AI</h3>
+    <p>Two teenagers built Cal AI, and it reached around $30–35 million a year in revenue without outside funding.<sup><a href="#s7">7</a></sup> Most of that came from paying about 250 everyday creators a flat monthly fee to post regularly.<sup><a href="#s7">7</a>,<a href="#s8">8</a></sup> The famous names didn't work. The believable ones did.</p>
+    <p>GOLD has something Cal AI never had: an Olympian. A creator program for GOLD would be the same idea, with a story that's much harder to copy.</p>
+
+    <h3>How the pieces would connect</h3>
+    <p>This is how I picture growth working for GOLD. The dashed box is the piece that doesn't exist publicly yet.</p>
+  </section>
+</div>
+
+<div class="wide">
+  <div class="fig">
+    <div class="cap"><b>Figure 2. The growth loop</b><span class="label">A model, not a plan</span></div>
+    <div class="flow">
+      <div class="node key"><div class="t">Athlete creator posts</div><div class="d">Real person showing their day on GOLD</div></div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+      <div class="node"><div class="t">Install</div><div class="d">Tracked back to that creator</div></div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+      <div class="node acc"><div class="t">First plan</div><div class="d">Quiz on sport, goals and schedule, then "your plan is ready"</div></div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+      <div class="node gap"><div class="t">Trial → paid</div><div class="d">Needs a paid plan</div></div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M0 6h19M14 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+      <div class="node"><div class="t">Shares with team</div><div class="d">Weekly score card, team challenge</div></div>
+    </div>
+    <div class="loopback"><span>↺ teammates download it, and the loop runs again for free</span></div>
+    <div class="legend"><span><i class="k"></i>Starts the loop</span><span><i class="a"></i>Key moment in the app</span><span><i class="g"></i>Not public yet</span></div>
+  </div>
+</div>
+
+<div class="page">
+  <!-- 6 -->
+  <section id="value">
+    <span class="label">6 · Where I can help</span>
+    <h2>Four places I can add value</h2>
+    <p class="lead">I'm a senior at Del Norte High School. I play soccer, run track and I'm training for an Ironman. I also build software: the system I built runs a custom cabinetry business that's done over $500K in under 8 months.</p>
+    <p>That puts me in an unusual spot: I'm one of the people GOLD wants to reach, and I can build and ship things. Here's where I think that's useful, whenever and however you'd want it.</p>
+    <div class="vals">
+      <div class="val">
+        <div><h3>The athlete's view</h3><div class="why">I'm the target user, and so are my teammates</div></div>
+        <div><p>Honest feedback from real high school and club athletes: what makes them open the app every day, what confuses them, what they'd pay for.</p><div class="ex"><b>For example:</b> sit down with 15–20 athletes I train with and write up what they say.</div></div>
+      </div>
+      <div class="val">
+        <div><h3>Research like this</h3><div class="why">This page is a sample</div></div>
+        <div><p>Digging into competitors, pricing, channels and markets, and turning it into something you can make decisions with.</p><div class="ex"><b>For example:</b> a pricing comparison, a list of the athlete creators who fit GOLD best, or a look at how other apps grew.</div></div>
+      </div>
+      <div class="val">
+        <div><h3>Building things</h3><div class="why">I write and ship software</div></div>
+        <div><p>Small tools that would otherwise sit on someone's to-do list: landing pages, waitlists, tracking sheets, internal dashboards.</p><div class="ex"><b>For example:</b> a page for an LA28 challenge, or a simple dashboard showing where new users come from.</div></div>
+      </div>
+      <div class="val">
+        <div><h3>Reaching athletes</h3><div class="why">I know the teams, clubs and creators here</div></div>
+        <div><p>Connecting GOLD with the athletes, coaches and student creators around San Diego when the time is right.</p><div class="ex"><b>For example:</b> introductions to club coaches, or a short list of local athletes who already post their training.</div></div>
       </div>
     </div>
   </section>
 
-  <!-- 8 -->
+  <!-- 7 -->
   <section id="questions">
-    <span class="label">8 · Questions for you</span>
-    <h2>Things I'd want to know before starting</h2>
-    <p>I wrote this from public information, so there's a lot I can't see from the outside.</p>
+    <span class="label">7 · Open questions</span>
+    <h2>What I couldn't see from the outside</h2>
+    <p>These would change parts of the breakdown above. I'd love your take on them.</p>
     <ol class="qs">
-      <li>Is a paid plan coming, and roughly when? Spending on growth before there's a paywall mostly buys free users.</li>
-      <li>How many beta users come back after a week, and after a month? If that's low, the onboarding needs work before we drive traffic to it.</li>
+      <li>Who uses GOLD the most right now: competitive athletes, gym-goers, or people getting back into shape?</li>
+      <li>How many beta users come back after a week, and after a month?</li>
+      <li>What's the thinking on pricing, and when does a paid plan come in?</li>
       <li>Is the iPhone 14+ requirement permanent? A lot of high schoolers have older phones.</li>
-      <li>Can the app attribute installs to a link or code? Without that we can't tell which creators are working.</li>
-      <li>Who should approve creator content, and how fast can that happen?</li>
-      <li>Would Sky be up for filming short "Olympian reacts" videos every couple of weeks?</li>
+      <li>What's worked best so far for getting people to download it?</li>
+      <li>What's the biggest thing on your plate right now that you wish someone else could take on?</li>
     </ol>
   </section>
 
   <div class="sign">
-    <p>Thanks for reading. I'd love 15 minutes to walk through this and hear where I've got it wrong.</p>
+    <p>Thanks again for taking the time to meet. I'd be glad to go deeper on any part of this.</p>
     <div class="name">Yash Patil</div>
     <div class="note">San Diego · Del Norte High School</div>
     <div class="btns">
-      <a class="btn p" href="mailto:yashp.d39@gmail.com?subject=GOLD%20AI%20growth%20plan">Email me</a>
+      <a class="btn p" href="mailto:yashp.d39@gmail.com?subject=GOLD%20AI%20breakdown">Email me</a>
       <a class="btn" href="https://www.linkedin.com/in/yashpatil21" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn" href="../">More about me</a>
     </div>
@@ -474,33 +376,18 @@ footer{padding:30px 0 60px;font-size:12.5px;color:var(--mute)}
     <ol class="src">
       <li id="s1"><a href="https://www.factmr.com/report/ai-sports-coaching-apps-market" target="_blank" rel="noopener">Fact.MR, AI sports coaching apps market</a>: $1.5B (2025), 20.1% yearly growth</li>
       <li id="s2"><a href="https://marketintelo.com/report/ai-driven-personalized-fitness-coaching-app-market" target="_blank" rel="noopener">Market Intelo, AI-driven personalized fitness coaching apps</a>: $6.2B (2025), 25.1% yearly growth</li>
-      <li id="s3"><a href="https://www.indiehackers.com/post/best-ai-fitness-apps-in-2026-top-3-workout-apps-compared-45d8f3241c" target="_blank" rel="noopener">AI fitness app comparison, 2026</a> (Fitbod, Future and Whoop pricing)</li>
-      <li id="s4"><a href="https://www.personal.gold/" target="_blank" rel="noopener">GOLD AI website</a> and <a href="https://apps.apple.com/us/app/personal-gold/id1334427427" target="_blank" rel="noopener">App Store listing</a></li>
-      <li id="s5"><a href="https://www.nfhs.org/sports-resource-content/high-school-participation-survey-archive/" target="_blank" rel="noopener">NFHS high school athletics participation survey</a></li>
-      <li id="s6"><a href="https://getlatka.com/interviews/cal-ai-zach-yadegari-2025" target="_blank" rel="noopener">Latka, Cal AI founder interview</a>; <a href="https://techcrunch.com/?p=3178431" target="_blank" rel="noopener">TechCrunch</a></li>
-      <li id="s7"><a href="https://virlo.ai/resources/cal-ai-marketing-strategy" target="_blank" rel="noopener">Virlo, Cal AI marketing breakdown</a></li>
-      <li id="s8"><a href="https://www.revenuecat.com/blog/growth/jake-castillo-cal-ai-sub-club-podcast-2026" target="_blank" rel="noopener">RevenueCat Sub Club podcast, Cal AI</a></li>
+      <li id="s3"><a href="https://www.mordorintelligence.com/ar/industry-reports/digital-fitness-apps-market" target="_blank" rel="noopener">Mordor Intelligence, digital fitness apps market</a>: $15.35B (2026)</li>
+      <li id="s4"><a href="https://www.nfhs.org/sports-resource-content/high-school-participation-survey-archive/" target="_blank" rel="noopener">NFHS high school athletics participation survey</a></li>
+      <li id="s5"><a href="https://www.indiehackers.com/post/best-ai-fitness-apps-in-2026-top-3-workout-apps-compared-45d8f3241c" target="_blank" rel="noopener">AI fitness app comparison, 2026</a> (Fitbod, Future and Whoop pricing)</li>
+      <li id="s6"><a href="https://www.personal.gold/" target="_blank" rel="noopener">GOLD AI website and team page</a>; <a href="https://apps.apple.com/us/app/personal-gold/id1334427427" target="_blank" rel="noopener">App Store listing</a></li>
+      <li id="s7"><a href="https://getlatka.com/interviews/cal-ai-zach-yadegari-2025" target="_blank" rel="noopener">Latka, Cal AI founder interview</a>; <a href="https://techcrunch.com/?p=3178431" target="_blank" rel="noopener">TechCrunch</a></li>
+      <li id="s8"><a href="https://virlo.ai/resources/cal-ai-marketing-strategy" target="_blank" rel="noopener">Virlo, Cal AI marketing breakdown</a></li>
+      <li id="s9"><a href="https://www.revenuecat.com/blog/growth/jake-castillo-cal-ai-sub-club-podcast-2026" target="_blank" rel="noopener">RevenueCat Sub Club podcast, Cal AI</a></li>
     </ol>
     <p class="note" style="margin-top:14px">Written by Yash Patil from public information. Not affiliated with or endorsed by GOLD, Inc. Market figures are third-party estimates.</p>
   </section>
 </div>
 
 <footer><div class="page">Yash Patil · San Diego · 2026</div></footer>
-
-<script>
-const $ = id => document.getElementById(id);
-const usd = n => "$" + Math.round(n).toLocaleString("en-US");
-const num = n => Math.round(n).toLocaleString("en-US");
-function run() {
-  const b=+$("b").value, c=+$("c").value, o=+$("o").value, t=+$("t").value/100, p=+$("p").value/100, a=+$("a").value;
-  $("o-b").textContent=usd(b); $("o-c").textContent="$"+c.toFixed(2); $("o-o").textContent=o.toFixed(2)+"×";
-  $("o-t").textContent=Math.round(t*100)+"%"; $("o-p").textContent=Math.round(p*100)+"%"; $("o-a").textContent="$"+a.toFixed(2);
-  const inst=b/c*(1+o), tr=inst*t, paid=tr*p, rev=paid*a;
-  $("r-i").textContent=num(inst); $("r-t").textContent=num(tr); $("r-p").textContent=num(paid);
-  $("r-r").textContent=usd(rev); $("r-x").textContent="$"+(rev/b).toFixed(2);
-}
-["b","c","o","t","p","a"].forEach(id => $(id).addEventListener("input", run));
-run();
-</script>
 </body>
 </html>
