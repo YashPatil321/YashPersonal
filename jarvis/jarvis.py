@@ -2230,7 +2230,7 @@ class Jarvis:
         if IS_WIN and exe and scr:
             x, y, w, h, _ = scr
             args = [exe] + (["--profile-directory=" + prof] if prof else []) + ["--app=" + url, f"--window-position={x},{y}", f"--window-size={w},{h}"]
-            subprocess.Popen(args)
+            launch_as_user(args)   # as you, not as administrator: Chrome refuses to open as admin while it's already open as you
 
             def fit():   # Chrome sometimes ignores the position, so move it there ourselves
                 time.sleep(3)
@@ -2291,6 +2291,7 @@ class Jarvis:
             if title.startswith("Atlas HQ"):   # already open: bring it up instead of opening a second one
                 jarvis_screen.Screen().focus(hwnd)
                 return
+        log("HQ: " + self.local_url("/hq"))
         if scr is not None:
             self.open_desk_page("/hq", scr)
         else:
@@ -3621,6 +3622,12 @@ def main():
             f.write("\n".join(("PASS " if ok else "FAIL ") + n + ("" if ok else "  fix: " + fix) for n, ok, fix in res))
         print("\nSaved to pc-test.txt")
         return
+    if "--hq" in sys.argv:   # open HQ in your browser (Atlas has to be running)
+        import webbrowser
+        url = f"http://127.0.0.1:{jarvis_phone.PHONE_PORT}/hq?token={jarvis_phone.token()}"
+        print("HQ: " + url)
+        webbrowser.open(url)
+        return
     if "--desk" in sys.argv:
         ip, tok = jarvis_phone.lan_ip(), jarvis_phone.token()
         base = f"http://{ip}:{jarvis_phone.PHONE_PORT}"
@@ -3870,6 +3877,64 @@ def main():
                 h.wfile.write(body)
             for path in ("/hq", "/chat", "/command", "/space"):   # one screen now: every old link opens HQ
                 bridge.routes[path] = hq_page
+
+            def hq_json(h, obj):
+                body = json.dumps(obj).encode("utf-8")
+                h.send_response(200)
+                h.send_header("Content-Type", "application/json")
+                h.send_header("Content-Length", str(len(body)))
+                h.send_header("Cache-Control", "no-store")
+                h.end_headers()
+                h.wfile.write(body)
+
+            def hq_windows(h, q):
+                """Every screen and the windows on it, for HQ's Screens panel."""
+                mons = jarvis_monitors.screens()
+                jscr = jarvis_space.jarvis_screen(jarvis_desk.monitors(), jarvis_desk.projector_screen())
+                proj = jarvis_desk.projector_screen()
+                out = {"screens": [{"i": i, "w": m[2], "h": m[3], "x": m[0], "y": m[1], "primary": m[4],
+                                    "jarvis": bool(jscr) and tuple(m[:4]) == tuple(jscr[:4]), "projector": bool(proj) and tuple(m[:4]) == tuple(proj[:4]),
+                                    "looking": GAZE.current == i} for i, m in enumerate(mons)], "windows": []}
+                if IS_WIN:
+                    import ctypes
+                    u = ctypes.windll.user32
+                    fg = u.GetForegroundWindow()
+                    for hwnd, exe, title in jarvis_screen.Screen().windows():
+                        t = title.strip()
+                        if not t or t.lower().startswith(jarvis_monitors.MINE) or exe in ("explorer.exe", "textinputhost.exe", "applicationframehost.exe") \
+                                or t in ("Program Manager", "Settings") or u.IsIconic(hwnd):
+                            continue
+                        r = jarvis_monitors.rect_of(hwnd)
+                        if r[2] < 120 or r[3] < 80:
+                            continue
+                        out["windows"].append({"h": int(hwnd), "title": t[:60], "exe": exe.replace(".exe", ""),
+                                               "screen": jarvis_monitors.screen_of(r, mons) if mons else 0, "fg": hwnd == fg})
+                        if len(out["windows"]) >= 24:
+                            break
+                hq_json(h, out)
+
+            def hq_win(h, q):
+                """Do something to one window: move it to a screen, bring it up, minimize, maximize or close it."""
+                ok = False
+                try:
+                    hwnd, what = int(q.get("h", 0)), q.get("do", "")
+                    if IS_WIN and hwnd:
+                        import ctypes
+                        sc = jarvis_screen.Screen()
+                        if what == "move":
+                            ok = jarvis_monitors.move(hwnd, int(q.get("to", 0)), None, sc) is not None
+                        elif what == "focus":
+                            ok = bool(sc.focus(hwnd))
+                        elif what in ("min", "max"):
+                            sc.show(hwnd, what)
+                            ok = True
+                        elif what == "close":
+                            ok = bool(ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0))
+                except Exception as e:
+                    log(f"hq window: {e}")
+                hq_json(h, {"ok": ok})
+            bridge.routes["/hq/windows"] = hq_windows
+            bridge.routes["/hq/win"] = hq_win
             jarvis.cad = jarvis_cad.CadHub(say=speaker.say)
             jarvis_cad.SNAP_DIR = os.path.join(BRAIN.vault.root, "CAD")
             if BRAIN.vault.root not in jarvis_cad.CAD_FOLDERS:

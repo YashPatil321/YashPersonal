@@ -182,6 +182,41 @@
   #box::placeholder { color: rgba(255,220,210,.35); }
   #send { width: 5vh; height: 5vh; border-radius: 1.4vh; border: 0; background: var(--ember); color: #1c0803; font-size: 2.2vh; cursor: pointer; }
 
+  kbd { font: 500 1.1vh "JetBrains Mono", monospace; padding: .2vh .4vw; border-radius: .6vh; background: rgba(0,0,0,.35); margin-left: .4vw; color: var(--dim); }
+  .main-pill { background: linear-gradient(180deg, rgba(255,140,110,.35), rgba(255,106,77,.12)); border-color: rgba(255,150,120,.45); }
+  /* screens: a live map of your monitors and the windows on them */
+  #hint { display: none; }
+  #screens { display: flex; gap: .5vw; height: calc(100% - 3vh); min-height: 18vh; }
+  .scr { flex: 1; min-width: 0; position: relative; border-radius: 1.2vh; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.25); overflow: hidden;
+    padding: 2.6vh .4vw .4vh; transition: border-color .2s, background .2s; }
+  .scr.drop { border-color: var(--amber); background: rgba(255,184,77,.12); }
+  .scr .lab { position: absolute; top: .5vh; left: .6vw; right: .6vw; font: 600 1.05vh "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--dim);
+    text-transform: uppercase; display: flex; gap: .4vw; white-space: nowrap; overflow: hidden; }
+  .scr.atlas .lab { color: var(--ember); }
+  .scr .eye { color: #7be0a6; }
+  .win { display: flex; align-items: center; gap: .3vw; font-size: 1.25vh; padding: .45vh .4vw; border-radius: .7vh; margin-bottom: .35vh; cursor: grab;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.06); white-space: nowrap; overflow: hidden; }
+  .win.fg { border-color: rgba(255,150,120,.5); background: rgba(255,106,77,.16); }
+  .win b { flex: 1; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); font-size: 1.3vh; text-transform: capitalize; }
+  .win i { font-style: normal; display: none; color: var(--dim); padding: 0 .2vw; cursor: pointer; }
+  .win:hover i { display: inline; }
+  .win.ghost { position: fixed; z-index: 20; pointer-events: none; box-shadow: 0 1vh 3vh rgba(0,0,0,.5); background: rgba(60,25,18,.9); }
+  /* command palette */
+  #pal { position: fixed; inset: 0; z-index: 15; display: none; place-items: start center; padding-top: 12vh; background: rgba(5,3,2,.55); backdrop-filter: blur(8px); }
+  #pal.open { display: grid; }
+  .palbox { width: min(46vw, 900px); border-radius: 2.4vh; overflow: hidden;
+    background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4vh 10vh rgba(0,0,0,.6); backdrop-filter: blur(28px); }
+  #palIn { width: 100%; background: transparent; border: 0; outline: 0; color: var(--text); font: 2.3vh Inter, sans-serif; padding: 2.2vh 1.6vw;
+    border-bottom: 1px solid rgba(255,255,255,.1); user-select: text; }
+  #palList { max-height: 52vh; overflow-y: auto; padding: .8vh; }
+  #palList::-webkit-scrollbar { width: 0; }
+  .pg { font: 600 1.05vh "JetBrains Mono", monospace; letter-spacing: .22em; color: var(--ember); text-transform: uppercase; padding: 1.2vh .8vw .5vh; }
+  .pi { display: flex; align-items: center; gap: 1vw; padding: 1.1vh .9vw; border-radius: 1.2vh; font-size: 1.8vh; cursor: pointer; }
+  .pi small { margin-left: auto; color: var(--dim); font: 1.3vh "JetBrains Mono", monospace; }
+  .pi.sel, .pi:hover { background: rgba(255,106,77,.2); }
+  .palfoot { font-size: 1.25vh; color: var(--dim); padding: 1.2vh 1.6vw; border-top: 1px solid rgba(255,255,255,.08); }
+
   /* memory drawer */
   #mem { position: fixed; top: 0; right: 0; bottom: 0; width: 30vw; z-index: 9; transform: translateX(105%); transition: transform .3s; overflow-y: auto;
     padding: 3vh 1.6vw; background: rgba(20,10,7,.82); backdrop-filter: blur(26px); border-left: 1px solid rgba(255,255,255,.12); }
@@ -202,6 +237,7 @@
     <div id="status">READY</div>
     <div class="sp"></div>
     <div class="now" id="now">--:--<span id="today"></span></div>
+    <div class="pill main-pill" id="paletteBtn">Everything <kbd>Ctrl K</kbd></div>
     <div class="pill" id="speakBtn" title="Also say replies out loud">Speak replies</div>
     <div class="pill" id="memBtn">Memory</div>
     <div class="pill" data-chat="desk mode">Desk view</div>
@@ -210,6 +246,7 @@
   <section class="col">
     <div class="pane"><h4>Next up<small id="leave"></small></h4><div class="title" id="nextTitle">Nothing else today</div><div class="q" id="nextWhen"></div><div class="q" id="weather"></div></div>
     <div class="pane grow"><h4>Today<small id="focusToday"></small></h4><ul id="agenda"><li>Nothing on the calendar</li></ul></div>
+    <div class="pane" id="jobsPane" hidden><h4>Working on<small id="jobsN"></small></h4><ul id="jobs"></ul></div>
     <div class="pane"><h4>Focus<small id="tlabel">ready</small></h4><div id="tleft">--:--</div>
       <div class="row"><div class="btn" data-timer="5">5m</div><div class="btn" data-timer="25">25</div><div class="btn" data-timer="50">50</div><div class="btn" data-timer="0">Stop</div></div></div>
   </section>
@@ -219,7 +256,7 @@
     <div id="thread"><div class="empty" id="empty"><b>What do you need?</b>Grab anything Atlas shows you and pull it out to keep it in view.</div></div>
     <div id="chips"><div class="pill" data-chat="what's my day look like">My day</div><div class="pill" data-chat="what's due">What's due</div>
       <div class="pill" data-chat="visualize my week">Visualize my week</div><div class="pill" data-chat="anything at the shop">Shop</div>
-      <div class="pill" data-chat="pull everything together">Gather</div></div>
+      <div class="pill" data-chat="pull everything together">Gather</div><div class="pill" id="paletteBtn2" onclick="openPal()">More: Ctrl K</div></div>
     <div class="composer"><textarea id="box" rows="1" placeholder="Message Atlas"></textarea><button id="send" aria-label="Send">&#8593;</button></div>
   </section>
 
@@ -227,11 +264,15 @@
     <div class="pane"><h4>Music</h4><div class="title" id="song">Nothing playing</div><div class="q" id="artist"></div>
       <div class="row"><div class="btn" data-key="prev">&#9198;</div><div class="btn main" data-key="play_pause">&#9199;</div><div class="btn" data-key="next">&#9197;</div></div>
       <div class="row"><div class="btn" data-key="vol_down">&minus;</div><div class="btn" data-key="mute">Mute</div><div class="btn" data-key="vol_up">+</div></div></div>
-    <div class="pane"><h4>Working on<small id="jobsN"></small></h4><ul id="jobs"><li style="color:var(--dim)">Nothing running</li></ul></div>
-    <div class="pane"><h4>This PC</h4><div id="sys"></div></div>
-    <div class="pane grow"><h4>Atlas<small id="spice"></small></h4><div id="self"></div><ul id="research"></ul></div>
+    <div class="pane grow"><h4>Screens<small>drag a window to move it</small></h4><div id="screens"></div></div>
+    <div class="pane"><h4>System<small id="spice"></small></h4><div id="sys"></div><div id="self"></div></div>
   </section>
 </div>
+<div id="pal"><div class="palbox">
+  <input id="palIn" placeholder="Search everything Atlas can do, or type anything to ask" autocomplete="off">
+  <div id="palList"></div>
+  <div class="palfoot">Enter runs it · Up and down to pick · Esc closes · anything not on the list goes straight to Atlas, which can do it on your PC</div>
+</div></div>
 <div id="mem"><h3>What Atlas knows <span class="pill" id="memClose">Close</span></h3><div id="memList"></div></div>
 <div id="world"></div>
 <canvas id="handsFx"></canvas>
@@ -554,6 +595,7 @@ function press(el) {
   else if (b.dataset.say) act(b.dataset.say);
   else if (b.id === "memBtn") openMem(); else if (b.id === "memClose") $("mem").classList.remove("open");
   else if (b.id === "speakBtn") toggleSpeak();
+  else if (b.id === "paletteBtn") openPal();
   return true;
 }
 let timer = null;
@@ -1006,6 +1048,90 @@ $("thread").addEventListener("pointerdown", (e) => {
 });
 addEventListener("keydown", (e) => { if (e.target === $("box")) return; if (e.key === "/") { e.preventDefault(); $("box").focus(); } });
 
+// ================= the command palette: everything Atlas can do, one keystroke away =================
+const EVERYTHING = [
+  ["Your day", ["What's my day look like", "What's due", "What's the weather", "Check my email", "What's next on my calendar", "Read my inbox notes"]],
+  ["Visualize", ["Visualize my week", "Chart SolidHauz revenue the last 6 months", "Make a timeline of my college deadlines", "Diagram how a cabinet order flows", "Map out practice"]],
+  ["Focus", ["Lock in for 25 minutes", "Lock in for 50 minutes", "Stop focus", "Set a timer for 5 minutes", "Cancel the timer", "Study mode"]],
+  ["Music", ["Play", "Pause", "Next song", "Previous song", "Volume up", "Volume down", "Mute"]],
+  ["Apps", ["Open Spotify", "Open Chrome", "Open YouTube", "Open VS Code", "Open Discord", "Open Obsidian", "Open Gmail", "Open my calendar"]],
+  ["Screens", ["Move this to the other screen", "Move this to where I'm looking", "Move everything to the main screen", "Follow my eyes", "Stop following my eyes", "Which screen am I looking at", "Focus layout", "Show desktop"]],
+  ["HQ", ["Pull everything together", "Spread it out", "Clear the space", "Calibrate my hands"]],
+  ["Desk", ["Desk mode", "Touchscreen mode", "Calibrate the desk", "Desk status", "Desk off", "Print my desk cards"]],
+  ["Atlas", ["What do you remember about me", "Learn my face", "Who's here", "Calibrate my eyes", "What are my routines", "Undo that", "Update yourself", "What version are you", "Voice on", "Voice off", "Who are you"]],
+  ["PC", ["Lock the PC", "Standby", "Test the computer", "Go to sleep"]],
+];
+let palSel = 0, palItems = [];
+function openPal() { $("pal").classList.add("open"); $("palIn").value = ""; renderPal(); setTimeout(() => $("palIn").focus(), 30); }
+function closePal() { $("pal").classList.remove("open"); }
+function renderPal() {
+  const f = $("palIn").value.trim().toLowerCase(), words = f.split(/\s+/).filter(Boolean);
+  palItems = []; let h = "";
+  if (f) { palItems.push($("palIn").value.trim()); h += `<div class="pg">Ask Atlas</div><div class="pi" data-i="0">${esc($("palIn").value.trim())}<small>anything</small></div>`; }
+  for (const [g, items] of EVERYTHING) {
+    const hit = items.filter((t) => words.every((w) => (g + " " + t).toLowerCase().includes(w)));
+    if (!hit.length) continue;
+    h += `<div class="pg">${g}</div>`;
+    for (const t of hit) { h += `<div class="pi" data-i="${palItems.length}">${esc(t)}</div>`; palItems.push(t); }
+  }
+  $("palList").innerHTML = h || `<div class="pi">Nothing matches. Press Enter to ask Atlas.</div>`;
+  palSel = Math.min(palSel, Math.max(0, palItems.length - 1)); markPal();
+  $("palList").querySelectorAll(".pi[data-i]").forEach((el) => el.onclick = () => runPal(+el.dataset.i));
+}
+function markPal() { $("palList").querySelectorAll(".pi[data-i]").forEach((el) => el.classList.toggle("sel", +el.dataset.i === palSel)); $("palList").querySelector(".sel")?.scrollIntoView({ block: "nearest" }); }
+function runPal(i) { const t = palItems[i] ?? $("palIn").value.trim(); if (t) send(t); closePal(); }
+$("palIn").addEventListener("input", () => { palSel = 0; renderPal(); });
+$("palIn").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { e.preventDefault(); palSel = Math.min(palItems.length - 1, palSel + 1); markPal(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); palSel = Math.max(0, palSel - 1); markPal(); }
+  else if (e.key === "Enter") { e.preventDefault(); runPal(palSel); }
+  else if (e.key === "Escape") closePal();
+});
+$("pal").addEventListener("pointerdown", (e) => { if (e.target.id === "pal") closePal(); });
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("pal").classList.contains("open") ? closePal() : openPal(); } });
+
+// ================= screens: every monitor and its windows; drag a window to another screen =================
+let scrData = null, dragWin = null;
+async function loadScreens() {
+  try { scrData = await (await fetch(q("/hq/windows"))).json(); } catch (e) { return; }
+  drawScreens();
+}
+function drawScreens() {
+  const box = $("screens"), d = scrData; if (!d || !d.screens.length) { box.innerHTML = "<div class='q'>No screens reported.</div>"; return; }
+  // left to right, the way they sit on your desk; each one lists its windows
+  box.innerHTML = [...d.screens].sort((a, b) => a.x - b.x).map((m) => {
+    const name = m.jarvis ? "Atlas" : m.projector ? "Projector" : m.primary ? "Main" : "Screen " + (m.i + 1);
+    const wins = d.windows.filter((w) => w.screen === m.i);
+    return `<div class="scr ${m.jarvis ? "atlas" : ""}" data-s="${m.i}">
+      <div class="lab">${name}${m.looking ? '<span class="eye">●</span>' : ""}</div>
+      ${wins.map((w) => `<div class="win ${w.fg ? "fg" : ""}" data-h="${w.h}" title="${esc(w.title)}"><b>${esc(w.exe.slice(0, 9))}</b><i data-w="max" title="Maximize">&#9634;</i><i data-w="close" title="Close">&#10005;</i></div>`).join("")
+        || `<div class="q" style="font-size:1.2vh">${m.jarvis ? "HQ" : "empty"}</div>`}
+    </div>`;
+  }).join("");
+}
+const winDo = (h, what, to) => fetch(q(`/hq/win?h=${h}&do=${what}` + (to != null ? `&to=${to}` : "")), { method: "POST" }).then(() => setTimeout(loadScreens, 350));
+$("screens").addEventListener("pointerdown", (e) => {
+  const w = e.target.closest(".win"); if (!w) return;
+  if (e.target.dataset.w) { winDo(w.dataset.h, e.target.dataset.w); return; }
+  const g = w.cloneNode(true); g.classList.add("ghost"); g.style.width = w.offsetWidth + "px"; document.body.appendChild(g);
+  dragWin = { h: w.dataset.h, g, from: w.closest(".scr").dataset.s, x0: e.clientX, y0: e.clientY, moved: false };
+  g.style.left = e.clientX - 20 + "px"; g.style.top = e.clientY - 10 + "px";
+});
+addEventListener("pointermove", (e) => {
+  if (!dragWin) return;
+  dragWin.moved = dragWin.moved || Math.hypot(e.clientX - dragWin.x0, e.clientY - dragWin.y0) > 6;
+  dragWin.g.style.left = e.clientX - 20 + "px"; dragWin.g.style.top = e.clientY - 10 + "px";
+  document.querySelectorAll(".scr").forEach((s) => { const r = s.getBoundingClientRect(); s.classList.toggle("drop", e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && s.dataset.s !== dragWin.from); });
+});
+addEventListener("pointerup", (e) => {
+  if (!dragWin) return;
+  const target = [...document.querySelectorAll(".scr")].find((s) => s.classList.contains("drop"));
+  dragWin.g.remove(); document.querySelectorAll(".scr").forEach((s) => s.classList.remove("drop"));
+  if (target) { winDo(dragWin.h, "move", target.dataset.s); flash("moved"); }
+  else if (!dragWin.moved) winDo(dragWin.h, "focus");
+  dragWin = null;
+});
+
 // memory
 async function openMem() {
   $("mem").classList.add("open");
@@ -1025,6 +1151,7 @@ async function boot() {
   es.onmessage = (e) => { const d = JSON.parse(e.data); (d.ev || []).forEach(onEvent); if (d.hands) onHands(d.hands, d.ct); };
   es.onerror = () => { es.close(); setTimeout(boot2, 2000); };
   setInterval(refresh, 4000); refresh();
+  setInterval(() => { if (!dragWin) loadScreens(); }, 2500); loadScreens();
   const cs = new EventSource(q("/chat/stream"));
   cs.onmessage = (e) => { const d = JSON.parse(e.data); if (d.state) orb = d.state; };
 }
@@ -1046,19 +1173,21 @@ function render(s) {
   const m = (s.music || "").split(" - ");
   $("song").textContent = m.length > 1 ? m.slice(1).join(" - ") : (s.music || "Nothing playing"); $("artist").textContent = m.length > 1 ? m[0] : "";
   const jobs = s.jobs || [];
+  $("jobsPane").hidden = !jobs.length;
   $("jobsN").textContent = jobs.length ? jobs.length + " running" : "";
   $("jobs").innerHTML = jobs.length ? jobs.map((j) => `<li><em>${Math.floor(j.secs / 60)}m</em>${esc(j.text)}</li>`).join("") : "<li style='color:var(--dim)'>Nothing running</li>";
   const y = s.system || {};
   if (y.cpu != null) { cpuHist.push(y.cpu); cpuHist = cpuHist.slice(-40); }
   const spark = cpuHist.length > 1 ? `<svg viewBox="0 0 200 36" style="width:100%;height:4.5vh;display:block"><polyline fill="none" stroke="#ff6a4d" stroke-width="2" style="filter:drop-shadow(0 0 3px #ff6a4d)" points="${cpuHist.map((v, i) => `${i * 200 / 39},${34 - v * .32}`).join(" ")}"/></svg>` : "";
-  $("sys").innerHTML = spark + [["CPU", (y.cpu ?? "--") + "%"], ["Memory", (y.ram ?? "--") + "%"], ["Disk free", (y.disk_free_gb ?? "--") + " GB"], ["Camera", s.camera ? "on" : "off"]].map(([k, v]) => `<div class="kv">${k}<b>${v}</b></div>`).join("");
+  $("sys").innerHTML = spark + [["CPU", (y.cpu ?? "--") + "%"], ["Memory", (y.ram ?? "--") + "%"], ["Camera", s.camera ? "on" : "off"]].map(([k, v]) => `<div class="kv">${k}<b>${v}</b></div>`).join("");
   $("spice").textContent = s.spice ? "spice " + s.spice + "/5" : "";
   $("self").innerHTML = (s.self || []).map(([k, v]) => `<div class="kv">${esc(k)}<b>${esc(v)}</b></div>`).join("") + (s.model ? `<div class="kv">Model<b>${esc(s.model)}</b></div>` : "");
+  if (!$("research")) return;
   $("research").innerHTML = (s.research || []).length ? `<li style="color:var(--ember);font:600 1.1vh 'JetBrains Mono';letter-spacing:.2em;border:0;padding-top:1.2vh">RESEARCH</li>` + s.research.map((r) => `<li>${esc(r)}</li>`).join("") : "";
 }
 setTimeout(() => $("hint").style.opacity = 0, 12000);
 boot(); requestAnimationFrame(frame);
-window.__hands = onHands; window.__event = onEvent; window.__render = render;   // for previews and tests
+window.__hands = onHands; window.__event = onEvent; window.__render = render; window.__screens = (d) => { scrData = d; drawScreens(); };   // for previews and tests
 </script>
 </body>
 </html>
