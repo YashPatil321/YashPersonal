@@ -3755,8 +3755,17 @@ def main():
 
     jarvis_room.keep_awake()
     if ORB:
-        pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
-        subprocess.Popen([pyw if os.path.exists(pyw) else sys.executable, os.path.join(WORKDIR, "jarvis_orb.py")], cwd=WORKDIR)
+        def orb_keeper():
+            """Starts the orb, and starts it again if it ever closes (a crash, or a kill command that caught it)."""
+            pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+            while True:
+                try:
+                    p = subprocess.Popen([pyw if os.path.exists(pyw) else sys.executable, os.path.join(WORKDIR, "jarvis_orb.py")], cwd=WORKDIR)
+                    p.wait()
+                except Exception as e:
+                    log(f"orb: {e}")
+                time.sleep(5)
+        threading.Thread(target=orb_keeper, daemon=True).start()
         jarvis_orb.send("thinking")   # loading models
     whisper = load_whisper()[0] if VOICE_INPUT else None
     WHISPER_HOLDER["model"] = whisper   # for Telegram voice notes

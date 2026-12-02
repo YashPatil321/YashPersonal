@@ -49,7 +49,27 @@ def mix(a, b, t):
     return "#%02x%02x%02x" % tuple(int(a[i] + (b[i] - a[i]) * max(0, min(1, t))) for i in range(3))
 
 
+def corner_spot():
+    """The corner of your MAIN screen, inside its work area (so it sits just above the taskbar, wherever the taskbar
+    is), in real pixels. Asking Windows directly keeps it on screen with display scaling and several monitors."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        r = wintypes.RECT()
+        if ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(r), 0):   # SPI_GETWORKAREA: main screen minus taskbar
+            x = r.left + MARGIN if "left" in CORNER else r.right - SIZE - MARGIN
+            y = r.top + MARGIN if "top" in CORNER else r.bottom - SIZE - MARGIN
+            return x, y
+    return MARGIN, MARGIN
+
+
 def run(demo=False):
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)   # real pixels, so scaling (125%, 150%) can't push it off screen
+        except Exception:
+            pass
     import tkinter as tk
     root = tk.Tk()
     root.overrideredirect(True)
@@ -58,9 +78,7 @@ def run(demo=False):
         root.attributes("-transparentcolor", KEY)
     except tk.TclError:
         pass
-    sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
-    x = MARGIN if "left" in CORNER else sw - SIZE - MARGIN
-    y = MARGIN if "top" in CORNER else sh - SIZE - MARGIN - 48   # clear of the taskbar
+    x, y = corner_spot()
     root.geometry(f"{SIZE}x{SIZE}+{x}+{y}")
     c = tk.Canvas(root, width=SIZE, height=SIZE, bg=KEY, highlightthickness=0)
     c.pack()
@@ -70,8 +88,22 @@ def run(demo=False):
         ex = ctypes.windll.user32.GetWindowLongW(hwnd, -20)
         ctypes.windll.user32.SetWindowLongW(hwnd, -20, ex | 0x80000 | 0x20 | 0x80)   # layered, click through, tool window
 
+    def keep_in_place():   # screens get added, the taskbar moves, full screen apps cover it: put it back every few seconds
+        try:
+            nx, ny = corner_spot()
+            root.geometry(f"{SIZE}x{SIZE}+{nx}+{ny}")
+            root.attributes("-topmost", False)
+            root.attributes("-topmost", True)
+        except Exception:
+            pass
+        root.after(5000, keep_in_place)
+    root.after(5000, keep_in_place)
+
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.bind(("127.0.0.1", PORT))
+    try:
+        sock.bind(("127.0.0.1", PORT))
+    except OSError:
+        return   # another orb is already running
     sock.setblocking(False)
     st = {"state": "idle", "since": time.time()}
     R, r0 = SIZE / 2 - 8, 3.2
