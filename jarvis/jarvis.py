@@ -366,6 +366,10 @@ def set_local_setting(name, value):
     lines.append(f"{name} = {value!r}")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+    _SETTINGS_WRITTEN["text"] = "\n".join(lines) + "\n"
+
+
+_SETTINGS_WRITTEN = {"text": None}   # what Orion itself last wrote to local_settings.py (not a self edit)
 
 
 def eleven_tts(text):
@@ -940,6 +944,9 @@ class PC:
 
 WORDNUM = {"one": 1, "a": 1, "an": 1, "two": 2, "three": 3, "four": 4, "six": 6, "seven": 7, "eight": 8, "nine": 9, "twelve": 12, "forty five": 45, "five": 5, "ten": 10, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
            "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100, "a hundred": 100}
+WORDNUM.update({f"{t} {u}": WORDNUM[t] + WORDNUM[u] for t in ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+                for u in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")})   # "twenty five" is 25, not 20
+WORDNUM.update({"max": 100, "full": 100, "half": 50})
 
 
 def _num(s):
@@ -947,7 +954,7 @@ def _num(s):
     if m:
         return int(m.group())
     for w, n in sorted(WORDNUM.items(), key=lambda x: -len(x[0])):
-        if w in s:
+        if re.search(rf"\b{re.escape(w)}\b", s):   # whole words: "max" isn't "a", "louder" isn't "one"
             return n
     return None
 
@@ -1123,8 +1130,9 @@ def nightly_update_watch(jarvis):
         away = jarvis_brain.idle_seconds() > 900 and not (b and b.focus_started) and not jarvis.speaker.speaking
         if away or (AUTO_UPDATE_HOUR is not None and lt.tm_hour == AUTO_UPDATE_HOUR):
             log("installing the update")
-            run_update_now(jarvis)
-            return
+            if run_update_now(jarvis):
+                return
+            waiting = False   # the install failed: keep checking instead of giving up until a restart
 
 
 def reactive_watch(jarvis):
@@ -1194,7 +1202,7 @@ def route(text):
         except Exception as e:
             log(f"mod {mod.__name__} route: {e}")
     cmd = _route(text)
-    if cmd and cmd[0] in SENSITIVE and META.search(t):
+    if cmd and cmd[0] in SENSITIVE and META.search(t) and cmd != ("app", "settings"):
         return None   # it's a request about the thing, not the thing itself
     return cmd
 
@@ -1202,6 +1210,8 @@ def route(text):
 def _route(text):
     t = re.sub(r"[^\w\s']", " ", text.lower())
     t = re.sub(r"^\s*(hey\s+)?(jarvis|" + re.escape(ASSISTANT_NAME.lower()) + r")\s*", "", t)
+    if re.search(r"\bwhat can (?:you do|i say)\b", t):
+        return ("handbook", None)
     t = re.sub(r"\b(please|can you|could you|for me|real quick)\b", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
 
@@ -1215,7 +1225,7 @@ def _route(text):
         return ("test_pc", None)
     if re.fullmatch(r"(?:ok(?:ay)? )?(?:stop|stop talking|shut up|be quiet|quiet|enough|that's enough|hush|nevermind|never mind that)", t):
         return ("hush", None)
-    if re.fullmatch(r"(go to sleep|shut down jarvis)", t) or t == "go to sleep":
+    if re.fullmatch(r"go to sleep|shut (?:down|off) (?:jarvis|orion|yourself)", t):
         return ("sleep", None)
     if re.fullmatch(r"(yes|yeah|yep|do it|send it|confirm|go ahead)", t):
         return ("confirm", True)
@@ -1787,6 +1797,9 @@ def check_code_changes(before):
     import py_compile
     now = snapshot_code()
     changed = [p for p in set(before) | set(now) if before.get(p) != now.get(p)]
+    mine = _SETTINGS_WRITTEN["text"]
+    changed = [p for p in changed if not (os.path.basename(p) == "local_settings.py" and mine is not None
+                                          and (now.get(p) or b"").decode("utf-8", "replace") == mine)]
     if not changed:
         return None
     broken, good = [], []
@@ -2644,7 +2657,10 @@ class Jarvis:
         if name == "awake":
             if jarvis_brain.quiet_now() and time.localtime().tm_hour < 4:
                 return "It's the middle of the night. Go back to sleep."
-            threading.Thread(target=lambda: self.lock.acquire() or self._wake_unlocked(), daemon=True).start()
+            def wake_locked():
+                with self.lock:
+                    self.wake_room()
+            threading.Thread(target=wake_locked, daemon=True).start()
             return "Morning. Waking up your room."
         if name == "bed":
             threading.Thread(target=lambda: self.remote_ask("goodnight", speak=True), daemon=True).start()
@@ -2837,7 +2853,7 @@ class Jarvis:
         "music_play": ("that", lambda self, a: self.run("music_pause", None)),
         "next": ("the skip", lambda self, a: self.run("prev", None)),
         "mute": ("mute", lambda self, a: self.pc.key("mute")),
-        "focus": ("the focus session", lambda self, a: self.brain and self.brain.end_focus(early=True)),
+        "focus": ("the focus session", lambda self, a: not isinstance(a, str) and self.brain and self.brain.end_focus(early=True)),
         "standby": ("standby", lambda self, a: self.leave_standby("undo", greet=False)),
         "monitor_off": ("standby", lambda self, a: self.leave_standby("undo", greet=False)),
         "gestures": ("gestures", lambda self, a: setattr(jarvis_vision, "GESTURES_ON", not a)),
@@ -3237,6 +3253,9 @@ class Jarvis:
                 say(ans)
             self.pending = send
             say(f"Send to the {name} session: {msg}. Say yes to send.")
+            return True
+        if action == "focus" and isinstance(arg, str) and not arg.isdigit():   # "switch to chrome": a window, not a focus session
+            jarvis_screen.ScreenControl(say, pc.launch, open_url=pc.open_url).handle("focus", arg)
             return True
         if action in ("remember", "memory_list", "vault_search", "vault_open", "vault_log", "game_result", "season", "focus", "focus_end", "what_now",
                       "stat", "streaks", "pregame", "restore", "shop", "due", "weekly", "mail_check", "remind_return"):
@@ -4062,9 +4081,6 @@ def main():
             threading.Thread(target=GAZE.watch, daemon=True).start()
             if HQ_ON_START or not VOICE_INPUT:   # HQ opens with Orion (full screen on the Jarvis monitor if you have one)
                 threading.Timer(6.0, jarvis.open_hq).start()
-            if DESK_ON_START and len(jarvis_desk.monitors()) >= 3 and jarvis.desk is not None and jarvis.desk.cal.ready:
-                # three screens (main, Orion, projector) and a calibrated desk: the desk view comes up on the projector too
-                threading.Timer(10.0, lambda: jarvis.remote_ask("desk mode")).start()
             bridge.routes["/command/state"] = command_json
             def hq_page(h, q):
                 body = hq_theme(open(os.path.join(WORKDIR, "hq.html"), encoding="utf-8").read(), q.get("theme") or HQ_THEME).encode("utf-8")
@@ -4159,6 +4175,9 @@ def main():
                     h.wfile.write(body)
                 bridge.routes["/desk"] = desk_view
                 bridge.routes["/deskcal"] = desk_cal_page
+                if DESK_ON_START and len(jarvis_desk.monitors()) >= 3 and jarvis.desk.cal.ready:
+                    # three screens (main, Orion, projector) and a calibrated desk: the desk view comes up on the projector too
+                    threading.Timer(10.0, lambda: jarvis.remote_ask("desk mode")).start()
         except Exception as e:
             log(f"phone bridge off: {e}")
     claps = ClapDetector()
@@ -4270,126 +4289,136 @@ def main():
             log(f"also listening for the name '{WAKE_NAME}'")
         while True:
             frame = audio_q.get()
-            if jarvis.restart_for_update:
-                hard_exit(3, "restarting into the update")   # start.bat pulls the new code and starts again
-            if time.time() < jarvis.quiet_until:
-                continue
-            if not speaker.speaking and not jarvis.recording:
-                noise.feed(frame)   # keeps learning how loud the room is
-            named = None
-            if spotter and not speaker.speaking:   # don't wake on its own voice
-                spotter.feed(frame)
-                named = spotter.poll()
-            follow = None
-            if FOLLOWUP_SECONDS and not speaker.speaking and not named and not jarvis.listen_requested and not ambient.playing \
-                    and 0.35 < time.time() - speaker.last_end < FOLLOWUP_SECONDS and speaker.last_end > jarvis.last_heard:
-                loud = float(np.sqrt(np.mean(frame.astype(np.float32) ** 2))) > max(noise * 3.5, 400)
-                jarvis.follow_frames = (jarvis.follow_frames + [frame])[-3:] if loud else []
-                if len(jarvis.follow_frames) >= 2:   # you started talking again: keep going, no name needed
-                    follow, jarvis.follow_frames = list(jarvis.follow_frames), []
-            if CLAP_WAKE and not ambient.playing and claps.feed(frame):
-                wake.reset()
-                try:
-                    jarvis.wake_room()
-                except Exception as e:
-                    log(f"wake failed: {e}")
-                drain_mic()
-                jarvis.quiet_until = time.time() + 1.0
-                continue
-            text = None
-            jarvis.recording = bool(named) or bool(follow) or jarvis.listen_requested
-            if follow:
-                jarvis_orb.send("listening")
-                more = record_until_silence(noise, wait_for_voice=1.5)
-                audio = np.concatenate([np.concatenate(follow).astype(np.float32) / 32768.0] + ([more] if more is not None else []))
-                jarvis_orb.send("thinking")
-                heard = transcribe(whisper, audio)
-                jarvis.recording = False
-                if not heard or len(heard.split()) < 2 and heard.lower().strip(" .!?") not in ("yes", "no", "yeah", "nope", "stop", "pause", "next", "thanks"):
-                    jarvis_orb.send("idle")
-                    jarvis.last_heard = time.time()   # one try per reply, so room noise can't keep it listening
+            try:   # one bad frame or a GPU hiccup must not kill listening
+                if jarvis.restart_for_update:
+                    hard_exit(3, "restarting into the update")   # start.bat pulls the new code and starts again
+                if time.time() < jarvis.quiet_until:
                     continue
-                text = jarvis_wake.strip_name(heard, WAKE_NAME) if WAKE_NAME else heard
-            elif named:
-                # "Orion" alone: chime and listen. "Orion, open Spotify": the rest of the sentence is the command.
-                audio, finished, rest = named
-                ambient.duck()   # music down so it can hear the rest of what you say
-                jarvis.leave_standby("voice", greet=False)
-                if speaker.speaking:
-                    speaker.stop()
-                if not finished:
+                if not speaker.speaking and not jarvis.recording:
+                    noise.feed(frame)   # keeps learning how loud the room is
+                named = None
+                if spotter and not speaker.speaking:   # don't wake on its own voice
+                    spotter.feed(frame)
+                    named = spotter.poll()
+                follow = None
+                if FOLLOWUP_SECONDS and not speaker.speaking and not named and not jarvis.listen_requested and not ambient.playing \
+                        and 0.35 < time.time() - speaker.last_end < FOLLOWUP_SECONDS and speaker.last_end > jarvis.last_heard:
+                    loud = float(np.sqrt(np.mean(frame.astype(np.float32) ** 2))) > max(noise * 3.5, 400)
+                    jarvis.follow_frames = (jarvis.follow_frames + [frame])[-3:] if loud else []
+                    if len(jarvis.follow_frames) >= 2:   # you started talking again: keep going, no name needed
+                        follow, jarvis.follow_frames = list(jarvis.follow_frames), []
+                if CLAP_WAKE and not ambient.playing and claps.feed(frame):
+                    wake.reset()
+                    try:
+                        jarvis.wake_room()
+                    except Exception as e:
+                        log(f"wake failed: {e}")
+                    drain_mic()
+                    jarvis.quiet_until = time.time() + 1.0
+                    continue
+                text = None
+                jarvis.recording = bool(named) or bool(follow) or jarvis.listen_requested
+                if follow:
                     jarvis_orb.send("listening")
                     more = record_until_silence(noise, wait_for_voice=1.5)
-                    if more is not None:
-                        audio = np.concatenate([audio, more])
-                if finished and not rest:
-                    text = None   # just the name: fall through to the chime
-                else:
+                    audio = np.concatenate([np.concatenate(follow).astype(np.float32) / 32768.0] + ([more] if more is not None else []))
                     jarvis_orb.send("thinking")
-                    text = jarvis_wake.strip_name(transcribe(whisper, audio), WAKE_NAME)
-                    if not text:
-                        text = None
-                if text is None and finished and rest:
-                    text = rest
-                if text is None:
-                    pass
-                else:
-                    wake.reset()
-                    spotter.reset()
-            elif jarvis.listen_requested:
-                jarvis.listen_requested = False   # peace sign to the camera
-            elif wake.predict(frame).get(WAKE_KEY, 0) < WAKE_THRESHOLD:
-                continue
+                    heard = transcribe(whisper, audio)
+                    jarvis.recording = False
+                    if not heard or len(heard.split()) < 2 and heard.lower().strip(" .!?") not in ("yes", "no", "yeah", "nope", "stop", "pause", "next", "thanks"):
+                        jarvis_orb.send("idle")
+                        jarvis.last_heard = time.time()   # one try per reply, so room noise can't keep it listening
+                        continue
+                    text = jarvis_wake.strip_name(heard, WAKE_NAME) if WAKE_NAME else heard
+                elif named:
+                    # "Orion" alone: chime and listen. "Orion, open Spotify": the rest of the sentence is the command.
+                    audio, finished, rest = named
+                    ambient.duck()   # music down so it can hear the rest of what you say
+                    jarvis.leave_standby("voice", greet=False)
+                    if speaker.speaking:
+                        speaker.stop()
+                    if not finished:
+                        jarvis_orb.send("listening")
+                        more = record_until_silence(noise, wait_for_voice=1.5)
+                        if more is not None:
+                            audio = np.concatenate([audio, more])
+                    if finished and not rest:
+                        text = None   # just the name: fall through to the chime
+                    else:
+                        jarvis_orb.send("thinking")
+                        text = jarvis_wake.strip_name(transcribe(whisper, audio), WAKE_NAME)
+                        if not text:
+                            text = None
+                    if text is None and finished and rest:
+                        text = rest
+                    if text is None:
+                        pass
+                    else:
+                        wake.reset()
+                        spotter.reset()
+                elif jarvis.listen_requested:
+                    jarvis.listen_requested = False   # peace sign to the camera
+                elif wake.predict(frame).get(WAKE_KEY, 0) < WAKE_THRESHOLD:
+                    continue
 
-            if text is None:
-                jarvis.recording = True   # background jobs wait to report until you're done talking
-                ambient.duck()            # music down while you talk and it answers
+                if text is None:
+                    jarvis.recording = True   # background jobs wait to report until you're done talking
+                    ambient.duck()            # music down while you talk and it answers
+                    wake.reset()
+                    if spotter:
+                        spotter.reset()
+                    jarvis.leave_standby("voice", greet=False)
+                    if speaker.speaking:
+                        speaker.stop()
+                    drain_mic()
+                    jarvis_orb.send("listening")
+                    speaker.cue("listen")
+                    drain_mic()   # just the cue's own echo (it's 0.13 s), not you
+                    audio = record_until_silence(noise)
+                    speaker.cue("heard" if audio is not None else "nothing", wait=False)
+                    if audio is None:
+                        jarvis.recording = False
+                        jarvis_orb.send("idle")
+                        continue
+                    jarvis_orb.send("thinking")
+                    text = transcribe(whisper, audio)
+                jarvis.recording = False
+                jarvis.last_heard = time.time()
+                log(f"you: {text}")
+                jarvis_chatui.add("you", text)
+                if not text:
+                    jarvis_orb.send("idle")
+                    continue
+                try:
+                    with jarvis.lock:
+                        keep = jarvis.handle(text)
+                    if not keep:
+                        hard_exit(0, "going offline")
+                except Exception as e:
+                    log(f"error: {e}")
+                    jarvis_orb.send("error")
+                    speaker.cue("error")
+                    speaker.say("Something broke. Check the Orion window.")
+                jarvis_orb.send("idle")
+                if speaker.interrupted:           # you cut it off: it stops talking and listens to you right away
+                    speaker.interrupted = False
+                    jarvis.listen_requested = True
+                    wake.reset()
+                    continue
+                drain_mic()                       # don't hear itself
+                jarvis.quiet_until = time.time() + 1.0
                 wake.reset()
                 if spotter:
                     spotter.reset()
-                jarvis.leave_standby("voice", greet=False)
-                if speaker.speaking:
-                    speaker.stop()
-                drain_mic()
-                jarvis_orb.send("listening")
-                speaker.cue("listen")
-                drain_mic()   # just the cue's own echo (it's 0.13 s), not you
-                audio = record_until_silence(noise)
-                speaker.cue("heard" if audio is not None else "nothing", wait=False)
-                if audio is None:
-                    jarvis.recording = False
-                    jarvis_orb.send("idle")
-                    continue
-                jarvis_orb.send("thinking")
-                text = transcribe(whisper, audio)
-            jarvis.recording = False
-            jarvis.last_heard = time.time()
-            log(f"you: {text}")
-            jarvis_chatui.add("you", text)
-            if not text:
-                jarvis_orb.send("idle")
-                continue
-            try:
-                with jarvis.lock:
-                    keep = jarvis.handle(text)
-                if not keep:
-                    hard_exit(0, "going offline")
             except Exception as e:
-                log(f"error: {e}")
-                jarvis_orb.send("error")
-                speaker.cue("error")
-                speaker.say("Something broke. Check the Orion window.")
-            jarvis_orb.send("idle")
-            if speaker.interrupted:           # you cut it off: it stops talking and listens to you right away
-                speaker.interrupted = False
-                jarvis.listen_requested = True
-                wake.reset()
-                continue
-            drain_mic()                       # don't hear itself
-            jarvis.quiet_until = time.time() + 1.0
-            wake.reset()
-            if spotter:
-                spotter.reset()
+                log(f"listen loop: {e}")
+                jarvis.recording = False
+                try:
+                    jarvis_orb.send("idle")
+                    wake.reset()
+                except Exception:
+                    pass
+                time.sleep(0.2)
 
 
 def no_quick_edit():
