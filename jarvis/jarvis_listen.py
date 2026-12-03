@@ -22,8 +22,8 @@ import time
 import numpy as np
 
 RATE = 16000
-VAD_LEVEL = 2          # 0 to 3: how strict the voice detector is. 3 cut off soft or far away voices
-PAUSE_SHORT, PAUSE_MID, PAUSE_LONG = 0.85, 1.05, 1.45   # how long a pause ends what you're saying (long sentence, medium, one word)
+VAD_LEVEL = 3          # 0 to 3: how strict the voice detector is (3 is what worked best)
+PAUSE_SHORT, PAUSE_MID, PAUSE_LONG = 0.7, 0.9, 1.3   # how long a pause ends what you're saying (long sentence, medium, one word)
 
 
 def _log(msg):

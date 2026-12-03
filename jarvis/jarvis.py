@@ -458,10 +458,12 @@ def follow_default_mic(jarvis):
     if not start:
         return
     log(f"mic: Windows default ({start})")
+    changed = 0
     while True:
         time.sleep(4)
         now = default_mic_name()
-        if now and now != start:
+        changed = changed + 1 if now and now != start else 0
+        if changed >= 3:   # a real change (it stays changed), not a hiccup reading the name
             log(f"Windows default mic changed to {now}, switching")
             try:
                 jarvis.speaker.say("Switching to " + re.sub(r"\s*\(.*?\)", "", now) + ".")
@@ -621,10 +623,8 @@ def transcribe(model, audio):
     prompt = (f"Yash talking to {ASSISTANT_NAME}, his AI. Names and words: " + VOCAB + (", " + VOCAB_EXTRA if VOCAB_EXTRA else "")
               + (", " + learned if learned else "") + ".")
     import jarvis_listen
-    audio = jarvis_listen.clean(audio)   # rumble out, quiet voices up: Whisper hears you much more clearly
     kw = dict(language="en", beam_size=5, vad_filter=True, initial_prompt=prompt, condition_on_previous_text=False,
-              no_speech_threshold=0.6, temperature=[0.0, 0.2, 0.4], best_of=3,
-              vad_parameters={"min_silence_duration_ms": 500, "speech_pad_ms": 300, "threshold": 0.35})
+              no_speech_threshold=0.6, vad_parameters={"min_silence_duration_ms": 300, "speech_pad_ms": 200})
     hot = jarvis_listen.hotwords(ASSISTANT_NAME, VOCAB, VOCAB_EXTRA, learned)
     try:
         segments, _ = model.transcribe(audio, hotwords=hot or None, **kw)   # leans toward your names and words
@@ -4236,14 +4236,8 @@ def main():
         spotter = None
         if WAKE_NAME:
             def quick_text(a):
-                a = jarvis_listen.clean(a)
-                try:   # quick look for the name: small beam, but primed hard toward "Atlas"
-                    segs, _ = whisper.transcribe(a, language="en", beam_size=2, without_timestamps=True, vad_filter=False,
-                                                 initial_prompt=f"{ASSISTANT_NAME}, {ASSISTANT_NAME}.", condition_on_previous_text=False,
-                                                 hotwords=ASSISTANT_NAME)
-                except TypeError:
-                    segs, _ = whisper.transcribe(a, language="en", beam_size=2, without_timestamps=True, vad_filter=False,
-                                                 initial_prompt=f"{ASSISTANT_NAME}, {ASSISTANT_NAME}.", condition_on_previous_text=False)
+                segs, _ = whisper.transcribe(a, language="en", beam_size=1, without_timestamps=True, vad_filter=False,
+                                             initial_prompt=f"{ASSISTANT_NAME}.", condition_on_previous_text=False)
                 return " ".join(x.text for x in segs)
             spotter = jarvis_wake.PhraseSpotter(quick_text, WAKE_NAME, noise=noise)
             log(f"also listening for the name '{WAKE_NAME}'")
