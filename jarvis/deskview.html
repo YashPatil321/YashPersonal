@@ -19,7 +19,7 @@ html, body { height: 100%; overflow: hidden; }
 body {
   font: 500 2vh Inter, system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none;
   background: #000;
-  display: grid; grid-template-rows: auto 1fr auto; gap: 2.2vh; padding: 3vh 3.2vw;
+  display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); gap: 2.2vh; padding: 3vh 3.2vw;
 }
 
 .glass {
@@ -32,6 +32,7 @@ h4 { font: 600 1.35vh "JetBrains Mono", monospace; letter-spacing: .22em; text-t
 header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 3vw; position: relative; z-index: 1; }
 #clock { font: 600 7.4vh/1 Inter; letter-spacing: -.02em; }
 #date { font: 500 1.9vh Inter; color: var(--soft); margin-top: .6vh; }
+#next, #next b { min-width: 0; }
 #next { justify-self: center; padding: 1.4vh 2.6vh; display: flex; gap: 1.6vh; align-items: baseline; max-width: 100%; }
 #next b { font: 600 2.6vh Inter; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #next span { color: var(--amber); font: 600 2vh "JetBrains Mono"; white-space: nowrap; }
@@ -236,7 +237,11 @@ async function enhance(el, d) {
       mer.innerHTML = (await mermaid.render("m" + d.id + Date.now(), String(d.code || d.body || "").replace(/\\n/g, "\n"))).svg;
     }
     const md = el.querySelector("[data-md]");
-    if (md) { await load("https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"); md.innerHTML = marked.parse(String(d.body || d.text || "")); }
+    if (md) {   // escaped first: a markdown file can't run script on the mat
+      await load("https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js");
+      md.innerHTML = marked.parse(esc(String(d.body || d.text || "")).replace(/&gt;/g, ">").replace(/&quot;/g, '"'));
+      md.querySelectorAll("a[href]").forEach((a) => { if (!/^https?:/i.test(a.getAttribute("href"))) a.removeAttribute("href"); });
+    }
     const mt = el.querySelector("[data-math]");
     if (mt) {
       await load("https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css", true);
@@ -352,8 +357,9 @@ function onHands(hands) {
 async function boot() {
   try {
     const s = await (await fetch(q("/space/state?view=desk"))).json();
+    clearAll();   // after a reconnect: exactly what's on the desk now, nothing stale
     (s.objects || []).forEach(addTile);
-    if (s.board) { board = s.board; layout(); }
+    board = s.board || null; layout();
   } catch (e) {}
   const es = new EventSource(q("/space/stream?view=desk"));
   es.onmessage = (e) => { const d = JSON.parse(e.data); (d.ev || []).forEach(onEvent); if (d.hands) onHands(d.hands); };

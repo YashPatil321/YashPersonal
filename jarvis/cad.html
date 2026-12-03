@@ -107,7 +107,7 @@ function makeMaterials(color) {
 const PALETTE = [0xd9cfc9, 0xc9b8ae, 0xb8a49a, 0xe3d6cd, 0xa8968c, 0xcfc2ba];
 
 function clear() {
-  for (const c of [...model.children]) { model.remove(c); c.traverse((o) => { o.geometry && o.geometry.dispose(); }); }
+  for (const c of [...model.children]) { model.remove(c); c.traverse((o) => { o.geometry && o.geometry.dispose(); [].concat(o.material || [], Object.values((o.userData && o.userData.mats) || {})).forEach((m) => m && m.dispose && m.dispose()); }); }
   parts = []; selected = null; $("selName").textContent = ""; $("selDims").textContent = "";
 }
 

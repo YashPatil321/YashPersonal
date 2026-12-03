@@ -237,6 +237,7 @@ function tickTimer() {
   $("tlabel").textContent = left ? timer.label : "Done";
   $("arc").setAttribute("stroke-dasharray", `${277 * (1 - left / timer.total)} 277`);
   if (!left && !timer.doneShown) { timer.doneShown = true; toast(timer.label + " done"); }
+  if (!left && Date.now() - timer.end > 5000) { timer = null; try { localStorage.removeItem("deskTimer"); } catch (e) {} }   // done: clear it
 }
 setInterval(tickTimer, 250); tickTimer();
 
@@ -361,7 +362,7 @@ function render(s) {
   $("log").innerHTML = (s.log || []).slice(-5).map((l) => `<div><span>${esc(l.t)}</span>${esc(l.text)}</div>`).join("") || "<div style='color:var(--dim)'>Nothing logged yet</div>";
   $("streak").textContent = [s.focus_today ? s.focus_today + " min focused today" : "", s.streaks || ""].filter(Boolean).join(" · ");
   $("people").textContent = s.people ? "In the room: " + s.people : "";
-  if (s.focus && s.focus.total && !timer) {   // a focus session started some other way (voice, phone)
+  if (s.focus && s.focus.total && (!timer || Date.now() > timer.end)) {   // a focus session started some other way (voice, phone)
     timer = { end: Date.now() + (s.focus.total - s.focus.done) * 60000, total: s.focus.total * 60000, label: "Focus", focus: true };
   }
 }
