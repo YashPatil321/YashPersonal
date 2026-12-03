@@ -226,7 +226,7 @@ def look(path=None):
     from PIL import ImageGrab, ImageDraw, ImageFont
     import json
     path = path or os.path.join(HERE, ".cache", "look.png")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     img = ImageGrab.grab(all_screens=True)
     ox = oy = 0
     if S.IS_WIN:
@@ -358,6 +358,10 @@ def space(args):
 
 
 def main(argv):
+    try:   # Claude reads this through a pipe: emoji and other scripts in window titles must not crash it
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     if not argv or argv[0] in ("help", "-h", "--help"):
         print(__doc__)
         return 0
@@ -506,7 +510,7 @@ def main(argv):
         print("opened", target)
     elif cmd == "camera":
         path = args[0] if args else os.path.join(HERE, ".cache", "camera_ctl.jpg")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         got = None
         try:   # Jarvis holds the camera, so ask it for the picture
             import urllib.request

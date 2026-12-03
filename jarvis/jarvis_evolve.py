@@ -301,15 +301,18 @@ class Evolver:
         except Exception as e:
             _log(f"improve failed: {e}")
             restore(folder)
+            shutil.rmtree(folder, ignore_errors=True)   # nothing kept: "undo" must not find this backup
             return None
         after = {p: open(p, "rb").read() for p in code_files()}
         changed = sorted(os.path.basename(p) for p in set(before) | set(after) if before.get(p) != after.get(p))
         if not changed:
             _log("no code changed: " + result[:200])
+            shutil.rmtree(folder, ignore_errors=True)
             return None
         ok, why = self.check()
         if not ok:
             restore(folder)
+            shutil.rmtree(folder, ignore_errors=True)
             _log(f"my change broke something ({why}), put the old code back")
             return None
         summary = re.sub(r"^(?:CHANGES|NO CHANGES):\s*", "", result.strip(), flags=re.I)[:400] or "Small fixes."

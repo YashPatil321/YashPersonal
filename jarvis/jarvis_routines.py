@@ -83,9 +83,9 @@ def route_routines(t):
     if m:
         n = int(m.group(1)) if m.group(1).isdigit() else NUM.get(m.group(1), 1 if m.group(1) in ("hour", "an", "a") else None)
         unit = 60 if "hour" in t.split(" between")[0].split(m.group(1), 1)[1] else 1
-        if n:
-            a = parse_time(m.group(2)) if m.group(2) else (0, 0)
-            b = parse_time(m.group(3)) if m.group(3) else (23, 59)
+        a = parse_time(m.group(2)) if m.group(2) else (0, 0)
+        b = parse_time(m.group(3)) if m.group(3) else (23, 59)
+        if n and a and b:   # a time it can't read would be saved as None and break every routine
             return ("routine_add", {"every": n * unit, "from": a, "to": b, "kind": "say", "text": m.group(4), "days": list(range(7))})
     m = re.fullmatch(r"(?:don'?t|do not) (?:talk to me|bother me|speak) (?:unprompted |on your own )?(?:between|from) (.+?) (?:and|to|until) (.+)", t)
     if m:
@@ -170,7 +170,7 @@ class Routines:
             if lt.tm_wday not in r.get("days", list(range(7))):
                 continue
             if "every" in r:
-                a, b = r["from"], r["to"]
+                a, b = r.get("from") or (0, 0), r.get("to") or (23, 59)   # older saved routines may hold None
                 mins = lt.tm_hour * 60 + lt.tm_min
                 if not (a[0] * 60 + a[1] <= mins <= b[0] * 60 + b[1]):
                     continue

@@ -63,7 +63,12 @@ class Conversations:
                 return
             cut = self.clock() - keep_days * 86400
             with self.lock:
-                rows = [l for l in open(self.path, encoding="utf-8") if json.loads(l).get("t", 0) >= cut]
+                def keep(l):   # a line cut off mid write is dropped, not allowed to stop trimming forever
+                    try:
+                        return json.loads(l).get("t", 0) >= cut
+                    except Exception:
+                        return False
+                rows = [l for l in open(self.path, encoding="utf-8") if keep(l)]
                 with open(self.path, "w", encoding="utf-8") as f:
                     f.writelines(rows)
         except Exception:

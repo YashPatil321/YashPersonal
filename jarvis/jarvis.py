@@ -2695,7 +2695,7 @@ class Jarvis:
                     self.brain.vault.remember(f"Yash's {jarvis_faces.spoken_name(label).lower()} is named {real.title()}"
                                               if label in RELATIONS else f"{real.title()} is someone Yash introduced")
                 self.speaker.say(f"Got it. {real.title()} it is. Hi {real.title()}.")
-                return
+                return True   # (a bare return here used to read as "quit" and shut Orion down)
         cmd = route(text)
         if cmd:
             log(f"command: {cmd}")

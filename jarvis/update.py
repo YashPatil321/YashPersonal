@@ -52,6 +52,20 @@ def sync_source():
     """Gets the newest code and returns the folder holding it. Git first; if Git fails for any reason, a zip from GitHub.
     Returns None only if both fail (offline)."""
     err = ""
+    try:
+        got = _sync_git()
+    except (subprocess.TimeoutExpired, OSError) as e:   # git hung or broke: the zip download still runs
+        got, err = None, f"git: {e}"
+    if isinstance(got, str) and got.startswith("ERR:"):
+        got, err = None, got[4:]
+    if got:
+        return got
+    return _sync_zip(err)
+
+
+def _sync_git():
+    """Path to the fresh code, "ERR:<why>" if git failed, or None without git."""
+    err = ""
     if have_git():
         if not os.path.isdir(os.path.join(REPO, ".git")):
             if os.path.isdir(REPO) and os.listdir(REPO):
@@ -70,7 +84,11 @@ def sync_source():
             err = "git couldn't update: " + (r.stderr.strip() or r.stdout.strip())[:160]
     else:
         err = "Git isn't installed"
-    # fallback: download the code as a zip, no Git needed
+    return "ERR:" + err
+
+
+def _sync_zip(err):
+    """Fallback: download the code as a zip, no Git needed."""
     try:
         import io
         import urllib.request
@@ -251,7 +269,11 @@ def update():
             req = os.path.join(HERE, ".cache", "requirements-cpu.txt")
             os.makedirs(os.path.dirname(req), exist_ok=True)
             open(req, "w").writelines(lines)
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-cache-dir", "-r", req], creationflags=NO_WINDOW)
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-cache-dir", "-r", req], creationflags=NO_WINDOW)
+        if r.returncode != 0:   # put the old list back so the next start sees a difference and tries again
+            print("update: package install failed, will retry next start")
+            with open(os.path.join(HERE, "requirements.txt"), "w") as f:
+                f.write(old_req)
     install_extras()
     write_version()
     return len(files)

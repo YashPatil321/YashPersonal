@@ -232,7 +232,7 @@ class ClaudeControl:
         if os.path.exists(os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe")):
             subprocess.Popen(["wt", "-w", "0", "nt", "--title", title, "-d", folder, "cmd", "/k", self.claude] + args)
         else:
-            subprocess.Popen(["cmd", "/c", "start", title, "/d", folder, "cmd", "/k", self.claude] + args)
+            subprocess.Popen(["cmd", "/c", "start", '"' + title + '"', "/d", folder, "cmd", "/k", self.claude] + args)
 
     def _project(self, spoken):
         p = match_project(spoken, project_index(self.home))
