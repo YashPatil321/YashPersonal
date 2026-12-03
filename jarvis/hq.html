@@ -169,7 +169,13 @@
   .say::before { content: "ORION"; display: block; font: 600 1.1vh "JetBrains Mono", monospace; letter-spacing: .24em; color: var(--ember); margin-bottom: .5vh; }
 
   #thread .obj.out { opacity: .25; filter: grayscale(.6); }
-  #thread .obj h4 .x { display: none; }
+  .pane > h4 .x, .turn > .x { margin-left: .6vw; width: 2.8vh; height: 2.8vh; border-radius: 50%; display: grid; place-items: center; color: var(--dim);
+    background: rgba(255, 255, 255, .06); letter-spacing: 0; font-size: 1.4vh; cursor: pointer; flex: none; }
+  .pane > h4 .x:hover, .turn > .x:hover, .obj h4 .x:hover { color: var(--text); background: rgba(255, 255, 255, .14); }
+  .turn { position: relative; } .turn > .x { position: absolute; top: 0; right: 0; opacity: 0; transition: opacity .2s; }
+  .turn:hover > .x { opacity: 1; }
+  .pane.hid { display: none !important; }
+  #showPanes[hidden] { display: none; }
   .empty { margin: auto; text-align: center; color: var(--dim); }
   .empty b { display: block; font-size: 3vh; color: var(--text); font-weight: 600; margin-bottom: .6vh; }
   #chips { display: flex; flex-wrap: wrap; gap: .5vw; }
@@ -234,7 +240,6 @@
   #bgrid .obj .viz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   #bgrid .obj .viz svg { flex: 1; min-height: 0; height: 100%; max-height: 100%; }
   #bgrid .obj .body, #bgrid .obj .docbody, #bgrid .obj pre.code { max-height: none; flex: 1; min-height: 0; overflow: hidden; }
-  #bgrid .obj h4 .x { display: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(2vh) scale(.98); } }
 
   /* ===== desk view: the same Orion, as a lit glass surface on the mat ===== */
@@ -284,6 +289,7 @@
     <div class="pill main-pill" id="paletteBtn">Everything <kbd>Ctrl K</kbd></div>
     <div class="pill" id="speakBtn" title="Also say replies out loud">Speak replies</div>
     <div class="pill" id="memBtn">Memory</div>
+    <div class="pill" id="showPanes" hidden>Show panels</div>
     <div class="pill" data-chat="desk mode">Desk view</div>
   </header>
 
@@ -634,11 +640,18 @@ function scatter() {
 // ================= pressing buttons inside objects =================
 function act(say) { return fetch(q("/space/do?say=" + encodeURIComponent(say)), { method: "POST" }).catch(() => {}); }
 function press(el) {
-  const b = el && el.closest("[data-act],[data-key],[data-timer],[data-open],[data-chat],[data-say],.btn,.pill");
+  const b = el && el.closest("[data-act],[data-hide],[data-key],[data-timer],[data-open],[data-chat],[data-say],.btn,.pill");
   if (!b) return false;
   b.classList.add("hot"); setTimeout(() => b.classList.remove("hot"), 220);
   const o = objs.get(b.closest(".obj")?.dataset.id);
-  if (b.dataset.act === "close" && o && !o.data.pinned) { o.vx = 3000; remove(o); }
+  if (b.dataset.act === "close" && o && !o.data.pinned) { o.vx = 3000; remove(o); closeOnServer(o.data.id); }
+  else if (b.dataset.act === "close" && b.closest("[data-id]")) {   // a tile or answer in the conversation or on a board
+    const id = b.closest("[data-id]").dataset.id, t = THREAD.get(id);
+    if (t) { t.el.classList.add("gone"); setTimeout(() => t.el.remove(), 300); THREAD.delete(id); }
+    closeOnServer(id);
+  }
+  else if (b.dataset.hide) hidePane(b.dataset.hide, true);
+  else if (b.id === "showPanes") { HIDDEN.clear(); savePanes(); applyPanes(); }
   else if (b.dataset.key) act(b.dataset.key);
   else if (b.dataset.open) fetch(q("/space/do?url=" + encodeURIComponent(b.dataset.open)), { method: "POST" });
   else if (b.dataset.timer !== undefined) startTimer(+b.dataset.timer);
@@ -649,6 +662,22 @@ function press(el) {
   else if (b.id === "paletteBtn") openPal();
   return true;
 }
+function closeOnServer(id) { fetch(q("/space/cmd?do=close&on=hq&id=" + encodeURIComponent(id)), { method: "POST" }).catch(() => {}); }
+// every panel can be closed; "Show panels" in the header brings them back
+let HIDDEN = new Set();
+try { HIDDEN = new Set(JSON.parse(localStorage.getItem("orion.hq.hidden") || "[]")); } catch (e) {}
+function savePanes() { try { localStorage.setItem("orion.hq.hidden", JSON.stringify([...HIDDEN])); } catch (e) {} }
+function applyPanes() {
+  document.querySelectorAll(".pane[data-pane]").forEach((p) => p.classList.toggle("hid", HIDDEN.has(p.dataset.pane)));
+  $("showPanes").hidden = !HIDDEN.size;
+}
+function hidePane(name) { HIDDEN.add(name); savePanes(); applyPanes(); }
+document.querySelectorAll(".pane").forEach((p, i) => {
+  const h = p.querySelector(":scope > h4"); if (!h) return;
+  p.dataset.pane = (h.firstChild && h.firstChild.textContent || "pane" + i).trim().toLowerCase();
+  const x = document.createElement("span"); x.className = "x"; x.dataset.hide = p.dataset.pane; x.innerHTML = "&#10005;"; h.appendChild(x);
+});
+applyPanes();
 let timer = null;
 function startTimer(min) {
   if (!min) { timer = null; act("cancel the timer"); act("stop focus"); $("tleft").textContent = "--:--"; $("tlabel").textContent = "ready"; return; }
@@ -1029,7 +1058,7 @@ function threadAdd(d, intoBoard) {
   let el;
   if (d.kind === "reply") {
     el = document.createElement("div"); el.className = "turn"; el.dataset.id = d.id;
-    el.innerHTML = (d.q ? `<div class="you">${esc(d.q)}</div>` : "") + `<div class="say">${fmt(d.text || "…")}</div>`;
+    el.innerHTML = `<span class="x" data-act="close">&#10005;</span>` + (d.q ? `<div class="you">${esc(d.q)}</div>` : "") + `<div class="say">${fmt(d.text || "…")}</div>`;
     el.style.display = "flex"; el.style.flexDirection = "column"; el.style.gap = "1vh";
   } else {
     el = document.createElement("div"); el.className = "obj " + d.kind; el.dataset.id = d.id; el.innerHTML = html(d);
@@ -1117,7 +1146,7 @@ $("box").addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { unfocus(); $("mem").classList.remove("open"); }
 });
 $("send").onclick = () => send();
-document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#world") && e.target.closest("[data-chat],[data-key],[data-timer],[data-say],.pill")) press(e.target); });
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#world") && e.target.closest("[data-chat],[data-key],[data-timer],[data-say],[data-act],[data-hide],.pill")) press(e.target); });
 $("thread").addEventListener("pointerdown", (e) => {
   const el = e.target.closest(".obj"); if (!el || el.classList.contains("out") || e.target.closest(".btn,[data-open]")) return;
   const o = pullOut(el.dataset.id); if (!o) return;

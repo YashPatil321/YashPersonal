@@ -8,26 +8,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* The desk view: projected onto the mat, touched with fingers. Its own screen, separate from HQ.
-   Lit and warm (never black), few big things, every button a big target. */
+   No background: black is no light, so the mat shows through and only the tiles glow. Few big things, big targets. */
 :root {
   --bg0: #b9461d; --bg1: #8a3015; --bg2: #5e200e;
-  --glass: rgba(255, 238, 222, .13); --glass2: rgba(255, 238, 222, .2); --line: rgba(255, 226, 200, .38);
+  --glass: rgba(150, 52, 20, .55); --glass2: rgba(205, 84, 38, .62); --line: rgba(255, 200, 160, .5);
   --ink: #fff7ef; --soft: rgba(255, 240, 228, .78); --dim: rgba(255, 234, 216, .58); --amber: #ffd48f; --hot: #ffe7c2;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
 body {
   font: 500 2vh Inter, system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none;
-  background: radial-gradient(120% 90% at 50% 40%, var(--bg0) 0%, var(--bg1) 55%, var(--bg2) 100%);
+  background: #000;
   display: grid; grid-template-rows: auto 1fr auto; gap: 2.2vh; padding: 3vh 3.2vw;
 }
-body::before {   /* a faint dot grid so the mat reads as a surface */
-  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .22;
-  background-image: radial-gradient(rgba(255, 230, 205, .55) 1px, transparent 1.4px); background-size: 3.2vh 3.2vh;
-}
+
 .glass {
   background: linear-gradient(160deg, var(--glass2), var(--glass)); border: 1px solid var(--line); border-radius: 2.4vh;
-  box-shadow: 0 1.2vh 4vh rgba(60, 14, 2, .35), inset 0 1px 0 rgba(255, 255, 255, .28); backdrop-filter: blur(14px);
+  box-shadow: 0 0 3vh rgba(255, 110, 50, .18), inset 0 1px 0 rgba(255, 255, 255, .28);
 }
 h4 { font: 600 1.35vh "JetBrains Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin-bottom: 1.2vh; display: flex; justify-content: space-between; align-items: center; gap: 1vh; }
 
@@ -44,7 +41,11 @@ header { display: grid; grid-template-columns: auto 1fr auto; align-items: cente
 
 /* middle: home or Orion's tiles */
 main { position: relative; z-index: 1; min-height: 0; }
-#home { height: 100%; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 2.2vh; }
+#home { height: 100%; display: flex; gap: 2.2vh; }
+#home > .glass { flex: 1; } #home > .focus { flex: 1.15; } #home > .hid { display: none !important; }
+.px { width: 5.6vh; height: 5.6vh; border-radius: 1.4vh; display: grid; place-content: center; font-size: 2.2vh; color: var(--ink); background: rgba(255, 236, 220, .14); border: 1px solid var(--line); letter-spacing: 0; cursor: pointer; flex: none; }
+#showAll[hidden] { display: none; }
+.focus > h4 { margin-bottom: auto; } .focus #ftoday { margin-bottom: auto; }
 #home > .glass { padding: 2.6vh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 #agenda { list-style: none; display: flex; flex-direction: column; gap: 1.1vh; overflow: hidden; }
 #agenda li { display: grid; grid-template-columns: 8.5vh 1fr; gap: 1.4vh; font-size: 2.1vh; align-items: baseline; }
@@ -131,15 +132,15 @@ footer .sep { width: 1px; background: var(--line); margin: 1vh .6vh; }
 </header>
 <main>
   <div id="home">
-    <div class="glass"><h4>Today</h4><ul id="agenda"><li>Nothing on the calendar</li></ul><ul id="notes"></ul></div>
-    <div class="glass focus"><h4 style="justify-content:center">Focus</h4>
+    <div class="glass" data-pane="today"><h4>Today<span class="px" data-hide="today">&#10005;</span></h4><ul id="agenda"><li>Nothing on the calendar</li></ul><ul id="notes"></ul></div>
+    <div class="glass focus" data-pane="focus"><h4 style="width:100%">Focus<span class="px" data-hide="focus">&#10005;</span></h4>
       <div id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,236,220,.18)" stroke-width="6"/>
         <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#ffd48f" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
         <div class="mid"><div id="tleft">--:--</div><div id="tlabel">ready</div></div></div>
       <div class="row"><div class="btn" data-timer="5">5</div><div class="btn" data-timer="15">15</div><div class="btn main" data-timer="25">25</div><div class="btn" data-timer="50">50</div><div class="btn" data-timer="0">Stop</div></div>
       <div id="ftoday"></div>
     </div>
-    <div class="glass music"><div><h4>Music</h4><div id="song">Nothing playing</div><div id="artist"></div></div>
+    <div class="glass music" data-pane="music"><div><h4>Music<span class="px" data-hide="music">&#10005;</span></h4><div id="song">Nothing playing</div><div id="artist"></div></div>
       <div><div class="row"><div class="btn" data-key="prev">&#9198;</div><div class="btn main" data-key="play_pause">&#9199;</div><div class="btn" data-key="next">&#9197;</div></div>
       <div class="row" style="margin-top:1.2vh"><div class="btn" data-key="vol_down">Vol &minus;</div><div class="btn" data-key="mute">Mute</div><div class="btn" data-key="vol_up">Vol +</div></div></div>
     </div>
@@ -151,6 +152,7 @@ footer .sep { width: 1px; background: var(--line); margin: 1vh .6vh; }
   <div class="sep"></div>
   <div class="btn" data-timer="25">Focus 25</div>
   <div class="btn" data-clear="1">Clear desk</div>
+  <div class="btn" id="showAll" hidden>Show all</div>
 </footer>
 <div id="said" class="glass"></div>
 <div id="tips"></div>
@@ -284,6 +286,15 @@ function onEvent(e) {
 }
 
 // ---------- touch (the projected mat sends real touches/clicks) ----------
+// the home panels can each be closed; "Show all" brings them back
+let HIDDEN = new Set();
+try { HIDDEN = new Set(JSON.parse(localStorage.getItem("orion.desk.hidden") || "[]")); } catch (e) {}
+function savePanes() {
+  try { localStorage.setItem("orion.desk.hidden", JSON.stringify([...HIDDEN])); } catch (e) {}
+  document.querySelectorAll("[data-pane]").forEach((p) => p.classList.toggle("hid", HIDDEN.has(p.dataset.pane)));
+  $("showAll").hidden = !HIDDEN.size;
+}
+savePanes();
 let timer = null;
 function startTimer(min) {
   if (!min) { timer = null; act("cancel the timer"); act("stop focus"); return; }
@@ -291,13 +302,15 @@ function startTimer(min) {
   act(min >= 25 ? `lock in for ${min} minutes` : `set a timer for ${min} minutes`);
 }
 document.addEventListener("pointerdown", (e) => {
-  const b = e.target.closest(".btn,.x,ul.check li");
+  const b = e.target.closest(".btn,.x,.px,ul.check li");
   if (!b) return;
   b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 160);
   if (b.dataset.key) act(b.dataset.key);
   else if (b.dataset.timer !== undefined) startTimer(+b.dataset.timer);
   else if (b.dataset.close) { removeTile(b.dataset.close); cmd("close&id=" + encodeURIComponent(b.dataset.close)); }
   else if (b.dataset.clear) { clearAll(); cmd("clear"); }
+  else if (b.dataset.hide) { HIDDEN.add(b.dataset.hide); savePanes(); }
+  else if (b.id === "showAll") { HIDDEN.clear(); savePanes(); }
   else if (b.matches("ul.check li")) b.classList.toggle("done");   // tick things off with a finger
 });
 
