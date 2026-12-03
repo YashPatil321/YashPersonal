@@ -1182,6 +1182,9 @@ def _route(text):
         return ("confirm", True)
     if re.fullmatch(r"(no|nope|cancel|never ?mind|don't)", t):
         return ("confirm", False)
+    m = re.fullmatch(r"(?:the |my )?(.+?)(?: monitor| screen| display)? is (?:the |my )?(hq|atlas|jarvis|desk|projector|main|primary)(?: screen| monitor| display| one)?", t)
+    if m and len(m.group(1)) < 30 and m.group(1).split()[0] not in ("what", "which", "who", "where", "how", "why", "it", "that", "this"):
+        return ("screen_role", (m.group(1).strip(), m.group(2)))
     if re.fullmatch(r"(?:use|switch to|go back to) (?:the )?(?:windows )?default (?:mic|microphone)|(?:mic|microphone) (?:to )?default", t):
         return ("mic_default", None)
     m = re.fullmatch(r"(?:make|turn|switch|change) (?:the )?(?:hq|dashboard|screen)(?: color| theme)? (?:to )?(blue|orange)", t)
@@ -3036,6 +3039,37 @@ class Jarvis:
                 say("Everything works. Moving windows, focus, typing and shortcuts all passed.")
             else:
                 say(f"{len(bad)} problem{'s' if len(bad) > 1 else ''}. First one: {bad[0][0]}. {bad[0][1]} The full list is in the Atlas window.")
+            return True
+        if action == "screen_role":
+            name, role = arg
+            names = jarvis_desk.monitor_names()
+            hit = next((n for n in names if name.lower() in (n[5] or "").lower()), None)
+            if role in ("main", "primary"):
+                if hit and hit[4]:
+                    say(f"{hit[5]} is already your main screen.")
+                else:
+                    say("Windows picks the main screen. Open Settings, System, Display, click that screen, and check Make this my main display.")
+                return True
+            if role in ("hq", "atlas", "jarvis"):
+                if not hit:
+                    say(f"I don't see a screen called {name}. I see " + (", ".join(n[5] or "an unnamed one" for n in names) or "nothing") + ".")
+                    return True
+                set_local_setting("JARVIS_DISPLAY_NAME", name)
+                jarvis_space.JARVIS_DISPLAY_NAME = name
+                say(f"HQ lives on the {hit[5]} now.")
+                self.close_desk_page()
+                threading.Timer(1.0, self.open_hq).start()
+                return True
+            # the desk / projector
+            if hit:
+                set_local_setting("DESK_DISPLAY_NAME", name)
+                jarvis_desk.DESK_DISPLAY_NAME = name
+            elif name in ("projector", "the projector", "wireless"):
+                pass   # a wireless projector is found on its own
+            else:
+                say(f"I don't see a screen called {name}.")
+                return True
+            say("Got it, the desk view goes on the projector.")
             return True
         if action == "mic_default":
             set_local_setting("MIC_DEVICE", "default")

@@ -34,6 +34,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 JARVIS_DISPLAY = None
+JARVIS_DISPLAY_NAME = ""     # part of the Atlas monitor's name as Windows shows it (e.g. "samsung"). Beats the number
 SPACE_HANDS = "auto"
 SPACE_REGION = (0.15, 0.12, 0.85, 0.82)
 HOME = os.path.expanduser("~")
@@ -343,6 +344,13 @@ def save_setting(name, value):
 def jarvis_screen(mons, projector=None):
     """The Atlas monitor (where HQ goes): JARVIS_DISPLAY if you set it (the setup wizard does). Otherwise the biggest
     screen that is neither your main one nor the projector; with just two screens, the second one; with one, the main."""
+    try:
+        import jarvis_desk
+        named = jarvis_desk.find_named(mons, JARVIS_DISPLAY_NAME)
+        if named:
+            return named
+    except Exception:
+        pass
     if JARVIS_DISPLAY is not None and JARVIS_DISPLAY < len(mons):
         return mons[JARVIS_DISPLAY]
     others = [m for m in mons if not m[4] and not (projector and tuple(m[:4]) == tuple(projector[:4]))]

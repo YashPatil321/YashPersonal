@@ -42,8 +42,10 @@ def screens():
         return
     if len(mons) < 3:
         print(f"   Windows sees {len(mons)} screen(s). If the projector is missing, press Win+P and pick Extend, then run this again.")
+    names = {tuple(n[:4]): (n[5], n[6]) for n in jarvis_desk.monitor_names()}
     for i, (x, y, w, h, primary) in enumerate(mons):
-        print(f"   {i}: {w}x{h} at {x},{y}" + ("  (main screen)" if primary else ""))
+        nm, wl = names.get((x, y, w, h), ("", False))
+        print(f"   {i}: {nm or 'screen'}  {w}x{h}" + ("  (main screen)" if primary else "") + ("  (wireless)" if wl else ""))
     print("   Showing a big number on every screen for 6 seconds...")
     try:
         import tkinter as tk
@@ -66,9 +68,15 @@ def screens():
     a = ask("   Which number is the ATLAS monitor (HQ goes there)? ", nums)
     if a is not None:
         save("JARVIS_DISPLAY", int(a))
+        nm = names.get(tuple(mons[int(a)][:4]), ("", False))[0]
+        if nm:
+            save("JARVIS_DISPLAY_NAME", nm)   # by name too, so Windows renumbering screens can't move HQ
     a = ask("   Which number is the PROJECTOR (Enter if none)? ", nums)
     if a is not None:
         save("DESK_DISPLAY", int(a))
+        nm, wl = names.get(tuple(mons[int(a)][:4]), ("", False))
+        if nm and not wl:
+            save("DESK_DISPLAY_NAME", nm)
 
 
 def microphone():

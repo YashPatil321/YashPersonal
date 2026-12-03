@@ -773,17 +773,117 @@ def monitors():
     return out
 
 
+DESK_DISPLAY_NAME = ""        # part of the projector's name as Windows shows it (e.g. "HY300"). "" = guess (a wireless one wins)
+
+
+def monitor_names():
+    """[(x, y, w, h, primary, name, wireless)] for every screen, in the same order as monitors(). The name is the
+    one Windows Settings shows (e.g. "SAMSUNG", "DECOGEAR"); wireless is True for a Miracast screen (a projector
+    connected with Win+K). Empty on anything but Windows 10/11."""
+    if not IS_WIN:
+        return []
+    import ctypes
+    from ctypes import wintypes
+    u = ctypes.windll.user32
+
+    class LUID(ctypes.Structure):
+        _fields_ = [("Low", wintypes.DWORD), ("High", ctypes.c_long)]
+
+    class RAT(ctypes.Structure):
+        _fields_ = [("n", ctypes.c_uint32), ("d", ctypes.c_uint32)]
+
+    class SRC(ctypes.Structure):
+        _fields_ = [("adapterId", LUID), ("id", ctypes.c_uint32), ("modeIdx", ctypes.c_uint32), ("status", ctypes.c_uint32)]
+
+    class TGT(ctypes.Structure):
+        _fields_ = [("adapterId", LUID), ("id", ctypes.c_uint32), ("modeIdx", ctypes.c_uint32), ("tech", ctypes.c_uint32),
+                    ("rotation", ctypes.c_uint32), ("scaling", ctypes.c_uint32), ("refresh", RAT), ("scan", ctypes.c_uint32),
+                    ("available", wintypes.BOOL), ("status", ctypes.c_uint32)]
+
+    class PATH(ctypes.Structure):
+        _fields_ = [("src", SRC), ("tgt", TGT), ("flags", ctypes.c_uint32)]
+
+    class MODE(ctypes.Structure):
+        _fields_ = [("type", ctypes.c_uint32), ("id", ctypes.c_uint32), ("adapterId", LUID), ("u", ctypes.c_byte * 48)]
+
+    class HDR(ctypes.Structure):
+        _fields_ = [("type", ctypes.c_uint32), ("size", ctypes.c_uint32), ("adapterId", LUID), ("id", ctypes.c_uint32)]
+
+    class SRCNAME(ctypes.Structure):
+        _fields_ = [("h", HDR), ("gdi", ctypes.c_wchar * 32)]
+
+    class TGTNAME(ctypes.Structure):
+        _fields_ = [("h", HDR), ("flags", ctypes.c_uint32), ("tech", ctypes.c_uint32), ("mfg", ctypes.c_uint16), ("prod", ctypes.c_uint16),
+                    ("conn", ctypes.c_uint32), ("friendly", ctypes.c_wchar * 64), ("path", ctypes.c_wchar * 128)]
+    try:
+        np_, nm = ctypes.c_uint32(), ctypes.c_uint32()
+        if u.GetDisplayConfigBufferSizes(2, ctypes.byref(np_), ctypes.byref(nm)):
+            return []
+        paths, modes = (PATH * np_.value)(), (MODE * nm.value)()
+        if u.QueryDisplayConfig(2, ctypes.byref(np_), paths, ctypes.byref(nm), modes, None):
+            return []
+        by_gdi = {}
+        for p in paths[:np_.value]:
+            sn = SRCNAME()
+            sn.h.type, sn.h.size, sn.h.adapterId, sn.h.id = 1, ctypes.sizeof(SRCNAME), p.src.adapterId, p.src.id
+            tn = TGTNAME()
+            tn.h.type, tn.h.size, tn.h.adapterId, tn.h.id = 2, ctypes.sizeof(TGTNAME), p.tgt.adapterId, p.tgt.id
+            u.DisplayConfigGetDeviceInfo(ctypes.byref(sn))
+            u.DisplayConfigGetDeviceInfo(ctypes.byref(tn))
+            by_gdi[sn.gdi] = (tn.friendly or "", p.tgt.tech == 15)   # 15 = Miracast (wireless)
+
+        class MIX(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT), ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD),
+                        ("szDevice", ctypes.c_wchar * 32)]
+        out = []
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR, wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.LPARAM)
+        def cb(hm, hdc, rc, lp):
+            mi = MIX(cbSize=ctypes.sizeof(MIX))
+            u.GetMonitorInfoW(hm, ctypes.byref(mi))
+            r = mi.rcMonitor
+            name, wireless = by_gdi.get(mi.szDevice, ("", False))
+            out.append((r.left, r.top, r.right - r.left, r.bottom - r.top, bool(mi.dwFlags & 1), name, wireless))
+            return True
+        u.EnumDisplayMonitors(0, 0, cb, 0)
+        return out
+    except Exception as e:
+        _log(f"monitor names: {e}")
+        return []
+
+
+def find_named(mons, name):
+    """The screen in mons whose Windows name contains `name` (any case), or None."""
+    if not name:
+        return None
+    for n in monitor_names():
+        if name.lower() in (n[5] or "").lower():
+            return next((m for m in mons if tuple(m[:4]) == tuple(n[:4])), None)
+    return None
+
+
 def projector_screen(mons=None, or_main=False):
     """The projector: DESK_DISPLAY if set, else the smallest screen that isn't the main one. With or_main, the main
     screen when the projector is the only display (or Windows is mirroring)."""
     mons = monitors() if mons is None else mons
+    named = find_named(mons, DESK_DISPLAY_NAME)
+    if named:
+        return named
     if DESK_DISPLAY is not None and DESK_DISPLAY < len(mons):
         return mons[DESK_DISPLAY]
+    for n in monitor_names():   # a wireless (Win+K) screen is the projector
+        if n[6]:
+            hit = next((m for m in mons if tuple(m[:4]) == tuple(n[:4])), None)
+            if hit:
+                return hit
     others = [m for m in mons if not m[4]]
     try:   # never the Atlas monitor, when you've told Atlas which one that is
         import jarvis_space
-        if jarvis_space.JARVIS_DISPLAY is not None and jarvis_space.JARVIS_DISPLAY < len(mons):
-            others = [m for m in others if tuple(m[:4]) != tuple(mons[jarvis_space.JARVIS_DISPLAY][:4])] or others
+        atlas = find_named(mons, jarvis_space.JARVIS_DISPLAY_NAME)
+        if atlas is None and jarvis_space.JARVIS_DISPLAY is not None and jarvis_space.JARVIS_DISPLAY < len(mons):
+            atlas = mons[jarvis_space.JARVIS_DISPLAY]
+        if atlas is not None:
+            others = [m for m in others if tuple(m[:4]) != tuple(atlas[:4])] or others
     except Exception:
         pass
     if len(others) >= 2 or (others and DESK_DISPLAY is None and len(mons) >= 3):
