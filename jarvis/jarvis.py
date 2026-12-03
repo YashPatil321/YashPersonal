@@ -109,6 +109,7 @@ TELEGRAM_CHAT_ID = 0         # filled in automatically when you pair
 PUSH_TO_TALK = True          # Ctrl+Alt+Space anywhere in Windows = talk to Atlas (no wake word, works with loud music)
 VOICE_INPUT = True           # False = no mic at all: you type to Atlas in its window (say or type "voice off" / "voice on")
 HQ_THEME = "blue"            # "blue" (navy and ice) or "orange" (ember). Or say "make HQ orange" / "make HQ blue"
+DESK_ON_START = True         # with 3 screens, the desk view opens on the projector when Atlas starts
 DESK_THEME = "orange"        # the desk view's colors on the mat ("orange" or "blue")
 HQ_ON_START = True           # open HQ every time Atlas starts (full screen on the Jarvis monitor when you have one)
 CHAT_ON_START = True         # open the Atlas chat window every time Atlas starts
@@ -3964,6 +3965,9 @@ def main():
             threading.Thread(target=GAZE.watch, daemon=True).start()
             if HQ_ON_START or not VOICE_INPUT:   # HQ opens with Atlas (full screen on the Jarvis monitor if you have one)
                 threading.Timer(6.0, jarvis.open_hq).start()
+            if DESK_ON_START and len(jarvis_desk.monitors()) >= 3 and jarvis.desk is not None and jarvis.desk.cal.ready:
+                # three screens (main, Atlas, projector) and a calibrated desk: the desk view comes up on the projector too
+                threading.Timer(10.0, lambda: jarvis.remote_ask("desk mode")).start()
             bridge.routes["/command/state"] = command_json
             def hq_page(h, q):
                 body = hq_theme(open(os.path.join(WORKDIR, "hq.html"), encoding="utf-8").read(), q.get("theme") or HQ_THEME).encode("utf-8")

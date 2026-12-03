@@ -780,8 +780,16 @@ def projector_screen(mons=None, or_main=False):
     if DESK_DISPLAY is not None and DESK_DISPLAY < len(mons):
         return mons[DESK_DISPLAY]
     others = [m for m in mons if not m[4]]
+    try:   # never the Atlas monitor, when you've told Atlas which one that is
+        import jarvis_space
+        if jarvis_space.JARVIS_DISPLAY is not None and jarvis_space.JARVIS_DISPLAY < len(mons):
+            others = [m for m in others if tuple(m[:4]) != tuple(mons[jarvis_space.JARVIS_DISPLAY][:4])] or others
+    except Exception:
+        pass
+    if len(others) >= 2 or (others and DESK_DISPLAY is None and len(mons) >= 3):
+        return min(others, key=lambda m: m[2] * m[3])   # with 3 screens: the smallest side screen is the projector
     if others:
-        return min(others, key=lambda m: m[2] * m[3])
+        return others[0]
     return next((m for m in mons if m[4]), None) if or_main else None
 
 

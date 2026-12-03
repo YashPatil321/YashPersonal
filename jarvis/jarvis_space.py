@@ -341,14 +341,16 @@ def save_setting(name, value):
 
 
 def jarvis_screen(mons, projector=None):
-    """The Jarvis monitor: JARVIS_DISPLAY, else the projector, else the smallest non main screen, else the main one."""
+    """The Atlas monitor (where HQ goes): JARVIS_DISPLAY if you set it (the setup wizard does). Otherwise the biggest
+    screen that is neither your main one nor the projector; with just two screens, the second one; with one, the main."""
     if JARVIS_DISPLAY is not None and JARVIS_DISPLAY < len(mons):
         return mons[JARVIS_DISPLAY]
-    if projector:
-        return projector
+    others = [m for m in mons if not m[4] and not (projector and tuple(m[:4]) == tuple(projector[:4]))]
+    if others:
+        return max(others, key=lambda m: m[2] * m[3])
     others = [m for m in mons if not m[4]]
     if others:
-        return min(others, key=lambda m: m[2] * m[3])
+        return max(others, key=lambda m: m[2] * m[3])
     return next((m for m in mons if m[4]), None)
 
 
