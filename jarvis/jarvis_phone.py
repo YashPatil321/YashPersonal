@@ -195,7 +195,7 @@ class Phone:
             ok = push(what + (f" at {hhmm_text(when)}" if when else ""), "Reminder", shortcut_url(cmd), 4, "pushpin")
             say("Sent. Tap it and it goes in Reminders." if ok else "I couldn't reach your phone.")
         elif kind == "find":
-            ok = push("Jarvis is looking for you. Here's your phone.", "FIND MY PHONE", None, 5, "rotating_light,loudspeaker")
+            ok = push("Atlas is looking for you. Here's your phone.", "FIND MY PHONE", None, 5, "rotating_light,loudspeaker")
             say("Pinging it as loud as I can. If it's on silent, use Find My on icloud dot com." if ok else "I couldn't reach your phone.")
         elif kind == "send":
             text = val or (self.clipboard() if self.clipboard else "")
@@ -252,13 +252,13 @@ class Bridge:
                 try:
                     if path == "/ask":
                         text = (q.get("text") or "").strip()
-                        return self._reply(200, bridge.ask(text, q.get("speak") == "1") if text else "Say something after Jarvis.")
+                        return self._reply(200, bridge.ask(text, q.get("speak") == "1") if text else "Say something after Atlas.")
                     if path == "/event":
                         return self._reply(200, bridge.event((q.get("name") or "").lower()))
                     if path in bridge.routes:
                         return bridge.routes[path](self, q)
                     if path == "/ping":
-                        return self._reply(200, "Jarvis is online.")
+                        return self._reply(200, "Atlas is online.")
                     return self._reply(404, "Unknown.")
                 except Exception as e:
                     _log(f"bridge: {e}")

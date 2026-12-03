@@ -2331,8 +2331,9 @@ class Jarvis:
         return f"http://127.0.0.1:{jarvis_phone.PHONE_PORT}{path}?token={jarvis_phone.token()}"
 
     def open_desk_page(self, path, scr=None):
-        """Opens the desk full screen on the projector (or on scr)."""
-        scr = scr or jarvis_desk.projector_screen(or_main=True)
+        """Opens the desk full screen on the projector (or on scr). Never on top of HQ if there's another screen."""
+        if scr is None:
+            scr = self.ui_screens()[1] or jarvis_desk.projector_screen(or_main=True)
         url = self.local_url(path)
         exe, prof = browser_exe(), browser_profile()
         if not exe:
@@ -2346,7 +2347,7 @@ class Jarvis:
                 time.sleep(3)
                 sc = jarvis_screen.Screen()
                 for hwnd, _, title in sc.windows():
-                    if title.startswith(("Jarvis Desk", "Jarvis Hologram", "Atlas Space", "Atlas HQ")):
+                    if title.startswith(("Jarvis Desk", "Jarvis Hologram", "Atlas Space", "Atlas HQ", "Atlas Desk", "Atlas Hologram", "Atlas Calibration")):
                         sc.place(hwnd, (x, y, w, h))
                         sc.focus(hwnd)
                         time.sleep(0.3)
@@ -2388,15 +2389,24 @@ class Jarvis:
         say("HQ is up.")
         return True
 
+    def ui_screens(self):
+        """(HQ screen, desk screen), never the same one when there's another screen to use."""
+        mons = jarvis_desk.monitors()
+        proj = jarvis_desk.projector_screen(mons)
+        hq = jarvis_space.jarvis_screen(mons, proj) if len(mons) > 1 else None
+        if proj and hq and tuple(proj[:4]) == tuple(hq[:4]):
+            alt = [m for m in mons if not m[4] and tuple(m[:4]) != tuple(hq[:4])]
+            proj = alt[0] if alt else None   # only one side screen: the desk shares it only when you ask for it
+        return hq, proj
+
     def open_hq(self, scr=None):
         """HQ: the one Atlas screen (conversation, your day, music, the PC, memory, and everything Atlas shows you).
         Full screen on the Jarvis monitor when there's more than one screen, else a normal window."""
         SPACE.source = "webcam"
         if self.vision is not None:
             self.vision.space = SPACE
-        mons = jarvis_desk.monitors()
-        if scr is None and len(mons) > 1:
-            scr = jarvis_space.jarvis_screen(mons, jarvis_desk.projector_screen())
+        if scr is None:
+            scr = self.ui_screens()[0]
         for hwnd, _, title in (jarvis_screen.Screen().windows() if IS_WIN else []):
             if title.startswith("Atlas HQ"):   # already open: bring it up instead of opening a second one
                 jarvis_screen.Screen().focus(hwnd)
@@ -2434,7 +2444,7 @@ class Jarvis:
         try:
             import ctypes
             for hwnd, _, title in jarvis_screen.Screen().windows():
-                if title.startswith(("Jarvis Desk", "Atlas Space")):
+                if title.startswith(("Jarvis Desk", "Atlas Space", "Atlas Desk", "Atlas Calibration")):
                     ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
         except Exception as e:
             log(f"close desk page: {e}")
@@ -2532,7 +2542,7 @@ class Jarvis:
             self.pc.lock()
             if b:
                 b.vault.log("Locked the PC, someone else was at the desk")
-            jarvis_phone.push("Someone was at your PC while you were gone, so I locked it.", "Jarvis security", priority=5, tags="lock")
+            jarvis_phone.push("Someone was at your PC while you were gone, so I locked it.", "Atlas security", priority=5, tags="lock")
             return
         log(f"people: +{sorted(arrived)} -{sorted(left)}")
         if self.standby and (F.OWNER in arrived or (not room.owner_known and arrived)):
@@ -3761,13 +3771,13 @@ def main():
         pick = browser_profile()
         for d, n, e in browser_profiles():
             print(("-> " if d == pick else "   ") + f"{d:12} {n:20} {e}")
-        print("\nJarvis opens: " + (pick or "the browser default (set BROWSER_PROFILE in local_settings.py)"))
+        print("\nAtlas opens: " + (pick or "the browser default (set BROWSER_PROFILE in local_settings.py)"))
         return
     if "--devices" in sys.argv:
         sd = _sd()
         mic, _ = resolve_devices()
         print(sd.query_devices())
-        print(f"\nJarvis will use mic {mic}" + ("" if mic is not None else " (none matched, Windows default)"))
+        print(f"\nAtlas will use mic {mic}" + ("" if mic is not None else " (none matched, Windows default)"))
         return
     if "--doctor" in sys.argv:
         return doctor()
@@ -3796,7 +3806,7 @@ def main():
         print(f"Desk cards to print: {base}/desk/cards?token={tok}")
         print(f"CAD workshop:       {base}/cad?token={tok}")
         print(f"CAD hologram:       {base}/cad?holo=1&token={tok}   (your model under the pyramid on the iPad)")
-        print("Jarvis must be running for these links to work.")
+        print("Atlas must be running for these links to work.")
         return
     if "--vision" in sys.argv:
         return jarvis_vision.preview()

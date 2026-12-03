@@ -237,15 +237,16 @@
   #bgrid .obj h4 .x { display: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(2vh) scale(.98); } }
 
-  /* ===== desk view: the same Atlas, as a clear surface on the mat. Black projects nothing, so only the tiles glow ===== */
-  body.deskview, html.deskview { background: #000; }
-  body.deskview #bg { display: none; }
+  /* ===== desk view: the same Atlas, as a lit glass surface on the mat ===== */
+  body.deskview #bg { filter: brightness(1.7) saturate(1.2); }
   body.deskview #hq { grid-template-columns: 1fr; padding: 2.4vh 2vw 14vh; }
   body.deskview #hq > section.col, body.deskview #coreWrap, body.deskview #chips, body.deskview .composer,
   body.deskview header .pill, body.deskview #status { display: none; }
   body.deskview header { justify-content: flex-start; }
-  body.deskview .mark { display: none; }
-  body.deskview header .now { font-size: 3vh; }
+  body.deskview .mark { display: block; }
+  body.deskview .mark::after { content: " DESK"; color: var(--ember); }
+  body.deskview .mark i { display: none; }
+  body.deskview header .now { font-size: 3vh; margin-left: auto; }
   body.deskview #thread { flex-direction: row; flex-wrap: wrap; align-content: flex-start; mask-image: none; gap: 2vh 1.4vw; }
   body.deskview #thread .turn { display: none; }
   body.deskview #thread .turn.latest { display: flex !important; width: 100%; order: -1; }
@@ -253,7 +254,7 @@
   body.deskview #thread .turn .you { display: none; }
   body.deskview #thread .obj { width: calc(33.3% - 1vw); }
   body.deskview #thread .obj.wide { width: calc(50% - .7vw); }
-  body.deskview .obj, body.deskview .btn { background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); }
+  body.deskview .obj, body.deskview .btn { background: linear-gradient(155deg, rgba(255,255,255,.2), rgba(255,255,255,.07) 50%, rgba(255,106,77,.1)); }
   body.deskview .empty b { font-size: 4vh; }
   #dock { display: none; }
   body.deskview #dock { display: flex; position: fixed; left: 50%; bottom: 2.4vh; transform: translateX(-50%); z-index: 5; gap: .8vw; }
@@ -339,7 +340,7 @@ const fmt = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^
 const W = () => innerWidth, H = () => innerHeight;
 const world = $("world");
 const VIEW = new URLSearchParams(location.search).get("view") || (location.pathname.startsWith("/desk") ? "desk" : "hq");
-if (VIEW === "desk") { document.body.classList.add("deskview"); document.documentElement.classList.add("deskview"); document.title = "Jarvis Desk · Atlas"; }
+if (VIEW === "desk") { document.body.classList.add("deskview"); document.documentElement.classList.add("deskview"); document.title = "Atlas Desk"; }
 function flash(t) { const f = $("flash"); f.textContent = t; f.style.opacity = 1; clearTimeout(flash.h); flash.h = setTimeout(() => f.style.opacity = 0, 1200); }
 
 // ================= objects =================
