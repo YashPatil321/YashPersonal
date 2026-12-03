@@ -4146,6 +4146,7 @@ def main():
                                                state=jarvis.desk_state, say=speaker.say)
                 jarvis.desk.vision = jarvis.vision   # so a PC with one camera can share it with the desk
                 jarvis.desk.register(bridge)
+                jarvis.desk.space = SPACE   # the desk camera feeds the desk view (never HQ)
                 desk_cal_page = bridge.routes["/desk"]   # the calibration squares live on the old desk page
 
                 def desk_view(h, q):   # the desk view: its own page on the mat, separate from HQ (own content, own camera)

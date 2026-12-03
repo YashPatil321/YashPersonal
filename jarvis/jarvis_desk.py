@@ -575,11 +575,13 @@ class Desk:
         small = frame if w <= 1280 else cv2.resize(frame, (1280, int(h * 1280 / w)), interpolation=cv2.INTER_AREA)
         rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)   # the hand model runs on a smaller copy (fast); tips are refined at full size
         hands = det.hands_all(rgb, now_ms if now_ms is not None else time.time() * 1000)
-        if self.mode == "space" and self.space is not None:   # Orion Space: every point of both hands, on the mat
+        if self.space is not None and (self.mode == "space" or self.space.wants_desk()):
+            # the desk view gets the desk camera's hands (and only these): every point of both hands, on the mat
             import jarvis_surface
-            hands = [jarvis_surface.refine_tips(frame, lm, tips=((3, 4), (7, 8), (11, 12))) for lm in hands]
-            self.space.feed_desk([[self.cal.to_desk((x * w, y * h)) for x, y in lm] for lm in hands], captured=getattr(self, "frame_t", None))
-            return
+            sp = [jarvis_surface.refine_tips(frame, lm, tips=((3, 4), (7, 8), (11, 12))) for lm in hands]
+            self.space.feed_desk([[self.cal.to_desk((x * w, y * h)) for x, y in lm] for lm in sp], captured=getattr(self, "frame_t", None))
+            if self.mode == "space":
+                return
         if self.mode == "screen":   # the whole projected desktop is the touchscreen
             import jarvis_surface
             to_mat = lambda p: self.cal.to_desk((p[0] * w, p[1] * h))
@@ -591,13 +593,17 @@ class Desk:
             return
         import jarvis_touch
         fingers, outlines = [], []
-        for lm in hands:
+        pinches = getattr(self, "_pinches", None) or {}
+        self._pinches = pinches
+        for i, lm in enumerate(hands):
             pts = [self.cal.to_desk((x * w, y * h)) for x, y in lm]
             outlines.append([[round(px, 4), round(py, 4)] for px, py in pts])   # the whole hand, so the desk can black it out
             tip = lm[8]
             d = self.cal.to_desk((tip[0] * w, tip[1] * h))
             if d and -0.05 <= d[0] <= 1.05 and -0.05 <= d[1] <= 1.05:
-                fingers.append((d[0], d[1], jarvis_touch.Pinch(8).feed(lm)))
+                if i not in pinches:   # one per hand, kept between frames, so the pinch's on/off hysteresis works
+                    pinches[i] = jarvis_touch.Pinch(8)
+                fingers.append((d[0], d[1], pinches[i].feed(lm)))
         prog, taps = self.taps.feed(fingers)
         self.live["fingers"] = prog
         self.live["hands"] = outlines

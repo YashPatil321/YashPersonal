@@ -834,16 +834,44 @@ class Vision:
         threading.Thread(target=self._phone_loop, daemon=True).start()
         if FACE_GESTURES:
             threading.Thread(target=self._head_loop, daemon=True).start()
-        n, face_seen, pinch_was = 0, False, False
+        n, face_seen, pinch_was, misses = 0, False, False, 0
+
+        def reopen():
+            nonlocal cap, grab
+            while True:
+                c, i = open_camera(self.camera_index if self.camera_index is not None else CAMERA_INDEX, avoid=desk_camera_index())
+                if c:
+                    setup_capture(c)
+                    cap, grab = c, LatestFrame(c)
+                    _log(f"camera {i} back on")
+                    return
+                time.sleep(5)
         while True:
             if not self.enabled:
+                if cap is not None:   # "camera off" really lets go of the camera (its light goes out)
+                    grab.close()
+                    time.sleep(0.1)
+                    cap.release()
+                    cap = None
+                    _log("camera released")
                 time.sleep(0.5)
                 continue
+            if cap is None:
+                reopen()
             if getattr(self, "low_power", False):
                 time.sleep(0.12)   # standby: a few frames a second is plenty to notice you walk in
             frame = grab.next(timeout=1.0)   # always the newest picture, never a stale one from the buffer
             if frame is None:
+                misses += 1
+                if misses >= 8:   # no picture for ~8 s: unplugged or grabbed by another app. Let go and reconnect.
+                    _log("camera stopped giving pictures, reconnecting")
+                    grab.close()
+                    time.sleep(0.1)
+                    cap.release()
+                    cap = None
+                    misses = 0
                 continue
+            misses = 0
             self.fps_n = getattr(self, "fps_n", 0) + 1
             if time.time() - getattr(self, "fps_t", 0) >= 60:
                 if getattr(self, "fps_t", 0):
@@ -1074,7 +1102,11 @@ class Vision:
             time.sleep(0.33)
             f = getattr(self, "last_frame", None)
             if self.space is not None and self.space.wants_webcam():
-                continue   # Space is using the camera: every bit of speed goes to your hands
+                # HQ is using the camera for your hands: still check who's here, just less often (so Orion
+                # doesn't decide you left, pause your music or go to standby while you sit at HQ)
+                if time.time() - getattr(self, "_sp_face_t", 0) < 1.5:
+                    continue
+                self._sp_face_t = time.time()
             if f is None or self.enroll or not self.enabled or time.time() - getattr(self, "last_frame_t", 0) > 2:
                 continue
             try:
