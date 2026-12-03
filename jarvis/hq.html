@@ -937,7 +937,8 @@ function drawCore(t) {
     $("now").firstChild.textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     $("today").textContent = d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
   }
-  $("status").textContent = ({ thinking: "THINKING", speaking: "ANSWERING", listening: "LISTENING" })[orb] || "READY";
+  $("status").textContent = (({ thinking: "THINKING", speaking: "ANSWERING", listening: "LISTENING" })[orb] || "READY") +
+    (lastTiming && !["thinking", "listening"].includes(orb) ? ` · ${(lastTiming.total_ms / 1000).toFixed(1)}s` : "");
   document.body.classList.toggle("thinking", orb === "thinking" || orb === "speaking");
 }
 
@@ -1257,7 +1258,9 @@ async function refresh() {
   let s; try { s = await (await fetch(q("/command/state"))).json(); } catch (e) { return; }
   render(s);
 }
+let lastTiming = null;   // how long the last spoken answer took to start, shown next to the status
 function render(s) {
+  lastTiming = s.timing || null;
   const nx = s.next;
   $("nextTitle").textContent = nx ? nx.title : "Nothing else today";
   $("nextWhen").textContent = nx ? nx.when || "" : "";

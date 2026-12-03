@@ -638,9 +638,14 @@ def transcribe(model, audio):
         segments, _ = model.transcribe(audio, hotwords=hot or None, **kw)   # leans toward your names and words
     except TypeError:
         segments, _ = model.transcribe(audio, **kw)   # older faster-whisper
-    segs = [s for s in segments if getattr(s, "no_speech_prob", 0) < 0.7]
+    # Whisper invents words on noise: drop a piece that's both probably not speech and low confidence
+    segs = [s for s in segments if getattr(s, "no_speech_prob", 0) < 0.7
+            and not (getattr(s, "no_speech_prob", 0) > 0.4 and getattr(s, "avg_logprob", 0) < -1.0)]
     text = " ".join(s.text.strip() for s in segs).strip()
     return "" if text.lower().strip(" .!?") in {h.strip(" .!?") for h in HALLUCINATIONS} else text
+
+
+TIMING = {}   # how fast the last turn was: when you stopped talking, when the text was ready, when Orion started talking
 
 
 # ================= text to speech =================
@@ -756,6 +761,11 @@ class Speaker:
         sd = _sd()
         if self.stop_flag.is_set():
             return
+        if TIMING.get("heard") and not TIMING.get("voice") and len(audio) / rate > 0.4 and time.time() - TIMING["heard"] < 60:   # first real sentence of the answer
+            TIMING["voice"] = time.time()
+            TIMING["last"] = {"stt_ms": int((TIMING["text"] - TIMING["heard"]) * 1000),
+                              "total_ms": int((TIMING["voice"] - TIMING["heard"]) * 1000)}
+            log(f"timing: you stopped talking -> text {TIMING['last']['stt_ms']} ms, -> Orion talking {TIMING['last']['total_ms']} ms")
         sd.play(audio, rate, device=SPEAKER_DEVICE)
         end = time.time() + len(audio) / rate + 0.05
         while time.time() < end and not self.stop_flag.is_set():
@@ -2477,6 +2487,7 @@ class Jarvis:
         """Everything the command center shows, in one go."""
         out = dict(self.desk_state())
         out["orb"] = jarvis_orb.LAST.get("state", "idle")
+        out["timing"] = TIMING.get("last")   # the last turn's speed, for HQ
         out["said"] = getattr(Speaker, "last_line", "")
         out["standby"] = bool(self.standby)
         out["model"] = getattr(self, "model_override", None)
@@ -4381,7 +4392,9 @@ def main():
                         jarvis_orb.send("idle")
                         continue
                     jarvis_orb.send("thinking")
+                    TIMING.update(heard=time.time(), text=None, voice=None)
                     text = transcribe(whisper, audio)
+                    TIMING["text"] = time.time()
                 jarvis.recording = False
                 jarvis.last_heard = time.time()
                 log(f"you: {text}")
