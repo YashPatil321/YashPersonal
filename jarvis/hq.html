@@ -248,7 +248,8 @@
   body.deskview header .now { font-size: 3vh; }
   body.deskview #thread { flex-direction: row; flex-wrap: wrap; align-content: flex-start; mask-image: none; gap: 2vh 1.4vw; }
   body.deskview #thread .turn { display: none; }
-  body.deskview #thread .turn:last-of-type { display: flex; width: 100%; }
+  body.deskview #thread .turn.latest { display: flex !important; width: 100%; order: -1; }
+  body.deskview #thread .turn.latest .say { font-size: 2.6vh; max-width: 70%; }
   body.deskview #thread .turn .you { display: none; }
   body.deskview #thread .obj { width: calc(33.3% - 1vw); }
   body.deskview #thread .obj.wide { width: calc(50% - .7vw); }
@@ -256,7 +257,7 @@
   body.deskview .empty b { font-size: 4vh; }
   #dock { display: none; }
   body.deskview #dock { display: flex; position: fixed; left: 50%; bottom: 2.4vh; transform: translateX(-50%); z-index: 5; gap: .8vw; }
-  body.deskview #dock .btn { min-width: 9vh; min-height: 8vh; font-size: 2.2vh; white-space: nowrap; padding: 0 1.4vw; }
+  body.deskview #dock .btn { flex: none; width: auto; min-width: 9vh; min-height: 8vh; font-size: 2.2vh; white-space: nowrap; padding: 0 1.6vw; }
   body.deskview #board { top: 8vh; bottom: 13vh; }
 
   /* memory drawer */
@@ -1039,6 +1040,7 @@ function threadAdd(d, intoBoard) {
     el.style.gridColumn = `span ${w}`; el.style.gridRow = `span ${hh}`; el.classList.add("inboard");
   }
   th.appendChild(el);
+  if (d.kind === "reply") { th.querySelectorAll(".turn.latest").forEach((x) => x.classList.remove("latest")); el.classList.add("latest"); }
   const t = { el, data: d }; THREAD.set(d.id, t);
   if (d.kind !== "reply") enhance({ el, data: d });
   if (stick && !intoBoard) th.scrollTop = th.scrollHeight;
