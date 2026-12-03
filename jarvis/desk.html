@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas Calibration</title>
+<title>Orion Calibration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,7 @@
   .btn svg { width: 2.6vh; height: 2.6vh; }
   .btn.ice { background: var(--ice); color: #1c0803; border-color: var(--ice); }
 
-  /* center: Atlas */
+  /* center: Orion */
   #atlas { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; text-align: center; }
   #core { width: 34vh; height: 34vh; position: relative; margin: 1vh 0 1.5vh; }
   #core canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -91,7 +91,7 @@
     backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 1vh 3vh rgba(0, 0, 0, .5); font-size: 1.9vh; transition: transform .25s; z-index: 6; }
   #toast.show { transform: translate(-50%, 0); }
 
-  /* calibration (Atlas shows these while it lines the camera up) */
+  /* calibration (Orion shows these while it lines the camera up) */
   #calib { position: fixed; inset: 0; background: #fff; display: none; z-index: 9; }
   #calib img { position: absolute; width: 19vh; height: 19vh; transform: translate(-50%, -50%); image-rendering: pixelated; }
   #calib p { position: absolute; left: 50%; top: 31%; transform: translate(-50%, -50%); color: #000; font: 600 2.6vh Inter, sans-serif; text-align: center; }
@@ -130,7 +130,7 @@
   <section class="tile" id="atlas">
     <div id="core"><canvas id="coreFx"></canvas>
       <div class="mid"><div id="clock">--:--</div><div id="date"></div><div id="state">READY</div></div></div>
-    <div id="reply"><div class="you"></div><div class="text">Tap anything. Atlas does it.</div></div>
+    <div id="reply"><div class="you"></div><div class="text">Tap anything. Orion does it.</div></div>
     <div class="grid" id="asks">
       <div class="btn" data-say="what's my day look like">My day</div>
       <div class="btn" data-say="what's due">What's due</div>
@@ -189,7 +189,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<"
 
 // ---------- doing things ----------
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 2200); }
-function act(say) { return fetch(q("/desk/act?say=" + encodeURIComponent(say)), { method: "POST" }).catch(() => toast("Atlas isn't reachable")); }
+function act(say) { return fetch(q("/desk/act?say=" + encodeURIComponent(say)), { method: "POST" }).catch(() => toast("Orion isn't reachable")); }
 
 let lastPress = { el: null, t: 0 };
 function pressEl(b) {
@@ -214,7 +214,7 @@ addEventListener("pointerdown", (e) => {
   if (b) pressEl(b);
 });
 
-// ---------- timer (counts down here, Atlas also sets a real one so you hear it end) ----------
+// ---------- timer (counts down here, Orion also sets a real one so you hear it end) ----------
 let timer = null;
 try { timer = JSON.parse(localStorage.getItem("deskTimer") || "null"); } catch (e) {}
 function startTimer(min, focus) {
@@ -240,7 +240,7 @@ function tickTimer() {
 }
 setInterval(tickTimer, 250); tickTimer();
 
-// ---------- what Atlas says (the same feed as the chat window) ----------
+// ---------- what Orion says (the same feed as the chat window) ----------
 function showYou(t) { $("reply").querySelector(".you").textContent = "you: " + t; $("reply").querySelector(".text").textContent = "…"; }
 function chat() {
   const es = new EventSource(q("/chat/stream"));
@@ -280,7 +280,7 @@ function connect() {
 }
 function setState(s) {
   live.orb = s;
-  $("state").textContent = ({ thinking: "THINKING", speaking: "ANSWERING", listening: "LISTENING", error: "CHECK ATLAS" })[s] || "READY";
+  $("state").textContent = ({ thinking: "THINKING", speaking: "ANSWERING", listening: "LISTENING", error: "CHECK ORION" })[s] || "READY";
 }
 
 function draw(now) {
@@ -317,7 +317,7 @@ function convexHull(pts) {
   return lo.slice(0, -1).concat(up.slice(0, -1));
 }
 
-// the core: thin rings that spin up while Atlas works
+// the core: thin rings that spin up while Orion works
 const cc = $("coreFx"), cg = cc.getContext("2d");
 function drawCore(now) {
   const box = cc.getBoundingClientRect(), k = devicePixelRatio;
@@ -339,7 +339,7 @@ function drawCore(now) {
 }
 requestAnimationFrame(draw);
 
-// ---------- the panels: data from Atlas ----------
+// ---------- the panels: data from Orion ----------
 function tick() {
   const d = new Date();
   $("clock").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/ ?[AP]M/, "");

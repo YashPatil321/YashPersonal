@@ -1,10 +1,10 @@
 """
-How Atlas hears you, and the little sounds that tell you what it's doing.
+How Orion hears you, and the little sounds that tell you what it's doing.
 
   Speech detection   a real voice detector (webrtcvad) on every 20 ms of audio, not just "is it loud". Fans, music and
                      keyboard clacks don't count as talking, so it stops recording when you stop, not when the room does.
                      Without webrtcvad it falls back to loudness.
-  Room noise         keeps learning how loud your room is while Atlas sits idle, so turning on a fan or opening a
+  Room noise         keeps learning how loud your room is while Orion sits idle, so turning on a fan or opening a
                      window doesn't break it. The old version measured once at startup.
   Endpointing        stops faster after a full sentence (0.7 s pause), waits longer if you've only said a word or two
                      (you're probably still thinking), and keeps a bit of audio from before you started so the first

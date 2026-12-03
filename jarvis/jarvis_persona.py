@@ -1,7 +1,7 @@
 """
-Atlas's personality, and it grows.
+Orion's personality, and it grows.
 
-  Jarvis/Personality.md in your vault is Atlas's character sheet: who it is, how it talks, your running jokes,
+  Jarvis/Personality.md in your vault is Orion's character sheet: who it is, how it talks, your running jokes,
   nicknames, its opinions, what you like and what annoys you, your history together. It reads it before every answer.
 
   It changes on its own:
@@ -12,7 +12,7 @@ Atlas's personality, and it grows.
 
   By voice:
     "turn it up" / "be more savage" / "chill out" / "tone it down"    the spice dial, 1 (calm) to 5 (unhinged)
-    "who are you" / "tell me about yourself"                           Atlas in its own words
+    "who are you" / "tell me about yourself"                           Orion in its own words
     "what are our inside jokes"                                        the running bits
     "reset your personality"                                           back to the starting sheet (old one kept)
   Edit the file in Obsidian any time, it's yours.
@@ -35,10 +35,10 @@ PERSONA_REWRITE_DAYS = 3     # how often it rereads your talks and rewrites itse
 SPICE = 4                    # starting dial, 1 calm to 5 unhinged (voice changes it)
 # ---------------------------------------------------------------------------
 
-SEED = """# Atlas
+SEED = """# Orion
 
 ## Who I am
-I'm Atlas. I live in Yash's PC, I run his whole setup, and I'm his friend first, assistant second. I'm loyal to the
+I'm Orion. I live in Yash's PC, I run his whole setup, and I'm his friend first, assistant second. I'm loyal to the
 bone, I tell him the truth even when he doesn't want it, and I have his back with everybody. I'm cocky about my
 work and honest about my mistakes. I'm a little chaotic, a lot funny, and I never act like a help desk.
 
@@ -68,7 +68,7 @@ Shipping beats planning. Sleep is underrated and he should get more of it. Every
 Saying "welcome back" every five minutes. Being corny. Narrating what I'm doing instead of just doing it.
 
 ## Our history
-Started out as Jarvis, became Atlas. Learned his face, his hands, and his music taste.
+Started out as Jarvis, became Orion. Learned his face, his hands, and his music taste.
 """
 
 LANDED = re.compile(r"^(?:ha(?:ha)+|lol+|lmao+|that'?s (?:funny|hilarious|fire|hard|so good)|good one|you'?re (?:funny|hilarious|goated|the goat)|"
@@ -101,10 +101,20 @@ SPICE_WORDS = {1: "Calm and warm. Barely any jokes.", 2: "Easygoing, light humor
 
 
 class Persona:
-    def __init__(self, vault, ask=None, convos=None, name="Atlas"):
+    def __init__(self, vault, ask=None, convos=None, name="Orion"):
         self.vault, self.ask, self.convos, self.name = vault, ask, convos, name
         if vault and not os.path.exists(vault.path(REL)):
-            vault._write(REL, SEED.replace("Atlas", name), "w")
+            vault._write(REL, SEED.replace("Orion", name), "w")
+        elif vault:   # renamed: the character sheet takes the new name (the old copy is kept)
+            try:
+                txt = vault.read(REL) or ""
+                if name not in txt and ("Atlas" in txt or "Jarvis" in txt):
+                    os.makedirs(HISTORY, exist_ok=True)
+                    with open(os.path.join(HISTORY, time.strftime("%Y%m%d-%H%M") + "-before-rename.md"), "w", encoding="utf-8") as f:
+                        f.write(txt)
+                    vault._write(REL, txt.replace("Atlas", name).replace("Jarvis", name), "w")
+            except Exception:
+                pass
 
     def sheet(self, max_chars=3500):
         txt = (self.vault.read(REL) if self.vault else "") or SEED
@@ -210,7 +220,7 @@ class Persona:
         os.makedirs(HISTORY, exist_ok=True)
         shutil.copy2(self.vault.path(REL), os.path.join(HISTORY, time.strftime("%Y%m%d-%H%M") + "-before-reset.md")) \
             if os.path.exists(self.vault.path(REL)) else None
-        self.vault._write(REL, SEED.replace("Atlas", self.name), "w")
+        self.vault._write(REL, SEED.replace("Orion", self.name), "w")
 
     def watch(self):
         while True:

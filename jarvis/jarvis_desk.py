@@ -36,7 +36,7 @@ DESK_CAMERA_SIZE = (1280, 720)
 DESK_DISPLAY = None          # which screen is the projector (0, 1, 2 ...). None = the smallest screen that isn't the main one
 DWELL_SECONDS = 0.6
 MEDIA_KEYS = ("vol_up", "vol_down", "next", "prev", "play_pause", "mute")
-DESK_MODE = "screen"         # "screen": the projector is a Windows touchscreen (touch any app). "panels": Atlas's desk page
+DESK_MODE = "screen"         # "screen": the projector is a Windows touchscreen (touch any app). "panels": Orion's desk page
 DESK_TOUCH = "camera"        # "camera": hand tracking from the down camera. "laser": an IR line laser + IR camera, real touch
 DESK_EXPOSURE = None         # None keeps what the camera picked. -7 or -8 = sharper fast fingers if the room is bright enough
 DESK_OVERLAY = True          # rings under your fingertips on the projector, over every app (click-through)
@@ -423,7 +423,7 @@ class Desk:
         self.surface = None          # touch -> Windows, built once calibrated (see jarvis_surface)
         self.touchcal = None
         self.mode = DESK_MODE
-        self.space = None            # Atlas Space, when it takes the hands (mode "space")
+        self.space = None            # Orion Space, when it takes the hands (mode "space")
         import jarvis_surface
         self.stats = jarvis_surface.Stats()
 
@@ -485,7 +485,7 @@ class Desk:
         mon = getattr(getattr(self, "vision", None), "camera_index", jarvis_vision.CAMERA_INDEX)
         cap, why = open_desk_camera()
         self.camera_text = why if cap else f"no desk camera ({why})"
-        if not cap and mon != desk_index():   # not where it should be: any other camera that isn't Atlas's own
+        if not cap and mon != desk_index():   # not where it should be: any other camera that isn't Orion's own
             cap, idx = jarvis_vision.open_camera(DESK_CAMERA_INDEX, avoid=mon)
             if cap:
                 _log(f"{why} Using camera {idx} instead. Set DESK_CAMERA_INDEX = {idx} if that's right.")
@@ -499,10 +499,10 @@ class Desk:
         if not cap:
             v = getattr(self, "vision", None)
             if v is not None and getattr(v, "ok", False):
-                # only one camera on this PC and Atlas's camera already has it: share its pictures instead of fighting over it
+                # only one camera on this PC and Orion's camera already has it: share its pictures instead of fighting over it
                 shared = v
-                _log(f"one camera only: the desk shares camera {getattr(v, 'camera_index', '?')} with Atlas")
-                self.camera_text = f"sharing Atlas's camera {getattr(v, 'camera_index', '?')}"
+                _log(f"one camera only: the desk shares camera {getattr(v, 'camera_index', '?')} with Orion")
+                self.camera_text = f"sharing Orion's camera {getattr(v, 'camera_index', '?')}"
             else:
                 _log(f"no desk camera at index {DESK_CAMERA_INDEX}")
                 self.say("I can't find the desk camera. Plug it in, or set DESK CAMERA INDEX.")
@@ -517,7 +517,7 @@ class Desk:
                 if f is None or t == last_t:
                     time.sleep(0.02)
                     continue
-                last_t, good, frame = t, True, cv2.flip(f, 1)   # Atlas mirrors its picture, the desk needs it straight
+                last_t, good, frame = t, True, cv2.flip(f, 1)   # Orion mirrors its picture, the desk needs it straight
             else:
                 frame = grab.next(timeout=1.0)
                 good = frame is not None
@@ -575,7 +575,7 @@ class Desk:
         small = frame if w <= 1280 else cv2.resize(frame, (1280, int(h * 1280 / w)), interpolation=cv2.INTER_AREA)
         rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)   # the hand model runs on a smaller copy (fast); tips are refined at full size
         hands = det.hands_all(rgb, now_ms if now_ms is not None else time.time() * 1000)
-        if self.mode == "space" and self.space is not None:   # Atlas Space: every point of both hands, on the mat
+        if self.mode == "space" and self.space is not None:   # Orion Space: every point of both hands, on the mat
             import jarvis_surface
             hands = [jarvis_surface.refine_tips(frame, lm, tips=((3, 4), (7, 8), (11, 12))) for lm in hands]
             self.space.feed_desk([[self.cal.to_desk((x * w, y * h)) for x, y in lm] for lm in hands], captured=getattr(self, "frame_t", None))
@@ -877,7 +877,7 @@ def projector_screen(mons=None, or_main=False):
             if hit:
                 return hit
     others = [m for m in mons if not m[4]]
-    try:   # never the Atlas monitor, when you've told Atlas which one that is
+    try:   # never the Orion monitor, when you've told Orion which one that is
         import jarvis_space
         atlas = find_named(mons, jarvis_space.JARVIS_DISPLAY_NAME)
         if atlas is None and jarvis_space.JARVIS_DISPLAY is not None and jarvis_space.JARVIS_DISPLAY < len(mons):
@@ -951,7 +951,7 @@ def preview(index=None):
         return
     det = jarvis_vision.Detectors(hands=True, faces=False, gestures=False, confidence=0.5)
     scr = projector_screen(or_main=True) or (0, 0, 1280, 720, True)
-    board_win = "Atlas calibration squares"
+    board_win = "Orion calibration squares"
     cv2.namedWindow(board_win, cv2.WINDOW_NORMAL)
     cv2.moveWindow(board_win, scr[0] + 20, scr[1] + 20)
     board = marker_board(scr[2], scr[3])
@@ -983,14 +983,14 @@ def preview(index=None):
             if time.time() - seen_since > 1.0:
                 Calibration().fit([ms[i][0] for i in CAL_IDS], list(CAL_POS))
                 saved = True
-                print("Calibrated and saved. Close this (Q), start Atlas, and type touchscreen mode.")
+                print("Calibrated and saved. Close this (Q), start Orion, and type touchscreen mode.")
         elif cal < 9:
             seen_since = None
         msg = f"camera {idx}   squares seen: {cal}/9" + ("   SAVED" if saved else "")
         cv2.putText(frame, msg, (14, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (80, 255, 80) if cal == 9 else (255, 255, 255), 2)
         if separate:   # the camera view goes on your monitor, the squares on the projector
             small = cv2.resize(frame, (960, int(frame.shape[0] * 960 / frame.shape[1])))
-            cv2.imshow("Atlas desk camera (Q to close)", small)
+            cv2.imshow("Orion desk camera (Q to close)", small)
         else:          # one screen (mirrored to the projector): nothing may cover the squares, so progress goes on the board
             b = board.copy()
             cv2.putText(b, f"squares seen {cal}/9" + ("  SAVED, press Q" if saved else "  (Q closes)"),
@@ -1024,8 +1024,8 @@ def touch_test(index=None):
     touch = jarvis_surface.CameraTouch(inj)
     print(f"Touch area: {scr[2]}x{scr[3]} at {scr[0]},{scr[1]}. Sending " + ("real Windows touch." if inj.ok else "mouse clicks."))
     print("Point with your index finger and hold still to tap. Pinch to drag. Two fingers to scroll. Q closes.")
-    cv2.namedWindow("Atlas touch test", cv2.WINDOW_NORMAL)
-    cv2.resizeWindow("Atlas touch test", 640, 360)
+    cv2.namedWindow("Orion touch test", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("Orion touch test", 640, 360)
     while True:
         ok, frame = cap.read()
         if not ok:
@@ -1050,7 +1050,7 @@ def touch_test(index=None):
             cv2.putText(frame, txt, (14, 74 + 34 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (80, 200, 255) if on else (255, 255, 255), 2)
         cv2.putText(frame, f"hands {len(hands)}   {r['state']}" + (f"   tap {int(r['dwell'] * 100)}%" if r.get("dwell") else ""),
                     (14, 34), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)
-        cv2.imshow("Atlas touch test", frame)
+        cv2.imshow("Orion touch test", frame)
         if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
             break
     inj.release()
@@ -1077,7 +1077,7 @@ def marker_board(w, h):
 
 
 def _settings():
-    """Run on its own (not inside Atlas): read the desk settings from local_settings.py."""
+    """Run on its own (not inside Orion): read the desk settings from local_settings.py."""
     try:
         sys.path.insert(0, HERE)
         import local_settings
@@ -1173,14 +1173,14 @@ def cameras():
         tiles.append(np.zeros_like(tiles[0]))
     sheet = np.vstack([np.hstack(tiles[k:k + 2]) for k in range(0, len(tiles), 2)])
     print("\nClick the camera window, then press the NUMBER of the camera looking down at the desk (any other key: cancel).")
-    cv2.imshow("Atlas cameras: press the desk camera's number", sheet)
+    cv2.imshow("Orion cameras: press the desk camera's number", sheet)
     k = cv2.waitKey(0) & 0xFF
     cv2.destroyAllWindows()
     if ord("0") <= k <= ord("9") and k - ord("0") in nums:
         i = k - ord("0")
         if i < len(names):
             save_setting("DESK_CAMERA_NAME", names[i])
-            print(f"Saved: the desk camera is '{names[i]}'. Atlas finds it by name from now on.")
+            print(f"Saved: the desk camera is '{names[i]}'. Orion finds it by name from now on.")
         else:
             save_setting("DESK_CAMERA_INDEX", i)
             print(f"Saved: the desk camera is camera {i}.")

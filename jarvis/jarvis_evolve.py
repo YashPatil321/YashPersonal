@@ -1,5 +1,5 @@
 """
-Atlas keeps getting better on its own.
+Orion keeps getting better on its own.
 
   Lessons     when you correct it ("no, I said...", "that's wrong", "you misheard"), it writes down what it got wrong
               in Jarvis/Lessons.md and reads that before every answer. Misheard names go into its speech vocabulary.
@@ -7,7 +7,7 @@ Atlas keeps getting better on its own.
               couldn't do, your corrections), picks one or two real problems, and fixes its own code with Claude Code.
               New features go in mods/. You hear what changed the next time it says hi, and it's in Jarvis/Changelog.md.
   On demand   "improve yourself", "work on your swipe detection", "get better at playing music"
-  Safety      every change is backed up first. Code that doesn't compile is put back right away. If Atlas can't
+  Safety      every change is backed up first. Code that doesn't compile is put back right away. If Orion can't
               start after a change (crashes three times in a row), the next start puts the old code back by itself.
               "undo your last change" puts it back by voice. "what did you change" / "what have you learned".
 """
@@ -62,7 +62,7 @@ def _stamp():
 
 
 def backup(why=""):
-    """Copies all of Atlas's code to .cache/selfedit/<time>/. Returns that folder."""
+    """Copies all of Orion's code to .cache/selfedit/<time>/. Returns that folder."""
     stamp = _stamp()
     dst = os.path.join(BACKUPS, stamp)
     for p in code_files():
@@ -122,7 +122,7 @@ def mark_pending(folder, summary):
 
 
 def boot_guard():
-    """Run by update.py before every start. A change that keeps Atlas from starting gets undone by itself."""
+    """Run by update.py before every start. A change that keeps Orion from starting gets undone by itself."""
     try:
         with open(PENDING) as f:
             p = json.load(f)
@@ -142,7 +142,7 @@ def boot_guard():
 
 
 def confirm_boot():
-    """Called once Atlas has been up a couple of minutes: the change works."""
+    """Called once Orion has been up a couple of minutes: the change works."""
     try:
         os.remove(PENDING)
     except OSError:
@@ -191,7 +191,7 @@ def recent_signals(log_file, hours=26, limit=80):
 
 
 # ---------------- the improver ----------------
-RULES = """You are improving Atlas, Yash's voice assistant, by editing its own code. You are running inside its folder.
+RULES = """You are improving Orion, Yash's voice assistant, by editing its own code. You are running inside its folder.
 Read README.md and the module docstrings first so you understand how it is put together.
 
 Rules:
@@ -229,18 +229,18 @@ class Evolver:
             return
         rel = "Jarvis/Lessons.md"
         if not os.path.exists(self.vault.path(rel)):
-            self.vault._write(rel, "# What Atlas has learned\n\nMistakes it made and what you meant. It reads this before it answers. "
+            self.vault._write(rel, "# What Orion has learned\n\nMistakes it made and what you meant. It reads this before it answers. "
                                    "Delete lines freely.\n\n", "w")
         self.vault._write(rel, f"- {text.strip()} ({time.strftime('%b %d')})\n")
 
     def learn_from(self, said, before_you, before_atlas):
-        """You just corrected Atlas. Work out the lesson in the background."""
+        """You just corrected Orion. Work out the lesson in the background."""
         if not (LEARN_FROM_CORRECTIONS and self.ask and CORRECTION.search(said or "")):
             return False
 
         def work():
-            out = self.ask(f"Yash is correcting his voice assistant Atlas.\nBefore, Yash said: \"{before_you}\"\nAtlas replied or did: "
-                           f"\"{before_atlas}\"\nNow Yash says: \"{said}\"\n\nWrite ONE short lesson for Atlas to remember, like "
+            out = self.ask(f"Yash is correcting his voice assistant Orion.\nBefore, Yash said: \"{before_you}\"\nOrion replied or did: "
+                           f"\"{before_atlas}\"\nNow Yash says: \"{said}\"\n\nWrite ONE short lesson for Orion to remember, like "
                            "'When Yash says X he means Y' or 'Speech recognition hears NAME as WRONG'. If it's a misheard word, "
                            "also add a second line starting with VOCAB: and just the correct word or name. If there's no real "
                            "lesson, reply NONE.")
@@ -328,7 +328,7 @@ class Evolver:
         return summary
 
     def check(self):
-        """Everything compiles and Atlas still imports."""
+        """Everything compiles and Orion still imports."""
         import py_compile
         for p in code_files():
             try:
@@ -348,7 +348,7 @@ class Evolver:
         if self.vault:
             rel = "Jarvis/Changelog.md"
             if not os.path.exists(self.vault.path(rel)):
-                self.vault._write(rel, "# How Atlas changed itself\n\n", "w")
+                self.vault._write(rel, "# How Orion changed itself\n\n", "w")
             self.vault._write(rel, f"- {time.strftime('%b %d %H:%M')}" + (f" (you asked: {goal})" if goal else " (overnight)") +
                               f": {summary} [{', '.join(files)}]\n")
         st = load_state()

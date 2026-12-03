@@ -1,7 +1,7 @@
 """
-Wake on a name without a trained wake word model. Atlas listens for speech, and when a short burst of it starts,
-the speech model (already loaded for everything else) checks whether it begins with the name. "Atlas" alone gets
-the chime; "Atlas, what's my day look like" in one breath just works.
+Wake on a name without a trained wake word model. Orion listens for speech, and when a short burst of it starts,
+the speech model (already loaded for everything else) checks whether it begins with the name. "Orion" alone gets
+the chime; "Orion, what's my day look like" in one breath just works.
 
 The built in "hey jarvis" wake word keeps working next to it.
 """
@@ -17,7 +17,8 @@ EARLY_CHECK = 1.4        # seconds of speech before the first "was that my name"
 MAX_SEGMENT = 12.0       # longest stretch of speech it holds on to
 END_SILENCE = 0.55       # this much quiet ends a stretch of speech
 # how Whisper tends to hear the name
-SPELLINGS = {"atlas": r"atlas|at last|atless|atlus|atlis|addless|adless|at lest|outlast|atlases"}
+SPELLINGS = {"orion": r"orion|o'?ryan|o ryan|oreon|orian|arion|irion|o'?brien|orient|oreo|o'?ryon",
+             "atlas": r"atlas|at last|atless|atlus|atlis|addless|adless|at lest|outlast|atlases"}
 
 
 def name_pattern(name):
@@ -27,7 +28,7 @@ def name_pattern(name):
 
 class PhraseSpotter:
     """feed() every microphone frame. poll() returns (audio_so_far, finished, rest_of_sentence) once the name is heard."""
-    def __init__(self, transcribe, name="atlas", noise=300.0, clock=time.time):
+    def __init__(self, transcribe, name="orion", noise=300.0, clock=time.time):
         self.transcribe, self.pat, self.clock = transcribe, name_pattern(name), clock
         self.threshold = max(noise * 3.0, 300.0)
         self.pre = []                       # a little audio from before the speech started
@@ -101,8 +102,8 @@ class PhraseSpotter:
             return audio, (finished and not still_talking), rest
 
 
-def strip_name(text, name="atlas"):
-    """'Atlas, what's my day look like' -> 'what's my day look like'."""
+def strip_name(text, name="orion"):
+    """'Orion, what's my day look like' -> 'what's my day look like'."""
     m = name_pattern(name).match(re.sub(r"^[^A-Za-z]+", "", text or "").lower())
     if not m:
         return text

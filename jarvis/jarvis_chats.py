@@ -2,10 +2,10 @@
 Your claude.ai chats, searchable by voice.
 
 claude.ai has no way for a program to read your chats live, but it lets you download all of them: Settings,
-Privacy, Export data. You get an email with a link to a zip. Download it and Atlas does the rest:
+Privacy, Export data. You get an email with a link to a zip. Download it and Orion does the rest:
 
   - it notices the zip in your Downloads folder (checks every few minutes) and imports every chat
-  - each chat becomes a note in your vault, Claude/Chats/<date> <title>.md, so Obsidian and Atlas can both read them
+  - each chat becomes a note in your vault, Claude/Chats/<date> <title>.md, so Obsidian and Orion can both read them
   - "what did I ask Claude about the Babson essay"      finds the chats and answers from them
   - "search my Claude chats for supabase"               same, out loud
   - "what were my last Claude chats about"              the newest few

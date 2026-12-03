@@ -1,13 +1,13 @@
 """
-Makes the Obsidian vault look and work better. Atlas runs it at start and every night; "fix up my vault" runs it now.
+Makes the Obsidian vault look and work better. Orion runs it at start and every night; "fix up my vault" runs it now.
 
   Galaxy       a CSS snippet (atlas-galaxy) that turns the graph into deep space: a starfield behind it, glowing
                star colored nodes, faint nebula links. Folder groups get star colors (blue giants, gold suns, red
                dwarfs, violet nebulas). The rest of Obsidian gets the same look: colored folders, nicer headings.
-  Links        the graph only becomes a galaxy when notes connect. Atlas links every note it wrote (chats,
+  Links        the graph only becomes a galaxy when notes connect. Orion links every note it wrote (chats,
                conversations, research, daily logs) to the people, projects and places you have notes on, plus a
                link to the day it happened. Only the first mention in each note, never inside code or existing links.
-  Atlas home   Atlas.md, a dashboard: today, recent research, chats, conversations, people, and Atlas's own memory,
+  Orion home   Orion.md, a dashboard: today, recent research, chats, conversations, people, and Orion's own memory,
                lessons, personality and changelog. It's the sun the rest orbits.
 
 Obsidian reads the look at start: after the first run, restart Obsidian (or Settings, Appearance, CSS snippets,
@@ -27,9 +27,9 @@ STAR_COLORS = {
     "Work": "D38CFF", "People": "7CFFB2", "Life": "5EE6D3", "About Me": "FF8FC8", "Soccer": "A6FF6B",
 }
 LINK_FOLDERS = ("People", "Projects", "School", "Work", "Life", "About Me", "Soccer")   # notes worth linking to
-WRITTEN_BY_ATLAS = ("Claude/Chats", "Jarvis/Conversations", "Research", "Daily")
+WRITTEN_BY_ORION = ("Claude/Chats", "Jarvis/Conversations", "Research", "Daily")
 
-CSS = """/* Atlas galaxy. Made by Atlas; edit freely, it only rewrites this file if you delete it. */
+CSS = """/* Orion galaxy. Made by Orion; edit freely, it only rewrites this file if you delete it. */
 body.theme-dark {
   --atlas-bg: #05060d;
   --interactive-accent: #8ab4ff;
@@ -144,14 +144,14 @@ class VaultStyle:
         return out
 
     def weave(self, max_files=400):
-        """Adds [[links]] to the notes Atlas wrote. Returns how many files changed."""
+        """Adds [[links]] to the notes Orion wrote. Returns how many files changed."""
         titles = self.titles()
         if not titles:
             return 0
         pat = re.compile(r"(?<![\w\[])(" + "|".join(re.escape(t) for t in sorted(titles, key=len, reverse=True)) + r")(?![\w\]])", re.I)
         changed = 0
         files = []
-        for folder in WRITTEN_BY_ATLAS:
+        for folder in WRITTEN_BY_ORION:
             for dirpath, _, fs in os.walk(os.path.join(self.root, folder)):
                 files += [os.path.join(dirpath, f) for f in fs if f.endswith(".md")]
         files.sort(key=lambda p: os.path.getmtime(p), reverse=True)
@@ -172,7 +172,7 @@ class VaultStyle:
 
     # ---------- home ----------
     def home(self):
-        """Atlas.md: the dashboard everything links back to."""
+        """Orion.md: the dashboard everything links back to."""
         def recent(folder, n=6):
             fs = []
             for dirpath, _, files in os.walk(os.path.join(self.root, folder)):
@@ -184,14 +184,14 @@ class VaultStyle:
             return "\n".join(f"- [[{i}|{i.split('/')[-1]}]]" for i in items) or "- (nothing yet)"
         today = time.strftime("%Y-%m-%d")
         people = [t for t in self.titles().values()][:20]
-        body = (f"# Atlas\n\n> [!abstract] {time.strftime('%A, %B %d')}\n> [[Daily/{today}|Today]] · [[Jarvis/Conversations/{today}|"
+        body = (f"# Orion\n\n> [!abstract] {time.strftime('%A, %B %d')}\n> [[Daily/{today}|Today]] · [[Jarvis/Conversations/{today}|"
                 "What we talked about today]] · [[Jarvis/Memory|What I remember]] · [[Jarvis/Lessons|What I learned]] · "
                 "[[Jarvis/Personality|Who I am]] · [[Jarvis/Changelog|How I changed]]\n\n"
                 "## Research\n" + links(recent("Research")) + "\n\n## Claude chats\n" + links(recent("Claude/Chats")) +
                 "\n\n## Conversations\n" + links(recent("Jarvis/Conversations", 5)) + "\n\n## Daily\n" + links(recent("Daily", 7)) +
                 "\n\n## People and projects\n" + ("\n".join(f"- [[{p}]]" for p in people) or "- (nothing yet)") +
-                f"\n\n*Atlas keeps this page up to date. Last update {time.strftime('%H:%M')}.*\n")
-        path = os.path.join(self.root, "Atlas.md")
+                f"\n\n*Orion keeps this page up to date. Last update {time.strftime('%H:%M')}.*\n")
+        path = os.path.join(self.root, "Orion.md")
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
         if re.sub(r"Last update \d\d:\d\d", "", old) != re.sub(r"Last update \d\d:\d\d", "", body):
             with open(path, "w", encoding="utf-8") as f:
@@ -262,17 +262,17 @@ def _link_part(part, pat, titles, done):
 
 
 def add_day_link(txt, filename, in_daily=False):
-    """Notes named by date ('2026-11-22 ...') get a link to that day's daily note and to Atlas, once."""
+    """Notes named by date ('2026-11-22 ...') get a link to that day's daily note and to Orion, once."""
     m = re.match(r"(\d{4}-\d{2}-\d{2})", filename)
-    if not m or in_daily or "[[Daily/" in txt or "[[Atlas]]" in txt:
+    if not m or in_daily or "[[Daily/" in txt or "[[Orion]]" in txt:
         return txt
-    return txt.rstrip("\n") + f"\n\n*Day: [[Daily/{m.group(1)}|{m.group(1)}]] · [[Atlas]]*\n"
+    return txt.rstrip("\n") + f"\n\n*Day: [[Daily/{m.group(1)}|{m.group(1)}]] · [[Orion]]*\n"
 
 
-# Well known community plugins Atlas installs into the vault (the release files from their GitHub repos).
+# Well known community plugins Orion installs into the vault (the release files from their GitHub repos).
 PLUGINS = {
     "dataview": "blacksmithgu/obsidian-dataview",                       # live dashboards from your notes
-    "obsidian-spaced-repetition": "st3v3nmw/obsidian-spaced-repetition",  # the flashcards Atlas writes
+    "obsidian-spaced-repetition": "st3v3nmw/obsidian-spaced-repetition",  # the flashcards Orion writes
     "templater-obsidian": "SilentVoid13/Templater",                      # templates for daily notes
 }
 
@@ -353,7 +353,7 @@ def obsidian_open(path, new_tab=False):
 
 def handle_obsidian(action, arg, root, say):
     if action == "obs_open":
-        p = os.path.join(root, "Atlas.md") if arg in ("home", "atlas") else find_note(root, arg)
+        p = os.path.join(root, "Orion.md") if arg in ("home", "atlas") else find_note(root, arg)
         if not p:
             return say(f"I don't see a note called {arg}.")
         obsidian_open(p)

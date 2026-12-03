@@ -82,8 +82,8 @@ MIC_NAME_HINTS = ["focusrite", "scarlett"]
 MIC_CHANNEL = 0              # Focusrite input 1 = 0, input 2 = 1
 MIC_GAIN = 1.0               # software boost for a quiet mic (your Scarlett likes about 6)
 SPEAKER_DEVICE = None        # None = Windows default output
-ASSISTANT_NAME = "Atlas"     # what it calls itself, and (with WAKE_NAME) what you call it
-WAKE_NAME = "atlas"          # say this name to wake it ("Atlas" or "Atlas, what's my day look like"). "" turns it off
+ASSISTANT_NAME = "Orion"     # what it calls itself, and (with WAKE_NAME) what you call it
+WAKE_NAME = "orion"          # say this name to wake it ("Orion" or "Orion, what's my day look like"). "" turns it off
 WAKE_WORD = "hey_jarvis"     # built in: hey_jarvis, alexa, hey_mycroft, hey_rhasspy. Or the path to your own .onnx wake word model
 BARGE_THRESHOLD = 0.7        # how sure it must be it heard the wake word to cut itself off while talking (higher = fewer accidents)
 WAKE_THRESHOLD = 0.5         # raise to 0.6 or 0.7 if it triggers by accident
@@ -104,20 +104,20 @@ ELEVEN_VOICES = {   # ElevenLabs' built in voices
 SILENCE_SECONDS = 1.0        # how long you pause before it stops recording
 CLAUDE_MODEL = "sonnet"      # the brain for voice answers: sonnet is fast and sharp. "opus" for the deepest thinking (slower)
 STREAM = True                # start talking at the first sentence instead of waiting for the whole answer
-TELEGRAM_TOKEN = ""          # your own Telegram bot (from @BotFather) to talk to Atlas from your phone. See jarvis_trust.py
+TELEGRAM_TOKEN = ""          # your own Telegram bot (from @BotFather) to talk to Orion from your phone. See jarvis_trust.py
 TELEGRAM_CHAT_ID = 0         # filled in automatically when you pair
-PUSH_TO_TALK = True          # Ctrl+Alt+Space anywhere in Windows = talk to Atlas (no wake word, works with loud music)
-VOICE_INPUT = True           # False = no mic at all: you type to Atlas in its window (say or type "voice off" / "voice on")
+PUSH_TO_TALK = True          # Ctrl+Alt+Space anywhere in Windows = talk to Orion (no wake word, works with loud music)
+VOICE_INPUT = True           # False = no mic at all: you type to Orion in its window (say or type "voice off" / "voice on")
 HQ_THEME = "blue"            # "blue" (navy and ice) or "orange" (ember). Or say "make HQ orange" / "make HQ blue"
-DESK_ON_START = True         # with 3 screens, the desk view opens on the projector when Atlas starts
+DESK_ON_START = True         # with 3 screens, the desk view opens on the projector when Orion starts
 DESK_THEME = "orange"        # the desk view's colors on the mat ("orange" or "blue")
-HQ_ON_START = True           # open HQ every time Atlas starts (full screen on the Jarvis monitor when you have one)
-CHAT_ON_START = True         # open the Atlas chat window every time Atlas starts
-TYPE_TO_ATLAS = True         # type commands into the Atlas window too (handy with no mic or no GPU)
-FOLLOWUP_SECONDS = 6         # after Atlas talks, just keep talking: no need to say its name again for this long (0 = off)
-KEEP_LISTENING = True        # while Claude thinks, Atlas still hears you, so you can give it more commands
+HQ_ON_START = True           # open HQ every time Orion starts (full screen on the Jarvis monitor when you have one)
+CHAT_ON_START = True         # open the Orion chat window every time Orion starts
+TYPE_TO_ORION = True         # type commands into the Orion window too (handy with no mic or no GPU)
+FOLLOWUP_SECONDS = 6         # after Orion talks, just keep talking: no need to say its name again for this long (0 = off)
+KEEP_LISTENING = True        # while Claude thinks, Orion still hears you, so you can give it more commands
 # words Whisper should expect, so names come out right. Add your own in local_settings.py as VOCAB_EXTRA
-VOCAB = ("Yash, Atlas, Jarvis, SolidHauz, Del Norte, Nighthawks, O'Rielly, Coach Roty, Babson, UC, USC, Common App, Obsidian, "
+VOCAB = ("Yash, Orion, Jarvis, SolidHauz, Del Norte, Nighthawks, O'Rielly, Coach Roty, Babson, UC, USC, Common App, Obsidian, "
          "Spotify, Claude, Claude Code, Vercel, Supabase, GitHub, HQ, ProMX, San Pasqual, Torrey Pines, Calexico, 4S Ranch, "
          "VS Code, WhatsApp, iPad, CAD, STEP file, Chrome, YouTube, Gmail, lock in, focus mode")
 VOCAB_EXTRA = ""
@@ -169,6 +169,10 @@ try:
     _mine = {k: v for k, v in vars(_local).items() if k.isupper()}
 except ImportError:
     _mine = {}
+if _mine.get("ASSISTANT_NAME") in ("Atlas", "Jarvis"):   # renamed: an old saved name doesn't win over Orion
+    _mine.pop("ASSISTANT_NAME")
+if _mine.get("WAKE_NAME") in ("atlas", "jarvis"):
+    _mine.pop("WAKE_NAME")
 globals().update(_mine)
 for _mod in (jarvis_room, jarvis_orb, jarvis_claude, jarvis_screen, jarvis_brain, jarvis_extras, jarvis_phone, jarvis_vision, jarvis_faces, jarvis_touch, jarvis_desk, jarvis_cad, jarvis_autostart, jarvis_hqsync, jarvis_activity, jarvis_memory, jarvis_wake, jarvis_chats, jarvis_evolve, jarvis_multi, jarvis_persona, jarvis_vaultstyle, jarvis_learn, jarvis_audio, jarvis_routines, jarvis_trust, jarvis_space, jarvis_gaze):
     for _k, _v in _mine.items():
@@ -243,7 +247,7 @@ def typing_console():
         os.system("")   # turns on colors in the Windows console
         try:
             import ctypes
-            ctypes.windll.kernel32.SetConsoleTitleW("Atlas")
+            ctypes.windll.kernel32.SetConsoleTitleW("Orion")
         except Exception:
             pass
     try:
@@ -254,7 +258,7 @@ def typing_console():
     except Exception:
         pass
     os.system("cls" if sys.platform == "win32" else "clear")
-    print("\n\033[38;5;117m  ATLAS\033[0m   \033[38;5;245mtyping mode. Ask anything or give a command. "
+    print("\n\033[38;5;117m  ORION\033[0m   \033[38;5;245mtyping mode. Ask anything or give a command. "
           "Try: desk mode, calibrate the desk, what's on today. Type voice on to use the mic.\033[0m\n", flush=True)
 
 
@@ -419,7 +423,7 @@ def default_mic_name():
 
 
 def mic_test():
-    """python jarvis.py --mic-test : close Atlas first. Records 6 seconds and shows what's wrong, if anything."""
+    """python jarvis.py --mic-test : close Orion first. Records 6 seconds and shows what's wrong, if anything."""
     import jarvis_listen
     sd = _sd()
     mic, _ = resolve_devices()
@@ -432,7 +436,7 @@ def mic_test():
         print("Stay quiet for 2 seconds...")
         quiet = [audio_q.get() for _ in range(25)]
         noise = float(np.median([np.sqrt(np.mean(f.astype(np.float32) ** 2)) for f in quiet]))
-        print("Now say: \"Atlas, what's on my calendar tomorrow and play some music\"")
+        print("Now say: \"Orion, what's on my calendar tomorrow and play some music\"")
         frames = [audio_q.get() for _ in range(75)]
     a = np.concatenate(frames).astype(np.float32) / 32768.0
     peak, rms = float(np.max(np.abs(a))), float(np.sqrt(np.mean(a ** 2)))
@@ -446,14 +450,14 @@ def mic_test():
         print("  NOISY: the room is loud compared to your voice. A closer mic (headset or desk mic aimed at you) fixes this")
     t0 = time.time()
     text = transcribe(model, a)
-    print(f"\nAtlas heard ({time.time() - t0:.1f}s): {text or '(nothing)'}")
+    print(f"\nOrion heard ({time.time() - t0:.1f}s): {text or '(nothing)'}")
     if "webcam" in name.lower() or "camera" in name.lower():
         print("  You're on a webcam mic. A desk mic or headset set as the Windows default will be far more accurate.")
 
 
 def follow_default_mic(jarvis):
-    """When Atlas uses the Windows default mic and you pick a different default (Sound settings or the taskbar),
-    Atlas restarts itself onto the new one a few seconds later."""
+    """When Orion uses the Windows default mic and you pick a different default (Sound settings or the taskbar),
+    Orion restarts itself onto the new one a few seconds later."""
     start = default_mic_name()
     if not start:
         return
@@ -606,7 +610,7 @@ _LEARNED = {"mtime": 0, "text": ""}
 
 
 def learned_vocab():
-    """Words Atlas learned from your corrections (it misheard them before)."""
+    """Words Orion learned from your corrections (it misheard them before)."""
     path = os.path.join(WORKDIR, ".vocab_learned.txt")
     try:
         m = os.path.getmtime(path)
@@ -695,7 +699,7 @@ class Speaker:
                 pass
         Speaker.last_line = text[:240]
         if not CONSOLE_LOGS and text.strip():
-            print(f"\r\033[K\033[38;5;117m  Atlas \033[0m {text.strip()}\n{PROMPT}", end="", flush=True)
+            print(f"\r\033[K\033[38;5;117m  Orion \033[0m {text.strip()}\n{PROMPT}", end="", flush=True)
         cap = getattr(Speaker.capture, "lines", None)
         if cap is not None:
             cap.append(re.sub(r"[*#`_>\[\]]", "", text))
@@ -1047,7 +1051,7 @@ def update_waiting():
 
 
 def push_to_talk(jarvis):
-    """A global shortcut, Ctrl+Alt+Space: Atlas listens right away, wherever you are. Pressing it while Atlas talks
+    """A global shortcut, Ctrl+Alt+Space: Orion listens right away, wherever you are. Pressing it while Orion talks
     cuts it off. (Ctrl+Space alone is taken by too many apps, like VS Code.)"""
     if not IS_WIN:
         return
@@ -1068,12 +1072,12 @@ def push_to_talk(jarvis):
 
 
 def run_update_now(jarvis, speak=False):
-    """Installs the update while Atlas is still running (you see every step in this window and in jarvis.log),
+    """Installs the update while Orion is still running (you see every step in this window and in jarvis.log),
     and only then restarts into it. If anything goes wrong, it says so and keeps running the current version."""
     say = jarvis.speaker.say if speak else (lambda t: None)
     try:
         r = subprocess.Popen([sys.executable, os.path.join(WORKDIR, "update.py")], cwd=WORKDIR, stdout=subprocess.PIPE,
-                             env=dict(os.environ, ATLAS_RUNNING="1", PYTHONUNBUFFERED="1"),
+                             env=dict(os.environ, ORION_RUNNING="1", PYTHONUNBUFFERED="1"),
                              stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
                              creationflags=0x08000000 if IS_WIN else 0)
         out = []
@@ -1085,7 +1089,7 @@ def run_update_now(jarvis, speak=False):
         code = r.wait(timeout=1800)
     except Exception as e:
         log(f"update failed: {e}")
-        say("The update didn't install. Check the Atlas window.")
+        say("The update didn't install. Check the Orion window.")
         return False
     try:
         st = json.load(open(os.path.join(WORKDIR, ".update_status.json")))
@@ -1217,7 +1221,7 @@ def _route(text):
         return ("confirm", True)
     if re.fullmatch(r"(no|nope|cancel|never ?mind|don't)", t):
         return ("confirm", False)
-    m = re.fullmatch(r"(?:the |my )?(.+?)(?: monitor| screen| display)? is (?:the |my )?(hq|atlas|jarvis|desk|projector|main|primary)(?: screen| monitor| display| one)?", t)
+    m = re.fullmatch(r"(?:the |my )?(.+?)(?: monitor| screen| display)? is (?:the |my )?(hq|orion|atlas|jarvis|desk|projector|main|primary)(?: screen| monitor| display| one)?", t)
     if m and len(m.group(1)) < 30 and m.group(1).split()[0] not in ("what", "which", "who", "where", "how", "why", "it", "that", "this"):
         return ("screen_role", (m.group(1).strip(), m.group(2)))
     if re.fullmatch(r"(?:use|switch to|go back to) (?:the )?(?:windows )?default (?:mic|microphone)|(?:mic|microphone) (?:to )?default", t):
@@ -1227,7 +1231,7 @@ def _route(text):
         return ("hq_theme", m.group(1))
     if re.fullmatch(r"(?:turn (?:off|on) (?:the )?(?:voice|mic|microphone)(?: input)?|(?:voice|mic|microphone) (?:off|on)|(?:typing|type) (?:mode|only))", t):
         return ("voice_input", not re.search(r"\boff\b|typ", t))
-    if re.fullmatch(r"(?:(?:can you |please |go )?(?:update|upgrade) (?:yourself|jarvis|atlas|your ?self|now|the code)|check for (?:an )?updates?|"
+    if re.fullmatch(r"(?:(?:can you |please |go )?(?:update|upgrade) (?:yourself|jarvis|atlas|orion|your ?self|now|the code)|check for (?:an )?updates?|"
                     r"install (?:the )?updates?|get (?:the )?latest(?: version)?|update)(?: please| now)?", t):
         return ("update", None)
     if re.search(r"\b(what are|how are|status of|check on) my (claude )?(cloud )?(sessions|agents)( doing)?\b|\bsession status\b", t):
@@ -1573,7 +1577,7 @@ SYS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "sy
 
 
 def system_prompt_args(text):
-    """Atlas's instructions (personality sheet, memory, lessons, what's on screen...) go to Claude in a file:
+    """Orion's instructions (personality sheet, memory, lessons, what's on screen...) go to Claude in a file:
     on the command line they hit Windows' length limit ("The command line is too long")."""
     try:
         os.makedirs(SYS_DIR, exist_ok=True)
@@ -1875,7 +1879,7 @@ def ask_claude(prompt, session_id, claude=None, tools=None, full=False, on_text=
     if full:
         extra += (f" You have full access to Yash's Windows PC. To see or control the screen (windows, tabs, buttons, typing, "
                   f"shortcuts, screenshots) run: \"{sys.executable}\" \"{os.path.join(WORKDIR, 'jarvis_ctl.py')}\" help. "
-                  "ATLAS HQ is his glass screen on the Jarvis monitor (it shows your answer plus any objects you make). Whenever something is better seen than heard (numbers, "
+                  "ORION HQ is his glass screen on the Jarvis monitor (it shows your answer plus any objects you make). Whenever something is better seen than heard (numbers, "
                   "comparisons, plans, steps, schedules, places, structures, designs), put it there with jarvis_ctl.py space, then "
                   "keep the spoken answer to one line. Objects: card --title T --body B (markdown) | list --title T item1 item2 | "
                   "chart --title T --type bar|line|area|pie|donut --labels a,b,c --values 1,2,3 (or --series \"Name:1,2,3;Other:4,5,6\") "
@@ -1890,7 +1894,10 @@ def ask_claude(prompt, session_id, claude=None, tools=None, full=False, on_text=
                   "--title T --sub SUBTITLE. That clears HQ into a full screen 12 column canvas that is yours to compose. Then add tiles in reading order, sizing each with "
                   "--w (columns, 1 to 12) and --h (rows, 1 to 4): e.g. a row of 3 stats tiles at --w 4, a chart --w 8 --h 2 beside a "
                   "list --w 4 --h 2, a table --w 12. Lead with the headline numbers, then the visuals, then detail. He says back to "
-                  "HQ when done (or run space home). space clear wipes everything. "
+                  "HQ when done (or run space home). space clear wipes everything. There is a second, separate screen: the DESK VIEW, "
+                  "projected on his desk mat, which he touches with his fingers. Everything goes to HQ unless he says desk, mat or "
+                  "projector; then add --on desk to every space command (board, tiles, clear, home). Keep desk tiles big and few: "
+                  "a checklist, a timer, a diagram he's working from, a page of homework. "
                   "For anything on screen, work in a loop: run jarvis_ctl.py look (a screenshot with a coordinate grid plus a "
                   "numbered list of everything clickable with positions), read the image, act with clicknum, typeinto, keys, "
                   "clickxy, drag or scroll, then look again to check it worked; use read to get the text of a page or doc. "
@@ -1977,14 +1984,14 @@ def ask_claude(prompt, session_id, claude=None, tools=None, full=False, on_text=
         if nxt and re.search(r"overload|rate.?limit|usage limit|quota|529|too many requests|capacity|not available", err, re.I):
             log(f"model ladder: {model or CLAUDE_MODEL} is busy, trying {nxt}")
             return ask_claude(prompt, None, claude, tools, full, None, nxt)
-        return "I couldn't reach Claude. Check the Atlas window.", session_id
+        return "I couldn't reach Claude. Check the Orion window.", session_id
     LAST_DENIED = data.get("permission_denials") or []
     if LAST_DENIED:
         log("claude wanted to: " + "; ".join(describe_denied([d]) for d in LAST_DENIED[:5]))
     return data.get("result") or "I didn't get an answer back.", data.get("session_id") or session_id
 
 
-# What Atlas says while Claude uses a tool, so you hear what it's actually doing instead of "one sec".
+# What Orion says while Claude uses a tool, so you hear what it's actually doing instead of "one sec".
 # (The idea comes from Huw Prosser's Fury: tool call announcements.) Each phrase at most once per answer.
 TOOL_PHRASES = [
     (r"Google_Calendar", "Checking your calendar."), (r"Gmail", "Looking through your email."),
@@ -2347,7 +2354,7 @@ class Jarvis:
                 time.sleep(3)
                 sc = jarvis_screen.Screen()
                 for hwnd, _, title in sc.windows():
-                    if title.startswith(("Jarvis Desk", "Jarvis Hologram", "Atlas Space", "Atlas HQ", "Atlas Desk", "Atlas Hologram", "Atlas Calibration")):
+                    if title.startswith(("Jarvis Desk", "Jarvis Hologram", "Orion Space", "Orion HQ", "Orion Desk", "Orion Hologram", "Orion Calibration", "Atlas")):
                         sc.place(hwnd, (x, y, w, h))
                         sc.focus(hwnd)
                         time.sleep(0.3)
@@ -2400,7 +2407,7 @@ class Jarvis:
         return hq, proj
 
     def open_hq(self, scr=None):
-        """HQ: the one Atlas screen (conversation, your day, music, the PC, memory, and everything Atlas shows you).
+        """HQ: the one Orion screen (conversation, your day, music, the PC, memory, and everything Orion shows you).
         Full screen on the Jarvis monitor when there's more than one screen, else a normal window."""
         SPACE.source = "webcam"
         if self.vision is not None:
@@ -2408,7 +2415,11 @@ class Jarvis:
         if scr is None:
             scr = self.ui_screens()[0]
         for hwnd, _, title in (jarvis_screen.Screen().windows() if IS_WIN else []):
-            if title.startswith("Atlas HQ"):   # already open: bring it up instead of opening a second one
+            if title.startswith("Atlas HQ"):   # an HQ window from before the rename: close it, a fresh Orion HQ opens
+                import ctypes
+                ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)
+                continue
+            if title.startswith("Orion HQ"):   # already open: bring it up instead of opening a second one
                 jarvis_screen.Screen().focus(hwnd)
                 return
         log("HQ: " + self.local_url("/hq"))
@@ -2444,7 +2455,7 @@ class Jarvis:
         try:
             import ctypes
             for hwnd, _, title in jarvis_screen.Screen().windows():
-                if title.startswith(("Jarvis Desk", "Atlas Space", "Atlas Desk", "Atlas Calibration")):
+                if title.startswith(("Jarvis Desk", "Orion Space", "Orion Desk", "Orion Calibration", "Atlas Desk", "Atlas Space", "Atlas Calibration")):
                     ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
         except Exception as e:
             log(f"close desk page: {e}")
@@ -2542,14 +2553,14 @@ class Jarvis:
             self.pc.lock()
             if b:
                 b.vault.log("Locked the PC, someone else was at the desk")
-            jarvis_phone.push("Someone was at your PC while you were gone, so I locked it.", "Atlas security", priority=5, tags="lock")
+            jarvis_phone.push("Someone was at your PC while you were gone, so I locked it.", "Orion security", priority=5, tags="lock")
             return
         log(f"people: +{sorted(arrived)} -{sorted(left)}")
         if self.standby and (F.OWNER in arrived or (not room.owner_known and arrived)):
             self.leave_standby("face")
         if not room.owner_known and arrived and getattr(self, "asked_face_day", "") != time.strftime("%Y-%m-%d"):
             self.asked_face_day = time.strftime("%Y-%m-%d")
-            self.speaker.say("I can see you, but I don't know your face yet. Say: Atlas, learn my face.")
+            self.speaker.say("I can see you, but I don't know your face yet. Say: Orion, learn my face.")
         others = room.guests()   # only once your face is learned, and only after 15 seconds
         if b and F.AUTO_GUEST:
             if others and not b.guest:
@@ -2720,7 +2731,7 @@ class Jarvis:
 
     def ask(self, text):
         """Anything the quick commands don't cover goes to Claude. Bigger jobs run in the background. With KEEP_LISTENING
-        the answer is worked out on its own thread, so Atlas keeps hearing you (more commands, or cut it off)."""
+        the answer is worked out on its own thread, so Orion keeps hearing you (more commands, or cut it off)."""
         m = jarvis_multi.RESEARCH.match(text.strip().rstrip("?.!"))
         if m and len(m.group(1).split()) >= 2:
             return self.research(m.group(1))
@@ -2734,7 +2745,7 @@ class Jarvis:
                         self._ask(text)
                     except Exception as e:
                         log(f"error: {e}")
-                        self.speaker.say("Something broke. Check the Atlas window.")
+                        self.speaker.say("Something broke. Check the Orion window.")
                     finally:
                         self.convo_lock.release()
                 threading.Thread(target=run_it, daemon=True).start()
@@ -2939,7 +2950,7 @@ class Jarvis:
                 r = subprocess.run([sys.executable, os.path.join(WORKDIR, "jarvis_ctl.py"), "install-vision"], capture_output=True,
                                    text=True, timeout=3600, creationflags=0x08000000 if IS_WIN else 0)
                 log("install-vision: " + (r.stdout or r.stderr)[-300:])
-                return "Vision clicking is ready. I can find buttons in any app now." if r.returncode == 0 else "Vision clicking didn't install. Check the Atlas window."
+                return "Vision clicking is ready. I can find buttons in any app now." if r.returncode == 0 else "Vision clicking didn't install. Check the Orion window."
             if getattr(self, "jobs", None):
                 self.jobs.start("install vision clicking", go)
             return True
@@ -2958,7 +2969,7 @@ class Jarvis:
                 say("Installing Dataview, Spaced Repetition and Templater.")
                 got = jarvis_vaultstyle.install_plugins(self.brain.vault.root, log)
                 say(f"Installed {len(got)} plugins. In Obsidian, go to Settings, Community plugins, and turn them on once if it asks."
-                    if got else "Couldn't download them. Check the Atlas window.")
+                    if got else "Couldn't download them. Check the Orion window.")
             return True
         if action in ("obs_open", "obs_new", "obs_daily"):
             if not self.brain:
@@ -2971,7 +2982,7 @@ class Jarvis:
                 say("I can't find your vault.")
             else:
                 n = jarvis_vaultstyle.VaultStyle(self.brain.vault, log).run()
-                say(f"Done. Galaxy look is on, I linked {n} notes, and your Atlas home page is up to date. Restart Obsidian to see the new look.")
+                say(f"Done. Galaxy look is on, I linked {n} notes, and your Orion home page is up to date. Restart Obsidian to see the new look.")
             return True
         if action == "model_set":
             self.model_override = arg
@@ -3083,7 +3094,7 @@ class Jarvis:
             if not bad:
                 say("Everything works. Moving windows, focus, typing and shortcuts all passed.")
             else:
-                say(f"{len(bad)} problem{'s' if len(bad) > 1 else ''}. First one: {bad[0][0]}. {bad[0][1]} The full list is in the Atlas window.")
+                say(f"{len(bad)} problem{'s' if len(bad) > 1 else ''}. First one: {bad[0][0]}. {bad[0][1]} The full list is in the Orion window.")
             return True
         if action == "screen_role":
             name, role = arg
@@ -3095,7 +3106,7 @@ class Jarvis:
                 else:
                     say("Windows picks the main screen. Open Settings, System, Display, click that screen, and check Make this my main display.")
                 return True
-            if role in ("hq", "atlas", "jarvis"):
+            if role in ("hq", "orion", "atlas", "jarvis"):
                 if not hit:
                     say(f"I don't see a screen called {name}. I see " + (", ".join(n[5] or "an unnamed one" for n in names) or "nothing") + ".")
                     return True
@@ -3325,7 +3336,7 @@ class Jarvis:
             if not SPACE.active:
                 self.space_action("space_open", None, lambda *a: None)
                 time.sleep(2.5)
-            return self.ask(arg + ". Show this visually on Atlas Space with jarvis_ctl.py space (chart, table, diagram, timeline, "
+            return self.ask(arg + ". Show this visually on Orion Space with jarvis_ctl.py space (chart, table, diagram, timeline, "
                                   "map, 3D model, math, code, stats, image, whatever shows it best, more than one object if it helps). "
                                   "Then say one short line about it.")
         if action == "space_file":
@@ -3369,6 +3380,11 @@ class Jarvis:
             if what == "widget":
                 SPACE.command("widget", id=oid)
                 say("On the screen.")
+            elif what == "sendto":
+                SPACE.send_to(oid, extra)
+                if extra == "desk" and not SPACE.desk_active and self.desk is not None:
+                    self.open_desk_page("/desk")
+                say("On the desk." if extra == "desk" else "Back on HQ.")
             elif what == "close":
                 SPACE.command("close", id=oid)
                 say("Gone.")
@@ -3438,7 +3454,7 @@ class Jarvis:
                     was, v.touch = v.touch, None
                     say("Touch mode off." if was else "Touch mode wasn't on.")
             elif not v.faceid:
-                say("Face ID didn't load. Check the Atlas window for the reason.")
+                say("Face ID didn't load. Check the Orion window for the reason.")
             elif action == "face_learn":
                 who = "you" if arg == jarvis_faces.OWNER else jarvis_faces.spoken_name(arg)
                 say(f"Look at the camera, {'' if who == 'you' else who + ', '}and turn your head a little side to side.")
@@ -3592,7 +3608,7 @@ class Jarvis:
         if action.startswith(("cc_", "chat_", "claude_", "cloud_")) or action == "chats_open":
             done = jarvis_claude.ClaudeControl(say, pc, self.claude or find_claude()).handle(action, arg)
             if done is False and action == "cloud_send":
-                return self.run("session_send", (arg[0] or "latest", arg[1]))   # not one Atlas started: try the connector
+                return self.run("session_send", (arg[0] or "latest", arg[1]))   # not one Orion started: try the connector
             return True
         elif action == "sleep":
             say("Going offline.")
@@ -3771,13 +3787,13 @@ def main():
         pick = browser_profile()
         for d, n, e in browser_profiles():
             print(("-> " if d == pick else "   ") + f"{d:12} {n:20} {e}")
-        print("\nAtlas opens: " + (pick or "the browser default (set BROWSER_PROFILE in local_settings.py)"))
+        print("\nOrion opens: " + (pick or "the browser default (set BROWSER_PROFILE in local_settings.py)"))
         return
     if "--devices" in sys.argv:
         sd = _sd()
         mic, _ = resolve_devices()
         print(sd.query_devices())
-        print(f"\nAtlas will use mic {mic}" + ("" if mic is not None else " (none matched, Windows default)"))
+        print(f"\nOrion will use mic {mic}" + ("" if mic is not None else " (none matched, Windows default)"))
         return
     if "--doctor" in sys.argv:
         return doctor()
@@ -3789,9 +3805,9 @@ def main():
             f.write("\n".join(("PASS " if ok else "FAIL ") + n + ("" if ok else "  fix: " + fix) for n, ok, fix in res))
         print("\nSaved to pc-test.txt")
         return
-    if "--mic-test" in sys.argv:   # what Atlas hears: level, noise, and what Whisper makes of it
+    if "--mic-test" in sys.argv:   # what Orion hears: level, noise, and what Whisper makes of it
         return mic_test()
-    if "--hq" in sys.argv:   # open HQ in your browser (Atlas has to be running)
+    if "--hq" in sys.argv:   # open HQ in your browser (Orion has to be running)
         import webbrowser
         url = f"http://127.0.0.1:{jarvis_phone.PHONE_PORT}/hq?token={jarvis_phone.token()}"
         print("HQ: " + url)
@@ -3806,7 +3822,7 @@ def main():
         print(f"Desk cards to print: {base}/desk/cards?token={tok}")
         print(f"CAD workshop:       {base}/cad?token={tok}")
         print(f"CAD hologram:       {base}/cad?holo=1&token={tok}   (your model under the pyramid on the iPad)")
-        print("Atlas must be running for these links to work.")
+        print("Orion must be running for these links to work.")
         return
     if "--vision" in sys.argv:
         return jarvis_vision.preview()
@@ -3868,7 +3884,7 @@ def main():
     CONVOS = jarvis_memory.Conversations(vault=BRAIN.vault)
     def _said(text):
         CONVOS.add("jarvis", text)
-        jarvis_chatui.add("atlas", text)   # the chat window shows everything Atlas says
+        jarvis_chatui.add("atlas", text)   # the chat window shows everything Orion says
     Speaker.on_said = _said
     global EVOLVER
     EVOLVER = jarvis_evolve.Evolver(claude_cmd(jarvis.claude or find_claude() or "claude"), LOG_FILE, vault=BRAIN.vault,
@@ -4044,10 +4060,10 @@ def main():
                 return v.head if v is not None and getattr(v, "head", None) and time.time() - getattr(v, "head_t", 0) < 0.5 else None
             GAZE.head, GAZE.screens = head_now, jarvis_monitors.screens
             threading.Thread(target=GAZE.watch, daemon=True).start()
-            if HQ_ON_START or not VOICE_INPUT:   # HQ opens with Atlas (full screen on the Jarvis monitor if you have one)
+            if HQ_ON_START or not VOICE_INPUT:   # HQ opens with Orion (full screen on the Jarvis monitor if you have one)
                 threading.Timer(6.0, jarvis.open_hq).start()
             if DESK_ON_START and len(jarvis_desk.monitors()) >= 3 and jarvis.desk is not None and jarvis.desk.cal.ready:
-                # three screens (main, Atlas, projector) and a calibrated desk: the desk view comes up on the projector too
+                # three screens (main, Orion, projector) and a calibrated desk: the desk view comes up on the projector too
                 threading.Timer(10.0, lambda: jarvis.remote_ask("desk mode")).start()
             bridge.routes["/command/state"] = command_json
             def hq_page(h, q):
@@ -4132,8 +4148,8 @@ def main():
                 jarvis.desk.register(bridge)
                 desk_cal_page = bridge.routes["/desk"]   # the calibration squares live on the old desk page
 
-                def desk_view(h, q):   # the desk view is HQ itself, as a clear surface on the mat (in ember orange)
-                    body = hq_theme(open(os.path.join(WORKDIR, "hq.html"), encoding="utf-8").read(), q.get("theme") or DESK_THEME).encode("utf-8")
+                def desk_view(h, q):   # the desk view: its own page on the mat, separate from HQ (own content, own camera)
+                    body = open(os.path.join(WORKDIR, "deskview.html"), encoding="utf-8").read().encode("utf-8")
                     h.send_response(200)
                     h.send_header("Content-Type", "text/html; charset=utf-8")
                     h.send_header("Content-Length", str(len(body)))
@@ -4173,10 +4189,10 @@ def main():
     speaker.watch = barge if VOICE_INPUT else None
 
     def typed():
-        """Type to Atlas in its window: anything you'd say, without the name. Works alongside the mic."""
+        """Type to Orion in its window: anything you'd say, without the name. Works alongside the mic."""
         time.sleep(1 if not VOICE_INPUT else 3)
         if VOICE_INPUT:
-            print("\n  Type to Atlas here any time (e.g. desk mode). Press Enter to send.\n", flush=True)
+            print("\n  Type to Orion here any time (e.g. desk mode). Press Enter to send.\n", flush=True)
         else:
             print(PROMPT, end="", flush=True)
         while True:
@@ -4219,7 +4235,7 @@ def main():
             time.sleep(0.5)
             if jarvis.restart_for_update:
                 hard_exit(3, "restarting into the update")
-    if TYPE_TO_ATLAS and sys.stdin and sys.stdin.isatty():
+    if TYPE_TO_ORION and sys.stdin and sys.stdin.isatty():
         threading.Thread(target=typed, daemon=True).start()
 
     with Mic(mic):
@@ -4294,7 +4310,7 @@ def main():
                     continue
                 text = jarvis_wake.strip_name(heard, WAKE_NAME) if WAKE_NAME else heard
             elif named:
-                # "Atlas" alone: chime and listen. "Atlas, open Spotify": the rest of the sentence is the command.
+                # "Orion" alone: chime and listen. "Orion, open Spotify": the rest of the sentence is the command.
                 audio, finished, rest = named
                 ambient.duck()   # music down so it can hear the rest of what you say
                 jarvis.leave_standby("voice", greet=False)
@@ -4361,7 +4377,7 @@ def main():
                 log(f"error: {e}")
                 jarvis_orb.send("error")
                 speaker.cue("error")
-                speaker.say("Something broke. Check the Atlas window.")
+                speaker.say("Something broke. Check the Orion window.")
             jarvis_orb.send("idle")
             if speaker.interrupted:           # you cut it off: it stops talking and listens to you right away
                 speaker.interrupted = False

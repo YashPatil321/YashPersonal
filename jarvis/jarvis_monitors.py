@@ -2,7 +2,7 @@
 Moving windows between screens by voice.
 
   "move spotify to the other screen"        next screen over (wraps around)
-  "send this to the jarvis screen"          "this" = the window you were last using (not Atlas's own windows)
+  "send this to the jarvis screen"          "this" = the window you were last using (not Orion's own windows)
   "put chrome on the left monitor"          left / right of where it is now
   "move discord to the main screen"         main / primary
   "throw this to monitor 2"                 by number, left to right
@@ -17,7 +17,7 @@ import time
 import sys
 
 IS_WIN = sys.platform == "win32"
-MINE = ("atlas", "jarvis desk", "atlas space", "jarvis hologram")   # Atlas's own windows are never "this"
+MINE = ("orion", "atlas", "jarvis desk", "atlas space", "jarvis hologram")   # Orion's own windows are never "this"
 LAST = {"hwnd": None}
 
 
@@ -78,7 +78,7 @@ def target_index(where, cur, mons, jarvis=None, cursor=None):
         return min(n - 1, cur + 1) if cur < n - 1 else None
     if w in ("main", "primary", "first"):
         return next((i for i, m in enumerate(mons) if m[4]), 0)
-    if w in ("jarvis", "atlas", "projector", "desk", "glass") and jarvis:
+    if w in ("jarvis", "atlas", "orion", "projector", "desk", "glass") and jarvis:
         return next((i for i, m in enumerate(mons) if tuple(m[:4]) == tuple(jarvis[:4])), None)
     if w in ("here", "this") and cursor:
         return screen_of((cursor[0], cursor[1], 1, 1), mons)
@@ -137,7 +137,7 @@ def move(hwnd, where, jarvis=None, screen=None):
 
 
 def track_last(windows_fn, every=0.4):
-    """Remembers the last window you used that isn't Atlas's own, so 'move this' means that window."""
+    """Remembers the last window you used that isn't Orion's own, so 'move this' means that window."""
     def loop():
         import ctypes
         u = ctypes.windll.user32
@@ -150,7 +150,7 @@ def track_last(windows_fn, every=0.4):
                 buf = ctypes.create_unicode_buffer(256)
                 u.GetWindowTextW(h, buf, 256)
                 t = buf.value.lower()
-                if t and not any(t.startswith(m) for m in MINE) and "administrator: atlas" not in t and t not in ("atlas",):
+                if t and not any(t.startswith(m) for m in MINE) and "administrator: atlas" not in t and "administrator: orion" not in t and t not in ("atlas", "orion"):
                     LAST["hwnd"] = h
             except Exception:
                 pass
@@ -158,7 +158,7 @@ def track_last(windows_fn, every=0.4):
         threading.Thread(target=loop, daemon=True).start()
 
 
-WHERE = r"(other|next|another|previous|left|right|main|primary|first|second|third|fourth|jarvis|atlas|projector|desk|glass|[1-4]|one|two|three|four)"
+WHERE = r"(other|next|another|previous|left|right|main|primary|first|second|third|fourth|jarvis|atlas|orion|projector|desk|glass|[1-4]|one|two|three|four)"
 
 
 def route_monitors(t):

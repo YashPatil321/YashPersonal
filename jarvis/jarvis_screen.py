@@ -436,8 +436,8 @@ def selftest(log=print, launch=None):
         if not exe and title:
             elevated.append(title[:40])
     if elevated and not admin:
-        log("windows Atlas can't read (probably running as admin): " + ", ".join(elevated[:5]))
-        log("        Atlas can't move or type into those unless it runs as administrator too.")
+        log("windows Orion can't read (probably running as admin): " + ", ".join(elevated[:5]))
+        log("        Orion can't move or type into those unless it runs as administrator too.")
     bad = [n for n, ok, _ in results if not ok]
     log("")
     log("All computer control works." if not bad else f"{len(bad)} problem(s). The fixes are listed above.")

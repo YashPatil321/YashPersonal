@@ -1,11 +1,11 @@
 """
-Atlas and your music, getting along.
+Orion and your music, getting along.
 
   Knows when music is playing   reads Windows' own output meter (any app: Spotify, YouTube, games), so it never
                                 has to guess from the microphone
   While music plays             claps don't count (songs are full of them), and the "keep talking without the name"
                                 window is off, so lyrics never turn into commands
-  Ducks when you talk to it     the moment you say "Atlas" or "Hey Jarvis", every other app drops to 15% volume, so
+  Ducks when you talk to it     the moment you say "Orion" or "Hey Jarvis", every other app drops to 15% volume, so
                                 it can hear you and you can hear it. Your music comes back up a second after it's done.
 
 Uses pycaw (Windows audio). Without it, Spotify's window title tells whether music is playing, and ducking lowers
@@ -17,7 +17,7 @@ import threading
 import time
 
 IS_WIN = sys.platform == "win32"
-DUCK_TO = 0.15               # other apps' volume while Atlas listens and talks
+DUCK_TO = 0.15               # other apps' volume while Orion listens and talks
 PLAYING_PEAK = 0.02          # output level that counts as something playing
 MY_PROCESSES = {"python.exe", "pythonw.exe", "jarvis.exe", "atlas.exe"}
 
@@ -28,7 +28,7 @@ def _log(msg):
 
 class Ambient:
     def __init__(self, own_voice=lambda: False, spotify_title=None, media_key=None, volume_get=None, volume_set=None):
-        """own_voice(): True while Atlas itself is talking (that's not 'music')."""
+        """own_voice(): True while Orion itself is talking (that's not 'music')."""
         self.own_voice, self.spotify_title, self.media_key = own_voice, spotify_title, media_key
         self.volume_get, self.volume_set = volume_get, volume_set
         self.playing = False
@@ -84,7 +84,7 @@ class Ambient:
 
     # ---- ducking ----
     def duck(self):
-        """Every other app quieter (or paused) while Atlas listens and answers."""
+        """Every other app quieter (or paused) while Orion listens and answers."""
         with self.lock:
             if self.ducked or not self.playing:
                 return
@@ -140,7 +140,7 @@ class Ambient:
                 _log(f"unduck: {e}")
 
     def release_when_idle(self, busy, idle_secs=1.2):
-        """Brings the music back once Atlas has been quiet for a moment. busy() is True while listening or talking."""
+        """Brings the music back once Orion has been quiet for a moment. busy() is True while listening or talking."""
         def loop():
             quiet = None
             while True:

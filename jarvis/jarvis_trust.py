@@ -1,10 +1,10 @@
 """
-Atlas says what actually happened, and can take it back.
+Orion says what actually happened, and can take it back.
 
   Honest results   opening an app is checked against the real windows: "Spotify's open" only once a Spotify
                    window shows up; if nothing appears in a few seconds it says so. If the app is already running
                    it brings that window to the front instead of starting a second copy.
-  Undo             "undo that" / "take that back" (plain "undo" is still Ctrl+Z) reverses the last thing Atlas did: volume, pause or play, skip,
+  Undo             "undo that" / "take that back" (plain "undo" is still Ctrl+Z) reverses the last thing Orion did: volume, pause or play, skip,
                    an app it opened (closes it), a tab it closed (reopens it), a focus session, a routine, a fact it
                    remembered, a gesture shortcut, standby. "Undo your last change" is still the one for its code.
   Memory, editable every fact in Memory.md and every lesson, listed in the command center with a delete button
@@ -121,11 +121,11 @@ def route_trust(t):
     return None
 
 
-# ---------------- Telegram: Atlas on your phone ----------------
+# ---------------- Telegram: Orion on your phone ----------------
 class Telegram:
-    """Your private Telegram bot, answered by Atlas on your PC (while it's on). Text it, or send a voice note.
+    """Your private Telegram bot, answered by Orion on your PC (while it's on). Text it, or send a voice note.
     Setup: message @BotFather in Telegram, /newbot, copy the token into local_settings.py as TELEGRAM_TOKEN,
-    restart Atlas, then send your bot the /pair code shown in the Atlas window. Only your chat is ever answered."""
+    restart Orion, then send your bot the /pair code shown in the Orion window. Only your chat is ever answered."""
     def __init__(self, token, chat_id, ask, transcribe_file=None, save_chat=None, log=_log):
         self.token, self.chat_id, self.ask, self.transcribe_file = token, int(chat_id or 0), ask, transcribe_file
         self.save_chat, self.log = save_chat, log
@@ -178,7 +178,7 @@ class Telegram:
                 self.chat_id = chat
                 if self.save_chat:
                     self.save_chat(chat)
-                self.send("Paired. It's Atlas. Text me or send a voice note any time your PC is on.", chat)
+                self.send("Paired. It's Orion. Text me or send a voice note any time your PC is on.", chat)
                 self.log("telegram paired")
             return
         if chat != self.chat_id:
@@ -205,7 +205,7 @@ class Telegram:
 
     def run(self):
         if not self.chat_id:
-            self.log(f"Telegram: send your bot this to pair it with Atlas:  /pair {self.code}")
+            self.log(f"Telegram: send your bot this to pair it with Orion:  /pair {self.code}")
         while True:
             try:
                 r = self.api("getUpdates", {"offset": self.offset, "timeout": 30, "allowed_updates": '["message"]'}, timeout=45)

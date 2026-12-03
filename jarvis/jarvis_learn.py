@@ -1,6 +1,6 @@
 """
-The learning system: Atlas builds a wiki that grows from what you show it, and turns it into studying for you.
-It follows the LLM wiki idea (Karpathy's pattern, the same one claude-obsidian packages): sources come in, Atlas
+The learning system: Orion builds a wiki that grows from what you show it, and turns it into studying for you.
+It follows the LLM wiki idea (Karpathy's pattern, the same one claude-obsidian packages): sources come in, Orion
 writes linked notes with citations, answers come out of the notes, and nothing gets saved unless you meant it.
 
   Feeding it (each runs in the background, then tells you what it learned):
@@ -13,7 +13,7 @@ writes linked notes with citations, answers come out of the notes, and nothing g
     "what does my wiki say about X" / "what do I know about X"   answers only from your notes, with which ones
   Studying:
     "make flashcards on X"                  writes cards (Spaced Repetition plugin format) into Study/X.md
-    "quiz me on X"                          asks one question at a time out loud; just answer (no need to say Atlas),
+    "quiz me on X"                          asks one question at a time out loud; just answer (no need to say Orion),
                                             it grades you, explains misses and keeps score in the card file
   Upkeep (nightly): broken links, orphan notes, notes missing a summary get fixed or listed in Wiki/Health.md.
 """

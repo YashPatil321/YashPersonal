@@ -1,7 +1,7 @@
 """
-Atlas chat: a clean window to type to Atlas, instead of the black console.
+Orion chat: a clean window to type to Orion, instead of the black console.
 
-  "open chat" (or typing mode opens it on its own). Everything Atlas says shows up here as it says it, whether you
+  "open chat" (or typing mode opens it on its own). Everything Orion says shows up here as it says it, whether you
   typed, talked, or a routine fired. Toggle "speak replies" if you also want to hear them.
 """
 
@@ -15,7 +15,7 @@ FEED = []                    # [{"id", "who": "you"|"atlas", "text", "t"}]
 LOCK = threading.Lock()
 NEW = threading.Condition(LOCK)
 _next = [1]
-LISTENERS = []               # fn(who, text) for every line, e.g. Atlas Space turning answers into objects
+LISTENERS = []               # fn(who, text) for every line, e.g. Orion Space turning answers into objects
 
 
 def add(who, text):
@@ -28,7 +28,7 @@ def add(who, text):
         except Exception:
             pass
     with NEW:
-        # Atlas speaks in sentences: join the pieces of one answer into one message
+        # Orion speaks in sentences: join the pieces of one answer into one message
         if who == "atlas" and FEED and FEED[-1]["who"] == "atlas" and time.time() - FEED[-1]["t"] < 4:
             FEED[-1]["text"] += " " + text
             FEED[-1]["t"] = time.time()

@@ -116,11 +116,11 @@ def waiting():
     src = sync_source()
     if not src:
         return False
-    return bool(changed_files(src))   # Atlas's own edits never hide an update any more
+    return bool(changed_files(src))   # Orion's own edits never hide an update any more
 
 
 def base_dir():
-    """Where the last repo version of each file is kept, for merging Atlas's own edits."""
+    """Where the last repo version of each file is kept, for merging Orion's own edits."""
     return os.path.join(HERE, ".cache", "base")
 
 
@@ -133,8 +133,8 @@ def save_base(name, src):
 
 
 def merge_own_edits(name, mine, theirs):
-    """Three way merge (git merge-file): Atlas's edits + the new version, against the version it started from.
-    Writes the result and returns True when it's clean and still compiles; otherwise leaves Atlas's file alone."""
+    """Three way merge (git merge-file): Orion's edits + the new version, against the version it started from.
+    Writes the result and returns True when it's clean and still compiles; otherwise leaves Orion's file alone."""
     base = os.path.join(base_dir(), name)
     if not os.path.exists(base) or not shutil.which("git"):
         return False
@@ -178,7 +178,7 @@ def save_local_changes(names):
 
 
 def park_own_edit(name, path):
-    """Keeps a copy of Atlas's own version of a file before an update replaces it."""
+    """Keeps a copy of Orion's own version of a file before an update replaces it."""
     import time
     d = os.path.join(HERE, ".cache", "own-edits", time.strftime("%Y%m%d-%H%M%S"))
     try:
@@ -206,7 +206,7 @@ def update():
         print("update: couldn't get the new code, running the current version")
         return 0
     files = changed_files(src)
-    for pat in MANAGED:   # remember the repo version of files that match it, so Atlas's later edits can be merged
+    for pat in MANAGED:   # remember the repo version of files that match it, so Orion's later edits can be merged
         for f in glob.glob(os.path.join(src, pat)):
             name = os.path.basename(f)
             dst = os.path.join(HERE, name)
@@ -224,15 +224,15 @@ def update():
         name = os.path.basename(f)
         dst = os.path.join(HERE, name)
         if name in keep and os.path.exists(dst):
-            # Atlas edited this one itself: fold the new version in around its edits when they don't touch the same lines
+            # Orion edited this one itself: fold the new version in around its edits when they don't touch the same lines
             if merge_own_edits(name, dst, f):
-                print(f"update: merged the new {name} with Atlas's own edits")
+                print(f"update: merged the new {name} with Orion's own edits")
                 continue
-            # they touch the same lines: the new version wins (an update has to actually update). Atlas's version is
+            # they touch the same lines: the new version wins (an update has to actually update). Orion's version is
             # saved, so nothing is lost, and its lessons still apply.
             saved = park_own_edit(name, dst)
             keep.discard(name)
-            print(f"update: new {name} (Atlas's own edits clashed with it, saved to {saved})")
+            print(f"update: new {name} (Orion's own edits clashed with it, saved to {saved})")
         shutil.copy2(f, dst)
         save_base(name, f)
         installed[name] = file_hash(dst)
@@ -362,8 +362,8 @@ if __name__ == "__main__":
     else:
         try:
             import jarvis_evolve
-            if not os.environ.get("ATLAS_RUNNING"):   # only count real starts, not Atlas updating itself
-                jarvis_evolve.boot_guard()   # undo a self edit that keeps Atlas from starting
+            if not os.environ.get("ORION_RUNNING"):   # only count real starts, not Orion updating itself
+                jarvis_evolve.boot_guard()   # undo a self edit that keeps Orion from starting
         except Exception as e:
             print(f"update: boot guard: {e}")
         update()

@@ -1,6 +1,6 @@
 """
 The whole mat is a touchscreen. Windows extends the desktop onto the projector, and whatever is projected (any app,
-any website) can be touched, dragged, scrolled and zoomed, because Atlas turns your fingers into real Windows touch
+any website) can be touched, dragged, scrolled and zoomed, because Orion turns your fingers into real Windows touch
 input (the same thing a touchscreen laptop sends), not fake mouse clicks.
 
 Two ways to sense touch:
@@ -21,7 +21,7 @@ Two ways to sense touch:
       IR cut filter). Calibrate by touching the 4 dots it projects.
 
 Settings (local_settings.py): DESK_MODE = "screen" (the default: touch your actual Windows desktop on the projector)
-or "panels" (Atlas's own desk page), DESK_TOUCH = "camera" or "laser".
+or "panels" (Orion's own desk page), DESK_TOUCH = "camera" or "laser".
 """
 
 import math

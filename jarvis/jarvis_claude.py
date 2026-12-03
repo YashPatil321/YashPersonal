@@ -14,7 +14,7 @@ What Jarvis can do here (all from an allow list, nothing destructive):
 Cloud (Claude Code on the web, runs on Anthropic's machines even with your PC off):
   "start a cloud session on solidhauz to fix the quote page"   claude --cloud in that project
   "tell the cloud session to also add tests"                    follow up to the last one (or name it)
-  "what cloud sessions did you start"                           the ones Atlas started, newest first
+  "what cloud sessions did you start"                           the ones Orion started, newest first
   "pull down the solidhauz cloud session"                       claude --teleport in a terminal
   "turn on remote control for hq"                               drive a local session from your phone
   "open my claude chats"                                        claude.ai/recents (chats have no API to read)
@@ -347,7 +347,7 @@ class ClaudeControl:
             self.cloud_new(*arg)
         elif action == "cloud_send":
             if not self.cloud_send(*arg):
-                return False   # not one Atlas started: let the connector path try
+                return False   # not one Orion started: let the connector path try
         elif action == "cloud_list":
             self.cloud_list()
         elif action == "cloud_pull":

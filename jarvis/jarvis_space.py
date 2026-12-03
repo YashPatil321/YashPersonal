@@ -1,7 +1,7 @@
 """
-Atlas Space: a glass workspace on your Jarvis monitor (or the projected mat), with objects you grab with your hands.
+Orion Space: a glass workspace on your Jarvis monitor (or the projected mat), with objects you grab with your hands.
 
-Everything Atlas does can land here as a glass object: answers, lists, plans, images, links, your next event, music,
+Everything Orion does can land here as a glass object: answers, lists, plans, images, links, your next event, music,
 timers. Your hands are tracked completely (all 21 points of each, drawn live as glass hands) and you work with the
 objects directly:
 
@@ -14,7 +14,7 @@ objects directly:
 Mouse and touch work too (drag, scroll to resize, double click to close).
 
 By voice or chat: "desk mode" / "open the space", "pull everything together", "spread it out", "clear the space",
-"show me <anything> on the space" (Atlas builds the objects). Claude can put objects here with jarvis_ctl.py space.
+"show me <anything> on the space" (Orion builds the objects). Claude can put objects here with jarvis_ctl.py space.
 
 Settings (local_settings.py):
   JARVIS_DISPLAY = None    which screen is the Jarvis monitor (0, 1, 2...). None = the projector if there is one,
@@ -34,7 +34,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 JARVIS_DISPLAY = None
-JARVIS_DISPLAY_NAME = ""     # part of the Atlas monitor's name as Windows shows it (e.g. "samsung"). Beats the number
+JARVIS_DISPLAY_NAME = ""     # part of the Orion monitor's name as Windows shows it (e.g. "samsung"). Beats the number
 SPACE_HANDS = "auto"
 SPACE_REGION = (0.15, 0.12, 0.85, 0.82)
 HOME = os.path.expanduser("~")
@@ -71,7 +71,7 @@ def _log(msg):
 
 
 CURRENT = None   # the Space, for routing voice commands about its objects
-WIDGETS = {"core": ("core", "atlas", "clock"), "next": ("next", "next up", "up next"), "music": ("music", "player", "song"),
+WIDGETS = {"core": ("core", "orion", "atlas", "clock"), "next": ("next", "next up", "up next"), "music": ("music", "player", "song"),
            "timer": ("timer", "focus"), "agenda": ("agenda", "calendar", "schedule", "day"),
            "system": ("system", "computer", "pc", "stats"), "notes": ("notes", "inbox", "note")}
 SPOTS = {"top left": (.17, .2), "top right": (.83, .2), "bottom left": (.17, .8), "bottom right": (.83, .8), "top": (.5, .16),
@@ -85,16 +85,41 @@ class Space:
         self.objects = []          # [{"id", "kind", ...data}]
         self.events = []           # [(seq, event)] recent, for the stream
         self.seq = 0
-        self.hands = []            # [{"pts": [[x, y] * 21], "label": ""}] in screen 0..1
-        self.hands_t = 0.0
-        self.hands_seq = 0
-        self.active = False        # a Space page is open
-        self.last_seen_page = 0.0
+        # hands per camera, never mixed: HQ only ever sees the webcam's, the desk view only the desk camera's
+        self.hands = {"webcam": [], "desk": []}       # [{"pts": [[x, y] * 21], "side": ""}] in screen 0..1
+        self.hands_t = {"webcam": 0.0, "desk": 0.0}
+        self.hands_seq = {"webcam": 0, "desk": 0}
+        self.captured = {"webcam": 0.0, "desk": 0.0}
+        self.seen = {"hq": 0.0, "desk": 0.0}          # when each page last had a live stream
         self.source = "webcam"
         self.cond = threading.Condition()
         self.reply_id = None
-        self.board = None          # {"title", "ids"} while Atlas has HQ laid out as a full screen report
+        self.boards = {"hq": None, "desk": None}       # {"title", "ids"} while Orion has a screen laid out as a report
         self._next = 1
+
+    # HQ and the desk view are separate screens: every object, board and command belongs to one ("on")
+    @property
+    def board(self):
+        return self.boards["hq"]
+
+    @board.setter
+    def board(self, v):
+        self.boards["hq"] = v
+
+    @property
+    def active(self):           # HQ is open
+        return time.time() - self.seen["hq"] < 3
+
+    @property
+    def desk_active(self):      # the desk view is open
+        return time.time() - self.seen["desk"] < 3
+
+    @property
+    def last_seen_page(self):
+        return max(self.seen.values())
+
+    def on_of(self, oid):
+        return next((o.get("on", "hq") for o in self.objects if o["id"] == oid), "hq")
 
     # ---------- objects ----------
     def _emit(self, ev):
@@ -104,16 +129,18 @@ class Space:
             self.events = self.events[-200:]
             self.cond.notify_all()
 
-    def add(self, kind, **data):
-        if kind != "reply" and self.reply_id and time.time() - getattr(self, "reply_t", 0) < 180 and "parent" not in data:
+    def add(self, kind, on="hq", **data):
+        on = "desk" if on == "desk" else "hq"
+        board = self.boards[on]
+        if on == "hq" and kind != "reply" and self.reply_id and time.time() - getattr(self, "reply_t", 0) < 180 and "parent" not in data:
             data["parent"] = self.reply_id   # made for the question being answered: tie it to that answer
-        if self.board is not None and kind != "reply":
+        if board is not None and kind != "reply":
             data["inboard"] = 1   # part of the report on screen
-        obj = {"id": f"o{self._next}", "kind": kind, **{k: v for k, v in data.items() if v not in (None, "", [])}}
+        obj = {"id": f"o{self._next}", "kind": kind, "on": on, **{k: v for k, v in data.items() if v not in (None, "", [])}}
         self._next += 1
         self.objects = (self.objects + [obj])[-60:]
-        if self.board is not None and kind != "reply":
-            self.board["ids"].append(obj["id"])
+        if board is not None and kind != "reply":
+            board["ids"].append(obj["id"])
         self._emit({"type": "add", "obj": obj})
         return obj["id"]
 
@@ -121,23 +148,41 @@ class Space:
         for o in self.objects:
             if o["id"] == oid:
                 o.update(patch)
-                self._emit({"type": "update", "id": oid, "patch": patch})
+                self._emit({"type": "update", "id": oid, "patch": patch, "on": o.get("on", "hq")})
                 return True
         return False
 
-    def command(self, what, **more):
+    def command(self, what, on=None, **more):
+        if on is None:
+            on = self.on_of(more["id"]) if more.get("id") else "hq"
+        on = "desk" if on == "desk" else "hq"
         if what == "calibrate":
             more["region"] = list(SPACE_REGION)
         if what == "clear":
-            self.objects = [o for o in self.objects if o.get("pinned")]
-            self.board = None
-        if what == "board":   # Atlas takes over HQ: a clean full screen layout it fills with tiles
-            self.board = {"title": more.get("title", ""), "sub": more.get("sub", ""), "ids": []}
+            self.objects = [o for o in self.objects if o.get("pinned") or o.get("on", "hq") != on]
+            self.boards[on] = None
+        if what == "board":   # Orion takes over a screen: a clean full screen layout it fills with tiles
+            self.boards[on] = {"title": more.get("title", ""), "sub": more.get("sub", ""), "ids": []}
         if what == "home":
-            self.board = None
+            self.boards[on] = None
         if what == "close" and more.get("id"):
             self.objects = [o for o in self.objects if o["id"] != more["id"]]
-        self._emit({"type": "cmd", "do": what, **more})
+        self._emit({"type": "cmd", "do": what, "on": on, **more})
+
+    def send_to(self, oid, on):
+        """Moves an object from HQ to the desk view or back."""
+        on = "desk" if on == "desk" else "hq"
+        for o in self.objects:
+            if o["id"] == oid:
+                if o.get("on", "hq") == on:
+                    return True
+                self._emit({"type": "cmd", "do": "close", "id": oid, "on": o.get("on", "hq")})
+                o["on"] = on
+                o.pop("inboard", None)
+                o.pop("parent", None)
+                self._emit({"type": "add", "obj": dict(o)})
+                return True
+        return False
 
     def find(self, name):
         """The object a spoken name means: a built in widget, else the newest object whose title or kind matches."""
@@ -154,9 +199,9 @@ class Space:
             return self.objects[-1]["id"]
         return None
 
-    # ---------- what Atlas says becomes objects ----------
+    # ---------- what Orion says becomes objects ----------
     def on_chat(self, who, text):
-        """jarvis_chatui feeds every line here. A request opens a reply card; Atlas's answer fills it in."""
+        """jarvis_chatui feeds every line here. A request opens a reply card; Orion's answer fills it in."""
         if not self.active:
             return
         if who == "you":
@@ -169,11 +214,11 @@ class Space:
             self.reply_id = self.add("reply", text=text)
 
     # ---------- hands ----------
-    def wants_webcam(self):
-        return self.active and self.source == "webcam"
+    def wants_webcam(self):   # only HQ follows the webcam
+        return self.active
 
-    def wants_desk(self):
-        return self.active and self.source == "desk"
+    def wants_desk(self):     # only the desk view follows the desk camera
+        return self.desk_active
 
     def feed_webcam(self, hands, captured=None):
         """hands: [landmarks] or [(landmarks, "Left"/"Right")] from the monitor webcam, already mirrored."""
@@ -182,7 +227,7 @@ class Space:
         for h in hands:
             lm, side = (h if isinstance(h, tuple) and len(h) == 2 and isinstance(h[1], str) else (h, ""))
             out.append({"pts": [[round((x - x0) / (x1 - x0), 4), round((y - y0) / (y1 - y0), 4)] for x, y in lm], "side": side})
-        self._hands(out, captured)
+        self._hands("webcam", out, captured)
 
     def feed_desk(self, hands, captured=None):
         """hands: [[(x, y) on the mat 0..1 or None] * 21] from the desk camera."""
@@ -191,13 +236,13 @@ class Space:
             if any(p is None for p in pts):
                 continue
             out.append({"pts": [[round(p[0], 4), round(p[1], 4)] for p in pts]})
-        self._hands(out, captured)
+        self._hands("desk", out, captured)
 
-    def _hands(self, out, captured=None):
+    def _hands(self, src, out, captured=None):
         with self.cond:
-            self.hands, self.hands_t = out, time.time()
-            self.captured = captured or self.hands_t
-            self.hands_seq += 1
+            self.hands[src], self.hands_t[src] = out, time.time()
+            self.captured[src] = captured or self.hands_t[src]
+            self.hands_seq[src] += 1
             self.cond.notify_all()
 
     # ---------- web ----------
@@ -219,42 +264,41 @@ class Space:
                 send(h, 200, f.read(), "text/html; charset=utf-8")
 
         def state(h, q):
-            send(h, 200, json.dumps({"objects": space.objects, "seq": space.seq, "source": space.source, "region": list(SPACE_REGION),
-                                     "board": space.board}), "application/json")
+            view = "desk" if q.get("view") == "desk" else "hq"
+            send(h, 200, json.dumps({"objects": [o for o in space.objects if o.get("on", "hq") == view], "seq": space.seq,
+                                     "source": "desk" if view == "desk" else "webcam", "region": list(SPACE_REGION),
+                                     "board": space.boards[view]}), "application/json")
 
         def stream(h, q):
             h.send_response(200)
             h.send_header("Content-Type", "text/event-stream")
             h.send_header("Cache-Control", "no-store")
             h.end_headers()
-            space.active, space.last_seen_page = True, time.time()
+            view = "desk" if q.get("view") == "desk" else "hq"
+            src = "desk" if view == "desk" else "webcam"    # each page gets its own camera's hands, nothing else
+            space.seen[view] = time.time()
             seen_ev, seen_hands = space.seq, -1
             try:
                 while True:
                     with space.cond:
                         space.cond.wait(timeout=0.5)
-                        evs = [e for s, e in space.events if s > seen_ev]
+                        evs = [e for s, e in space.events if s > seen_ev and space._view_of(e) == view]
                         seen_ev = space.seq
                         hands = None
-                        if space.hands_seq != seen_hands:
-                            seen_hands = space.hands_seq
-                            hands = space.hands if time.time() - space.hands_t < 0.5 else []
-                    msg = {}
+                        if space.hands_seq[src] != seen_hands:
+                            seen_hands = space.hands_seq[src]
+                            hands = space.hands[src] if time.time() - space.hands_t[src] < 0.5 else []
+                    msg = {"src": src}
                     if evs:
                         msg["ev"] = evs
                     if hands is not None:
                         msg["hands"] = hands
-                        msg["ct"] = int(getattr(space, "captured", time.time()) * 1000)
-                    if msg or True:
-                        msg["src"] = space.source
-                        h.wfile.write(("data: " + json.dumps(msg) + "\n\n").encode())
-                        h.wfile.flush()
-                    space.last_seen_page = time.time()
+                        msg["ct"] = int(space.captured[src] * 1000)
+                    h.wfile.write(("data: " + json.dumps(msg) + "\n\n").encode())
+                    h.wfile.flush()
+                    space.seen[view] = time.time()
             except Exception:
                 return
-            finally:
-                if time.time() - space.last_seen_page > 2:
-                    space.active = False
 
         def file(h, q):
             real = allowed_file(q.get("path", ""))
@@ -289,12 +333,14 @@ class Space:
                         q[k] = json.loads(q[k])
                     except Exception:
                         q[k] = [i.strip() for i in q[k].split("\n") if i.strip()]
+            if q.get("on") not in ("desk", None):
+                q.pop("on")
             oid = space.add(kind, **q)
             send(h, 200, oid, "text/plain")
 
         def cmd(h, q):
             q.pop("token", None)
-            space.command(q.pop("do", ""), **{k: v for k, v in q.items() if k in ("title", "sub")})
+            space.command(q.pop("do", ""), **{k: v for k, v in q.items() if k in ("title", "sub", "on", "id")})
             send(h, 200, "ok", "text/plain")
 
         def do(h, q):   # buttons on objects
@@ -323,11 +369,15 @@ class Space:
                               "/space/file": file})
 
     # keep "active" honest when the page closes without a clean disconnect
-    def watch(self):
+    @staticmethod
+    def _view_of(ev):
+        if ev.get("type") == "add":
+            return ev["obj"].get("on", "hq")
+        return ev.get("on", "hq")
+
+    def watch(self):   # "active" is worked out from when each page was last seen; nothing to keep in sync now
         while True:
-            time.sleep(2)
-            if self.active and time.time() - self.last_seen_page > 3:
-                self.active = False
+            time.sleep(60)
 
 
 def save_setting(name, value):
@@ -342,7 +392,7 @@ def save_setting(name, value):
 
 
 def jarvis_screen(mons, projector=None):
-    """The Atlas monitor (where HQ goes): JARVIS_DISPLAY if you set it (the setup wizard does). Otherwise the biggest
+    """The Orion monitor (where HQ goes): JARVIS_DISPLAY if you set it (the setup wizard does). Otherwise the biggest
     screen that is neither your main one nor the projector; with just two screens, the second one; with one, the main."""
     try:
         import jarvis_desk
@@ -364,6 +414,13 @@ def jarvis_screen(mons, projector=None):
 
 def route_space(t):
     sp = CURRENT
+    if sp is not None and sp.objects:   # HQ <-> desk view: "put that on the desk", "send the chart back to hq"
+        m = re.fullmatch(r"(?:put|send|move|throw|project|show) (.+?) (?:on|to|onto) (?:the |my )?(desk|mat|projector)(?: view| screen)?", t) or \
+            re.fullmatch(r"(?:put|send|move|bring|throw) (.+?) (?:back )?(?:to|on|onto) (?:the )?(hq|glass|orion screen|main hq)", t)
+        if m:
+            oid = sp.find(m.group(1))
+            if oid and not oid.startswith("w:") and oid in [o["id"] for o in sp.objects]:
+                return ("space_obj", ("sendto", oid, "hq" if m.group(2) in ("hq", "glass", "orion screen", "main hq") else "desk"))
     if sp is not None and sp.active:   # talking about something on the glass screen
         m = re.fullmatch(r"(?:close|remove|hide|dismiss|get rid of|throw away|kill) (.+)", t)
         if m and sp.find(m.group(1)):

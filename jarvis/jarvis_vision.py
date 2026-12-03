@@ -489,7 +489,7 @@ def model_path(name):
 
 
 class FastHands:
-    """The hand model alone, tuned for Atlas Space: both hands, which hand is which (so they never swap when they cross),
+    """The hand model alone, tuned for Orion Space: both hands, which hand is which (so they never swap when they cross),
     lower thresholds so a hand isn't dropped mid move, and a smaller copy of the frame in (the model looks at a few
     hundred pixels anyway, so this is free speed)."""
     def __init__(self, confidence=0.5):
@@ -748,7 +748,7 @@ class Vision:
         self.on_gesture, self.on_face, self.say, self.on_people = on_gesture, on_face, say, on_people
         self.touch = None          # (TouchController, WindowsTouch) while touch mode is on
         self.cad = None            # CadHub while the CAD workshop is open: hands go to the 3D model, not the gestures
-        self.space = None          # Atlas Space: while it's open, both hands go there
+        self.space = None          # Orion Space: while it's open, both hands go there
         self.faceid = None
         self.room = None
         self.enroll = None         # (name, feats list, until, done callback) while learning a face

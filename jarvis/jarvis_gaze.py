@@ -1,5 +1,5 @@
 """
-Atlas knows which screen you're looking at (from your head's direction, read by the webcam's face mesh).
+Orion knows which screen you're looking at (from your head's direction, read by the webcam's face mesh).
 
   "calibrate my eyes"           look at the middle of each screen for 2 seconds when it says so (once)
   "follow my eyes"              the mouse jumps to the screen you turn to (and back to where it was on that screen)

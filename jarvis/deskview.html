@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orion Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* The desk view: projected onto the mat, touched with fingers. Its own screen, separate from HQ.
+   Lit and warm (never black), few big things, every button a big target. */
+:root {
+  --bg0: #b9461d; --bg1: #8a3015; --bg2: #5e200e;
+  --glass: rgba(255, 238, 222, .13); --glass2: rgba(255, 238, 222, .2); --line: rgba(255, 226, 200, .38);
+  --ink: #fff7ef; --soft: rgba(255, 240, 228, .78); --dim: rgba(255, 234, 216, .58); --amber: #ffd48f; --hot: #ffe7c2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font: 500 2vh Inter, system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none;
+  background: radial-gradient(120% 90% at 50% 40%, var(--bg0) 0%, var(--bg1) 55%, var(--bg2) 100%);
+  display: grid; grid-template-rows: auto 1fr auto; gap: 2.2vh; padding: 3vh 3.2vw;
+}
+body::before {   /* a faint dot grid so the mat reads as a surface */
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .22;
+  background-image: radial-gradient(rgba(255, 230, 205, .55) 1px, transparent 1.4px); background-size: 3.2vh 3.2vh;
+}
+.glass {
+  background: linear-gradient(160deg, var(--glass2), var(--glass)); border: 1px solid var(--line); border-radius: 2.4vh;
+  box-shadow: 0 1.2vh 4vh rgba(60, 14, 2, .35), inset 0 1px 0 rgba(255, 255, 255, .28); backdrop-filter: blur(14px);
+}
+h4 { font: 600 1.35vh "JetBrains Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin-bottom: 1.2vh; display: flex; justify-content: space-between; align-items: center; gap: 1vh; }
+
+/* top strip */
+header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 3vw; position: relative; z-index: 1; }
+#clock { font: 600 7.4vh/1 Inter; letter-spacing: -.02em; }
+#date { font: 500 1.9vh Inter; color: var(--soft); margin-top: .6vh; }
+#next { justify-self: center; padding: 1.4vh 2.6vh; display: flex; gap: 1.6vh; align-items: baseline; max-width: 100%; }
+#next b { font: 600 2.6vh Inter; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#next span { color: var(--amber); font: 600 2vh "JetBrains Mono"; white-space: nowrap; }
+#next small { color: var(--soft); font-size: 1.7vh; white-space: nowrap; }
+#wx { text-align: right; color: var(--soft); font-size: 1.9vh; max-width: 22vw; }
+#state { font: 600 1.3vh "JetBrains Mono"; letter-spacing: .24em; color: var(--amber); margin-top: .6vh; text-align: right; }
+
+/* middle: home or Orion's tiles */
+main { position: relative; z-index: 1; min-height: 0; }
+#home { height: 100%; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 2.2vh; }
+#home > .glass { padding: 2.6vh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+#agenda { list-style: none; display: flex; flex-direction: column; gap: 1.1vh; overflow: hidden; }
+#agenda li { display: grid; grid-template-columns: 8.5vh 1fr; gap: 1.4vh; font-size: 2.1vh; align-items: baseline; }
+#agenda li em { font: 600 1.75vh "JetBrains Mono"; font-style: normal; color: var(--amber); }
+#agenda li.past { opacity: .45; }
+#notes { list-style: none; margin-top: auto; padding-top: 1.6vh; border-top: 1px solid var(--line); color: var(--soft); font-size: 1.8vh; display: flex; flex-direction: column; gap: .7vh; }
+#notes:empty { display: none; }
+.focus { align-items: center; justify-content: center; text-align: center; }
+#ring { width: min(30vh, 22vw); aspect-ratio: 1; position: relative; margin: 1vh auto 2.2vh; }
+#ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+#ring .mid { position: absolute; inset: 0; display: grid; place-content: center; }
+#tleft { font: 600 6vh "JetBrains Mono"; }
+#tlabel { color: var(--soft); font-size: 1.8vh; margin-top: .4vh; }
+#ftoday { color: var(--dim); font-size: 1.7vh; margin-top: 1.4vh; }
+.row { display: flex; gap: 1.2vh; justify-content: center; flex-wrap: wrap; }
+.btn {
+  min-width: 9vh; min-height: 7.2vh; padding: 0 2.2vh; border-radius: 1.8vh; display: grid; place-content: center; cursor: pointer;
+  font: 600 2.2vh Inter; color: var(--ink); background: rgba(255, 236, 220, .16); border: 1px solid var(--line);
+  transition: transform .12s, background .12s;
+}
+.btn.main { background: linear-gradient(160deg, #ffd48f, #ff9d5c); color: #4a1606; border-color: transparent; }
+.btn:active, .btn.hit { transform: scale(.94); background: rgba(255, 240, 225, .34); }
+.music { justify-content: space-between; }
+#song { font: 600 3vh Inter; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#artist { color: var(--soft); font-size: 2vh; margin-top: .8vh; }
+.music .row { justify-content: flex-start; }
+
+/* Orion's tiles for the desk */
+#tiles { height: 100%; display: none; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 2.2vh; }
+#tiles.board { grid-template-rows: auto; }
+body.has-tiles #home { display: none; }
+body.has-tiles #tiles { display: grid; }
+#btitle { grid-column: 1 / -1; display: none; align-items: baseline; gap: 2vh; }
+#tiles.board #btitle { display: flex; }
+#btitle b { font: 700 4vh Inter; }
+#btitle span { color: var(--soft); font-size: 2vh; }
+.tile { padding: 2.4vh; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; animation: drop .45s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes drop { from { opacity: 0; transform: translateY(2vh) scale(.97); } }
+.tile .x { width: 5.6vh; height: 5.6vh; border-radius: 1.4vh; display: grid; place-content: center; font-size: 2.2vh; color: var(--ink); background: rgba(255, 236, 220, .14); border: 1px solid var(--line); letter-spacing: 0; cursor: pointer; flex: none; }
+.tile .title { font: 600 3vh/1.2 Inter; margin-bottom: 1.2vh; }
+.tile .body { font-size: 2.3vh; line-height: 1.5; color: var(--soft); overflow: auto; }
+.tile .body b { color: var(--ink); }
+.tile code { font: 500 .9em "JetBrains Mono"; background: rgba(255, 236, 220, .14); padding: .1em .35em; border-radius: .4em; }
+.tile ul.check { list-style: none; display: flex; flex-direction: column; gap: 1vh; overflow: auto; }
+.tile ul.check li { display: flex; gap: 1.6vh; align-items: center; font-size: 2.4vh; padding: 1.1vh 1.4vh; border-radius: 1.4vh; background: rgba(255, 236, 220, .08); cursor: pointer; }
+.tile ul.check li i { width: 3.4vh; height: 3.4vh; border-radius: 1vh; border: 2px solid var(--amber); flex: none; display: grid; place-content: center; font-style: normal; font-size: 2vh; color: #4a1606; }
+.tile ul.check li.done { opacity: .5; text-decoration: line-through; }
+.tile ul.check li.done i { background: var(--amber); }
+.tile .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(14vh, 1fr)); gap: 1.6vh; }
+.tile .kpi { display: flex; flex-direction: column-reverse; gap: .4vh; }
+.tile .kpi b { display: block; font: 700 4.6vh/1.05 Inter; color: var(--hot); }
+.tile .kpi span { color: var(--soft); font-size: 1.8vh; }
+.tile img, .tile video, .tile iframe { width: 100%; flex: 1; min-height: 0; object-fit: contain; border-radius: 1.4vh; border: 0; background: rgba(0, 0, 0, .12); }
+.tile svg.chart { width: 100%; flex: 1; min-height: 0; }
+.tile svg.chart text { font: 500 11px Inter; fill: rgba(255, 240, 228, .8); }
+.tile table { border-collapse: collapse; width: 100%; font-size: 2vh; }
+.tile th { text-align: left; color: var(--amber); font: 600 1.4vh "JetBrains Mono"; letter-spacing: .12em; text-transform: uppercase; padding: .8vh 1vh; border-bottom: 1px solid var(--line); }
+.tile td { padding: .9vh 1vh; border-bottom: 1px solid rgba(255, 226, 200, .14); }
+.tile td.n { text-align: right; font-family: "JetBrains Mono"; }
+.tile pre { font: 500 1.9vh/1.5 "JetBrains Mono"; white-space: pre-wrap; overflow: auto; color: var(--ink); }
+.tile .mer { flex: 1; min-height: 0; display: grid; place-content: center; }
+.tile .mer svg { max-width: 100%; max-height: 100%; }
+.tile .docbody { font-size: 2.2vh; line-height: 1.55; color: var(--soft); overflow: auto; }
+.tile .docbody h1, .tile .docbody h2, .tile .docbody h3 { color: var(--ink); margin: 1.2vh 0 .6vh; font-size: 2.8vh; }
+.tile .docbody li { margin-left: 2.4vh; }
+.legend { display: flex; flex-wrap: wrap; gap: 1.6vh; color: var(--soft); font-size: 1.7vh; margin-top: 1vh; }
+.legend i { display: inline-block; width: 1.4vh; height: 1.4vh; border-radius: .4vh; margin-right: .6vh; vertical-align: -.15vh; }
+
+/* bottom dock */
+footer .btn { font-size: 2.6vh; }
+footer { display: flex; justify-content: center; gap: 1.4vh; position: relative; z-index: 1; }
+footer .sep { width: 1px; background: var(--line); margin: 1vh .6vh; }
+#said { position: fixed; left: 50%; bottom: 13.5vh; transform: translateX(-50%); max-width: 70vw; padding: 1.2vh 2.4vh; font-size: 2.1vh; color: var(--ink); opacity: 0; transition: opacity .4s; z-index: 3; pointer-events: none; text-align: center; }
+#said.on { opacity: 1; }
+#tips { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+#tips i { position: absolute; width: 3vh; height: 3vh; margin: -1.5vh; border-radius: 50%; border: 2px solid var(--hot); box-shadow: 0 0 1.4vh var(--hot); }
+</style>
+</head>
+<body>
+<header>
+  <div><div id="clock">--:--</div><div id="date"></div></div>
+  <div id="next" class="glass"><b id="nextTitle">Nothing else today</b><span id="nextWhen"></span><small id="leave"></small></div>
+  <div><div id="wx"></div><div id="state">ORION</div></div>
+</header>
+<main>
+  <div id="home">
+    <div class="glass"><h4>Today</h4><ul id="agenda"><li>Nothing on the calendar</li></ul><ul id="notes"></ul></div>
+    <div class="glass focus"><h4 style="justify-content:center">Focus</h4>
+      <div id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,236,220,.18)" stroke-width="6"/>
+        <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#ffd48f" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+        <div class="mid"><div id="tleft">--:--</div><div id="tlabel">ready</div></div></div>
+      <div class="row"><div class="btn" data-timer="5">5</div><div class="btn" data-timer="15">15</div><div class="btn main" data-timer="25">25</div><div class="btn" data-timer="50">50</div><div class="btn" data-timer="0">Stop</div></div>
+      <div id="ftoday"></div>
+    </div>
+    <div class="glass music"><div><h4>Music</h4><div id="song">Nothing playing</div><div id="artist"></div></div>
+      <div><div class="row"><div class="btn" data-key="prev">&#9198;</div><div class="btn main" data-key="play_pause">&#9199;</div><div class="btn" data-key="next">&#9197;</div></div>
+      <div class="row" style="margin-top:1.2vh"><div class="btn" data-key="vol_down">Vol &minus;</div><div class="btn" data-key="mute">Mute</div><div class="btn" data-key="vol_up">Vol +</div></div></div>
+    </div>
+  </div>
+  <div id="tiles"><div id="btitle"><b id="bTitle"></b><span id="bSub"></span></div></div>
+</main>
+<footer>
+  <div class="btn" data-key="play_pause">&#9199;</div><div class="btn" data-key="next">&#9197;</div>
+  <div class="sep"></div>
+  <div class="btn" data-timer="25">Focus 25</div>
+  <div class="btn" data-clear="1">Clear desk</div>
+</footer>
+<div id="said" class="glass"></div>
+<div id="tips"></div>
+<script>
+const TOKEN = new URLSearchParams(location.search).get("token") || "";
+const q = (p) => p + (p.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(TOKEN);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmt = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+const act = (say) => fetch(q("/space/do?say=" + encodeURIComponent(say)), { method: "POST" }).catch(() => {});
+const cmd = (what) => fetch(q("/space/cmd?do=" + what + "&on=desk"), { method: "POST" }).catch(() => {});
+
+// ---------- tiles Orion puts on the desk ----------
+const tiles = new Map();
+let board = null;
+const PAL = ["#ffd48f", "#fff1e2", "#ff9d5c", "#ffe7c2", "#ffb07a", "#f6c8ff", "#a8f0c6"];
+const list = (v) => Array.isArray(v) ? v : String(v ?? "").split(/\n|\|/).map((x) => x.trim()).filter(Boolean);
+const nums = (v) => String(v ?? "").split(",").map((x) => parseFloat(x)).filter((x) => !isNaN(x));
+const src = (u) => (u || "").startsWith("/space/") ? q(u) : (u || "");
+
+function chart(d) {
+  const type = (d.type || "bar").toLowerCase(), labels = String(d.labels || "").split(",").map((x) => x.trim());
+  const S = d.series ? String(d.series).split(";").map((p) => { const [n, v] = p.split(":"); return { name: (n || "").trim(), v: nums(v) }; }).filter((s) => s.v.length) : [{ name: "", v: nums(d.values) }];
+  const n = Math.max(0, ...S.map((s) => s.v.length));
+  if (!n) return `<div class="body">No numbers to chart.</div>`;
+  const W = 400, H = 220, L = 36, B = 26, all = S.flatMap((s) => s.v);
+  let mx = Math.max(...all, type === "bar" ? 0 : -Infinity), mn = Math.min(...all, type === "bar" ? 0 : Infinity);
+  if (type !== "bar") { const p = (mx - mn) * .15 || 1; mx += p; mn -= p; }
+  const span = (mx - mn) || 1, Y = (v) => (H - B) - (v - mn) / span * (H - B - 10), X = (i) => L + (n === 1 ? (W - L) / 2 : i * (W - L - 10) / (n - 1));
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = mn + span * k / 4; g += `<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,236,220,.16)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${+v.toPrecision(3)}</text>`; }
+  labels.slice(0, n).forEach((l, i) => { if (n <= 12 || i % Math.ceil(n / 12) === 0) g += `<text x="${type === "bar" ? L + (i + .5) * (W - L) / n : X(i)}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
+  S.forEach((s, si) => {
+    const c = PAL[si % PAL.length];
+    if (type === "bar") { const bw = (W - L) / n / (S.length + .6); s.v.forEach((v, i) => { const x = L + i * (W - L) / n + bw * (.3 + si); g += `<rect x="${x}" y="${v >= 0 ? Y(v) : Y(0)}" width="${bw * .9}" height="${Math.abs(Y(v) - Y(0)) || 1}" rx="3" fill="${c}"/>`; }); }
+    else { const pts = s.v.map((v, i) => `${X(i)},${Y(v)}`).join(" "); g += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`; }
+  });
+  const leg = S.length > 1 ? `<div class="legend">${S.map((s, i) => `<span><i style="background:${PAL[i % PAL.length]}"></i>${esc(s.name)}</span>`).join("")}</div>` : "";
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>${leg}`;
+}
+function table(d) {
+  let rows = d.rows ? (typeof d.rows === "string" ? JSON.parse(d.rows) : d.rows)
+    : String(d.csv || "").replace(/\\n/g, "\n").split(/\r?\n/).filter((l) => l.trim()).map((l) => l.split(",").map((c) => c.replace(/^"|"$/g, "").trim()));
+  if (!rows.length) return `<div class="body">Empty table.</div>`;
+  const [h, ...b] = rows, isN = (v) => /^[-$€£]?\d[\d,.]*%?$/.test(v);
+  return `<div style="overflow:auto"><table><tr>${h.map((x) => `<th>${esc(x)}</th>`).join("")}</tr>${b.slice(0, 20).map((r) => `<tr>${r.map((c) => `<td class="${isN(c) ? "n" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+function inner(d) {
+  const head = `<h4><span>${esc(d.label || d.kind)}</span><span class="x" data-close="${d.id}">&#10005;</span></h4>${d.title ? `<div class="title">${esc(d.title)}</div>` : ""}`;
+  switch (d.kind) {
+    case "list": return head + `<ul class="check">${list(d.items).map((i) => `<li><i></i><span>${fmt(i)}</span></li>`).join("")}</ul>`;
+    case "stats": return head + `<div class="kpis">${list(d.items).map((i) => { const [k, ...v] = String(i).split("="); return `<div class="kpi"><b>${esc(v.join("=") || k)}</b><span>${esc(v.length ? k : "")}</span></div>`; }).join("")}</div>`;
+    case "chart": return head + chart(d);
+    case "table": return head + table(d);
+    case "image": return head + `<img src="${esc(src(d.url))}">`;
+    case "video": { const yt = (d.url || "").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+      return head + (yt ? `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1" allow="autoplay"></iframe>` : `<video src="${esc(src(d.url))}" autoplay muted loop></video>`); }
+    case "pdf": return head + `<iframe src="${esc(src(d.url))}"></iframe>`;
+    case "code": return head + `<pre>${esc(d.body || d.code || "")}</pre>`;
+    case "diagram": return head + `<div class="mer" data-mermaid="1"></div>`;
+    case "doc": return head + `<div class="docbody" data-md="1">${fmt(d.body || d.text || "")}</div>`;
+    case "math": return head + `<div class="body" data-math="1" style="font-size:3vh;text-align:center">${esc(d.body || d.tex || "")}</div>`;
+    case "link": return head + `<div class="body">${esc(d.url)}</div>${d.body ? `<div class="body">${fmt(d.body)}</div>` : ""}`;
+    default: return head + `<div class="body">${fmt(d.body || d.text || "")}</div>`;
+  }
+}
+const LOADED = {};
+function load(url, css) {
+  return LOADED[url] || (LOADED[url] = new Promise((ok, no) => {
+    const el = document.createElement(css ? "link" : "script");
+    if (css) { el.rel = "stylesheet"; el.href = url; } else el.src = url;
+    el.onload = ok; el.onerror = no; document.head.appendChild(el);
+  }));
+}
+async function enhance(el, d) {
+  try {
+    const mer = el.querySelector("[data-mermaid]");
+    if (mer) {
+      await load("https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js");
+      mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: { primaryColor: "#a8401b", primaryTextColor: "#fff7ef", primaryBorderColor: "#ffd48f", lineColor: "#ffd48f", fontFamily: "Inter", fontSize: "20px" } });
+      mer.innerHTML = (await mermaid.render("m" + d.id + Date.now(), String(d.code || d.body || "").replace(/\\n/g, "\n"))).svg;
+    }
+    const md = el.querySelector("[data-md]");
+    if (md) { await load("https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"); md.innerHTML = marked.parse(String(d.body || d.text || "")); }
+    const mt = el.querySelector("[data-math]");
+    if (mt) {
+      await load("https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css", true);
+      await load("https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js");
+      katex.render(String(d.body || d.tex || ""), mt, { throwOnError: false, displayMode: true });
+    }
+  } catch (e) {}
+}
+function span(d, count) {   // Orion's sizes on a board; otherwise a tidy automatic layout
+  if (d.w) return [Math.max(1, Math.min(12, +d.w)), Math.max(1, Math.min(4, +d.h || 1))];
+  const big = ["chart", "table", "diagram", "doc", "image", "video", "pdf", "code"].includes(d.kind);
+  if (count === 1) return [12, 3];
+  if (count === 2) return [6, 3];
+  if (count <= 4) return [6, big ? 2 : 1];
+  return [big ? 6 : 4, big ? 2 : 1];
+}
+function layout() {
+  const box = $("tiles"), all = [...tiles.values()];
+  document.body.classList.toggle("has-tiles", all.length > 0 || !!board);
+  box.classList.toggle("board", !!board);
+  $("bTitle").textContent = board ? board.title || "" : ""; $("bSub").textContent = board ? board.sub || "" : "";
+  all.forEach((t) => { const [w, h] = span(t.d, all.length); t.el.style.gridColumn = `span ${w}`; t.el.style.gridRow = `span ${h}`; });
+}
+function addTile(d) {
+  if (tiles.has(d.id) || d.kind === "reply") return;
+  const el = document.createElement("div");
+  el.className = "glass tile"; el.dataset.id = d.id; el.innerHTML = inner(d);
+  $("tiles").appendChild(el);
+  tiles.set(d.id, { el, d });
+  while (tiles.size > 8) removeTile(tiles.keys().next().value);   // the desk stays clear: oldest goes first
+  enhance(el, d); layout();
+}
+function removeTile(id) { const t = tiles.get(id); if (!t) return; t.el.remove(); tiles.delete(id); layout(); }
+function clearAll() { [...tiles.keys()].forEach((id) => { tiles.get(id).el.remove(); tiles.delete(id); }); board = null; layout(); }
+
+function onEvent(e) {
+  if ((e.on || (e.obj && e.obj.on) || "hq") !== "desk") return;   // the desk only ever shows what was sent to the desk
+  if (e.type === "add") addTile(e.obj);
+  else if (e.type === "update") { const t = tiles.get(e.id); if (t) { Object.assign(t.d, e.patch); t.el.innerHTML = inner(t.d); enhance(t.el, t.d); layout(); } }
+  else if (e.type === "cmd") {
+    if (e.do === "close") removeTile(e.id);
+    else if (e.do === "clear") clearAll();
+    else if (e.do === "board") { clearAll(); board = { title: e.title, sub: e.sub }; layout(); }
+    else if (e.do === "home") { board = null; layout(); }
+    else if (e.do === "reload") location.reload();
+  }
+}
+
+// ---------- touch (the projected mat sends real touches/clicks) ----------
+let timer = null;
+function startTimer(min) {
+  if (!min) { timer = null; act("cancel the timer"); act("stop focus"); return; }
+  timer = { end: Date.now() + min * 60000, total: min * 60000, label: min >= 25 ? "focus" : min + " min timer" };
+  act(min >= 25 ? `lock in for ${min} minutes` : `set a timer for ${min} minutes`);
+}
+document.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest(".btn,.x,ul.check li");
+  if (!b) return;
+  b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 160);
+  if (b.dataset.key) act(b.dataset.key);
+  else if (b.dataset.timer !== undefined) startTimer(+b.dataset.timer);
+  else if (b.dataset.close) { removeTile(b.dataset.close); cmd("close&id=" + encodeURIComponent(b.dataset.close)); }
+  else if (b.dataset.clear) { clearAll(); cmd("clear"); }
+  else if (b.matches("ul.check li")) b.classList.toggle("done");   // tick things off with a finger
+});
+
+// ---------- your day ----------
+function render(s) {
+  const nx = s.next;
+  $("nextTitle").textContent = nx ? nx.title : "Nothing else today";
+  $("nextWhen").textContent = nx ? nx.when || "" : "";
+  $("leave").textContent = nx && nx.leave_in != null ? (nx.leave_in <= 0 ? "leave now" : `leave in ${nx.leave_in} min`) : "";
+  $("wx").textContent = s.weather || "";
+  $("agenda").innerHTML = (s.agenda || []).length ? s.agenda.map((e) => `<li class="${e.past ? "past" : ""}"><em>${esc(e.when)}</em><span>${esc(e.title)}</span></li>`).join("") : "<li><span style='color:var(--dim)'>Nothing on the calendar</span></li>";
+  $("notes").innerHTML = (s.notes || []).slice(-3).map((n) => `<li>${esc(n)}</li>`).join("");
+  $("ftoday").textContent = s.focus_today ? s.focus_today + " min focused today" : "";
+  if (s.focus && s.focus.total && !timer) timer = { end: Date.now() + (s.focus.total - s.focus.done) * 60000, total: s.focus.total * 60000, label: "focus" };
+  const m = (s.music || "").split(" - ");
+  $("song").textContent = m.length > 1 ? m.slice(1).join(" - ") : (s.music || "Nothing playing");
+  $("artist").textContent = m.length > 1 ? m[0] : "";
+  $("state").textContent = (s.orb || "ready").toUpperCase() === "IDLE" ? "ORION" : "ORION · " + String(s.orb).toUpperCase();
+  if (s.said && s.said !== render.said && render.said !== undefined && document.body.classList.contains("has-tiles") === false) say(s.said);
+  render.said = s.said;
+}
+function say(t) { const el = $("said"); el.textContent = t.length > 160 ? t.slice(0, 157) + "…" : t; el.classList.add("on"); clearTimeout(say.h); say.h = setTimeout(() => el.classList.remove("on"), 7000); }
+function tick() {
+  const d = new Date();
+  $("clock").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  $("date").textContent = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  if (timer) {
+    const left = Math.max(0, timer.end - Date.now());
+    $("tleft").textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+    $("tlabel").textContent = timer.label; $("arc").setAttribute("stroke-dashoffset", 1 - left / (timer.total || 1));
+    if (!left) timer = null;
+  } else { $("tleft").textContent = "--:--"; $("tlabel").textContent = "ready"; $("arc").setAttribute("stroke-dashoffset", 1); }
+}
+// fingertips from the desk camera only (never the monitor webcam)
+function onHands(hands) {
+  $("tips").innerHTML = (hands || []).map((h) => { const p = h.pts && h.pts[8]; return p ? `<i style="left:${p[0] * 100}%;top:${p[1] * 100}%"></i>` : ""; }).join("");
+}
+
+async function boot() {
+  try {
+    const s = await (await fetch(q("/space/state?view=desk"))).json();
+    (s.objects || []).forEach(addTile);
+    if (s.board) { board = s.board; layout(); }
+  } catch (e) {}
+  const es = new EventSource(q("/space/stream?view=desk"));
+  es.onmessage = (e) => { const d = JSON.parse(e.data); (d.ev || []).forEach(onEvent); if (d.hands) onHands(d.hands); };
+  es.onerror = () => { es.close(); setTimeout(boot, 2000); };
+}
+async function refresh() { try { render(await (await fetch(q("/command/state"))).json()); } catch (e) {} }
+window.__event = onEvent; window.__render = render;   // for previews and tests
+boot(); refresh(); setInterval(refresh, 3000); tick(); setInterval(tick, 250);
+</script>
+</body>
+</html>

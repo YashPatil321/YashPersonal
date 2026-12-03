@@ -6,7 +6,7 @@ Several things at once.
                                 request. "Play rock and roll" stays one command (a split only counts when every
                                 piece makes sense on its own).
   Background jobs               bigger asks ("research the best laptops under 1000", "draft an email to coach about
-                                Saturday", "clean up my downloads folder") run in the background. Atlas says "on it"
+                                Saturday", "clean up my downloads folder") run in the background. Orion says "on it"
                                 and keeps listening, so you can ask for more. When a job finishes it tells you, without
                                 talking over you. Several can run at the same time.
   "what are you working on"     the jobs still running.   "forget that job" / "never mind that"   drops the newest one.
@@ -16,7 +16,7 @@ import re
 import threading
 import time
 
-BACKGROUND = True            # big asks run in the background while Atlas keeps listening
+BACKGROUND = True            # big asks run in the background while Orion keeps listening
 MAX_JOBS = 4                 # at the same time
 
 SEP = re.compile(r"\s*(?:,\s*(?:and\s+then|and|then|also)?|;|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b)\s+", re.I)

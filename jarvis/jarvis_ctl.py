@@ -304,9 +304,10 @@ def read_text(limit=12000):
 
 
 def space(args):
-    """Puts objects on Atlas Space (the glass workspace) through Atlas's local server.
+    """Puts objects on Orion Space (the glass workspace) through Orion's local server.
     space card --title T --body B | space list --title T item1 item2 ... | space image URL [--title T]
-    space link URL [--title T] [--body B] | space gather | space scatter | space clear"""
+    space link URL [--title T] [--body B] | space gather | space scatter | space clear
+    Add --on desk to any of these to put it on the projected desk view instead of HQ."""
     import json
     import urllib.request
     import jarvis_phone

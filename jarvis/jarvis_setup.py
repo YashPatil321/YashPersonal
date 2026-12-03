@@ -1,12 +1,12 @@
 """
-Atlas setup wizard: python jarvis_setup.py
+Orion setup wizard: python jarvis_setup.py
 
 Walks you through your setup once and writes the answers into local_settings.py:
-  1. screens     shows a big number on every screen, you say which is the Atlas monitor and which is the projector
+  1. screens     shows a big number on every screen, you say which is the Orion monitor and which is the projector
   2. microphone  lists your mics, you pick one, it shows a live level meter so you can see it hears you
   3. speakers    lists outputs, plays a test sound on the one you pick
   4. cameras     shows every camera's picture with its name, you pick the one facing you and the one over the desk
-Run it again any time you change hardware. Close Atlas first (it uses the mic and cameras).
+Run it again any time you change hardware. Close Orion first (it uses the mic and cameras).
 """
 
 import os
@@ -65,7 +65,7 @@ def screens():
     except Exception as e:
         print(f"   (couldn't show the numbers: {e})")
     nums = [str(i) for i in range(len(mons))]
-    a = ask("   Which number is the ATLAS monitor (HQ goes there)? ", nums)
+    a = ask("   Which number is the ORION monitor (HQ goes there)? ", nums)
     if a is not None:
         save("JARVIS_DISPLAY", int(a))
         nm = names.get(tuple(mons[int(a)][:4]), ("", False))[0]
@@ -92,10 +92,10 @@ def microphone():
             continue   # Windows lists each mic once per driver: show it once
         seen.add(key)
         print(f"   {i}: {d['name']}  ({sd.query_hostapis(d['hostapi'])['name']})")
-    a = ask("   Number of the mic Atlas should listen with (Enter = always use the Windows default mic): ", [str(i) for i, _ in ins])
+    a = ask("   Number of the mic Orion should listen with (Enter = always use the Windows default mic): ", [str(i) for i, _ in ins])
     if a is None:
         save("MIC_DEVICE", "default")
-        print("   Atlas follows the Windows default mic now. Change it in Sound settings any time.")
+        print("   Orion follows the Windows default mic now. Change it in Sound settings any time.")
         return
     dev = int(a)
     save("MIC_DEVICE", dev)
@@ -133,7 +133,7 @@ def speakers():
     outs = [(i, d) for i, d in enumerate(devs) if d["max_output_channels"] > 0 and "WASAPI" not in sd.query_hostapis(d["hostapi"])["name"]]
     for i, d in outs:
         print(f"   {i}: {d['name']}")
-    a = ask("   Number of the speakers for Atlas's voice (Enter = Windows default): ", [str(i) for i, _ in outs])
+    a = ask("   Number of the speakers for Orion's voice (Enter = Windows default): ", [str(i) for i, _ in outs])
     if a is None:
         save("SPEAKER_DEVICE", None)
         return
@@ -180,7 +180,7 @@ def cameras():
             tiles.append(t)
         while len(tiles) % 2:
             tiles.append(np.zeros_like(tiles[0]))
-        cv2.imshow("Atlas cameras", np.vstack([np.hstack(tiles[k:k + 2]) for k in range(0, len(tiles), 2)]))
+        cv2.imshow("Orion cameras", np.vstack([np.hstack(tiles[k:k + 2]) for k in range(0, len(tiles), 2)]))
         cv2.waitKey(0)
         cv2.destroyAllWindows()
     except Exception as e:
@@ -197,7 +197,7 @@ def cameras():
 
 
 def main():
-    print("Atlas setup. Close Atlas first (it holds the mic and cameras). Press Enter on any question to skip it.")
+    print("Orion setup. Close Orion first (it holds the mic and cameras). Press Enter on any question to skip it.")
     for step in (screens, microphone, speakers, cameras):
         try:
             step()
@@ -208,12 +208,12 @@ def main():
             print(f"   That step hit a problem ({e}). Moving on.")
     print("""
 Done. Now:
-  1. Start Atlas:              Start-ScheduledTask Jarvis
-  2. HQ opens on your Atlas monitor. Say "Atlas, learn my face" (look at the webcam for a few seconds).
-  3. "Atlas, calibrate my hands"   point at the 4 circles on HQ
-  4. "Atlas, calibrate my eyes"    look at each screen when it says
-  5. "Atlas, desk mode", then "calibrate the desk"   (hands off the mat while the squares show)
-  6. Try it: "Atlas, what's my day look like", "Atlas, visualize my week", push toward HQ to press things.
+  1. Start Orion:              Start-ScheduledTask Jarvis
+  2. HQ opens on your Orion monitor. Say "Orion, learn my face" (look at the webcam for a few seconds).
+  3. "Orion, calibrate my hands"   point at the 4 circles on HQ
+  4. "Orion, calibrate my eyes"    look at each screen when it says
+  5. "Orion, desk mode", then "calibrate the desk"   (hands off the mat while the squares show)
+  6. Try it: "Orion, what's my day look like", "Orion, visualize my week", push toward HQ to press things.
 """)
 
 

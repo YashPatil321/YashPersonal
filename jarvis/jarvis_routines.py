@@ -1,5 +1,5 @@
 """
-Routines: things Atlas does on a schedule, set up and changed by voice.
+Routines: things Orion does on a schedule, set up and changed by voice.
 
   "every friday at 5 remind me to send the report"                 says it at that time
   "every weekday at 8:30 tell me the weather and my agenda"         does it (any command or question) at that time
@@ -7,10 +7,10 @@ Routines: things Atlas does on a schedule, set up and changed by voice.
   "every monday and wednesday at 6 pm remind me practice gear"
   "every 2 hours between 9 and 5 remind me to drink water"
   "what are my routines" / "delete the report routine" / "clear my routines"
-  "don't talk to me unprompted between 11 and 7"   quiet hours: nothing Atlas starts on its own speaks in that
+  "don't talk to me unprompted between 11 and 7"   quiet hours: nothing Orion starts on its own speaks in that
                                                    window (a routine you set inside it still rings, you chose that time)
 
-A routine that comes due while Atlas is busy waits; if it's more than an hour late it's skipped and logged.
+A routine that comes due while Orion is busy waits; if it's more than an hour late it's skipped and logged.
 """
 
 import json
@@ -128,7 +128,7 @@ def you(text):
 
 class Routines:
     def __init__(self, say, run_command, busy=lambda: False, log=_log):
-        """say(text) speaks; run_command(text) handles it like you said it; busy() is True while you're talking to Atlas."""
+        """say(text) speaks; run_command(text) handles it like you said it; busy() is True while you're talking to Orion."""
         self.say, self.run_command, self.busy, self.log = say, run_command, busy, log
         self.items = self._load()
 

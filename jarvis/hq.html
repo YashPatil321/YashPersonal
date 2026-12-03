@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas HQ</title>
+<title>Orion HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +87,7 @@
   .btn.hot { transform: scale(.93); background: linear-gradient(180deg, rgba(255, 106, 77, .55), rgba(255, 106, 77, .2)); }
   .btn.main { background: linear-gradient(180deg, rgba(255, 140, 110, .95), rgba(255, 90, 60, .8)); color: #1c0803; }
 
-  /* the core: Atlas itself */
+  /* the core: Orion itself */
   .obj.core { width: 30vh; height: 30vh; padding: 0; border-radius: 50%; display: grid; place-items: center; }
   .obj.core canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
   .obj.core .mid { position: relative; text-align: center; }
@@ -118,7 +118,7 @@
   #flash { position: fixed; left: 50%; top: 4vh; transform: translateX(-50%); z-index: 4; font: 600 1.6vh "JetBrains Mono", monospace;
     letter-spacing: .25em; color: var(--amber); opacity: 0; transition: opacity .3s; text-transform: uppercase; }
 
-  /* ===== HQ layout: header, your day on the left, Atlas in the middle, the machine on the right ===== */
+  /* ===== HQ layout: header, your day on the left, Orion in the middle, the machine on the right ===== */
   #hq { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-columns: 22vw 1fr 22vw; grid-template-rows: auto 1fr;
     gap: 1.6vh 1.2vw; padding: 2vh 1.6vw; }
   header { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.2vw; }
@@ -155,7 +155,7 @@
   .kv { display: flex; justify-content: space-between; font-size: 1.55vh; padding: .5vh 0; color: var(--dim); }
   .kv b { color: var(--text); font-weight: 500; }
 
-  /* the middle: Atlas, the conversation, and everything it shows you */
+  /* the middle: Orion, the conversation, and everything it shows you */
   #mid { display: flex; flex-direction: column; min-height: 0; gap: 1.4vh; }
   #coreWrap { display: flex; align-items: center; gap: 1.4vw; padding: 0 .4vw; }
   #coreCv { width: 9vh; height: 9vh; flex: none; }
@@ -166,7 +166,7 @@
   .you { align-self: flex-end; max-width: 75%; padding: 1vh 1.1vw; border-radius: 1.8vh 1.8vh .5vh 1.8vh; font-size: 1.75vh;
     background: linear-gradient(180deg, rgba(255,106,77,.24), rgba(255,106,77,.09)); border: 1px solid rgba(255,150,120,.25); }
   .say { font-size: 1.95vh; line-height: 1.5; max-width: 92%; white-space: pre-wrap; }
-  .say::before { content: "ATLAS"; display: block; font: 600 1.1vh "JetBrains Mono", monospace; letter-spacing: .24em; color: var(--ember); margin-bottom: .5vh; }
+  .say::before { content: "ORION"; display: block; font: 600 1.1vh "JetBrains Mono", monospace; letter-spacing: .24em; color: var(--ember); margin-bottom: .5vh; }
 
   #thread .obj.out { opacity: .25; filter: grayscale(.6); }
   #thread .obj h4 .x { display: none; }
@@ -217,7 +217,7 @@
   .pi.sel, .pi:hover { background: rgba(255,106,77,.2); }
   .palfoot { font-size: 1.25vh; color: var(--dim); padding: 1.2vh 1.6vw; border-top: 1px solid rgba(255,255,255,.08); }
 
-  /* ===== board: Atlas clears the screen and lays out whatever it decided to show you ===== */
+  /* ===== board: Orion clears the screen and lays out whatever it decided to show you ===== */
   #board { position: fixed; left: 1.6vw; right: 1.6vw; top: 9vh; bottom: 2vh; z-index: 3; display: none; flex-direction: column; gap: 1.6vh; }
   body.board #board { display: flex; }
   body.board #hq > section { visibility: hidden; }
@@ -237,7 +237,7 @@
   #bgrid .obj h4 .x { display: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(2vh) scale(.98); } }
 
-  /* ===== desk view: the same Atlas, as a lit glass surface on the mat ===== */
+  /* ===== desk view: the same Orion, as a lit glass surface on the mat ===== */
   body.deskview #bg { filter: brightness(1.7) saturate(1.2); }
   body.deskview #hq { grid-template-columns: 1fr; padding: 2.4vh 2vw 14vh; }
   body.deskview #hq > section.col, body.deskview #coreWrap, body.deskview #chips, body.deskview .composer,
@@ -277,7 +277,7 @@
 <canvas id="bg"></canvas>
 <div id="hq">
   <header>
-    <div class="mark">ATLAS <i>HQ</i></div>
+    <div class="mark">ORION <i>HQ</i></div>
     <div id="status">READY</div>
     <div class="sp"></div>
     <div class="now" id="now">--:--<span id="today"></span></div>
@@ -296,12 +296,12 @@
   </section>
 
   <section id="mid">
-    <div id="coreWrap"><canvas id="coreCv"></canvas><div id="said">Say "Atlas" or type below. Answers, charts, plans and files land here.<br>Press <b>/</b> to type, <b>G</b> to put everything back.</div></div>
-    <div id="thread"><div class="empty" id="empty"><b>What do you need?</b>Anything Atlas shows you lands here. Grab a card to pull it out.</div></div>
+    <div id="coreWrap"><canvas id="coreCv"></canvas><div id="said">Say "Orion" or type below. Answers, charts, plans and files land here.<br>Press <b>/</b> to type, <b>G</b> to put everything back.</div></div>
+    <div id="thread"><div class="empty" id="empty"><b>What do you need?</b>Anything Orion shows you lands here. Grab a card to pull it out.</div></div>
     <div id="chips"><div class="pill" data-chat="what's my day look like">My day</div><div class="pill" data-chat="what's due">What's due</div>
       <div class="pill" data-chat="visualize my week">Visualize my week</div><div class="pill" data-chat="anything at the shop">Shop</div>
       <div class="pill" data-chat="pull everything together">Gather</div><div class="pill" id="paletteBtn2" onclick="openPal()">More: Ctrl K</div></div>
-    <div class="composer"><textarea id="box" rows="1" placeholder="Message Atlas"></textarea><button id="send" aria-label="Send">&#8593;</button></div>
+    <div class="composer"><textarea id="box" rows="1" placeholder="Message Orion"></textarea><button id="send" aria-label="Send">&#8593;</button></div>
   </section>
 
   <section class="col">
@@ -318,11 +318,11 @@
   <div class="btn" data-timer="25">Focus 25</div><div class="btn" data-chat="pull everything together">Gather</div><div class="btn" data-chat="clear the space">Clear</div>
 </div>
 <div id="pal"><div class="palbox">
-  <input id="palIn" placeholder="Search everything Atlas can do, or type anything to ask" autocomplete="off">
+  <input id="palIn" placeholder="Search everything Orion can do, or type anything to ask" autocomplete="off">
   <div id="palList"></div>
-  <div class="palfoot">Enter runs it · Up and down to pick · Esc closes · anything not on the list goes straight to Atlas, which can do it on your PC</div>
+  <div class="palfoot">Enter runs it · Up and down to pick · Esc closes · anything not on the list goes straight to Orion, which can do it on your PC</div>
 </div></div>
-<div id="mem"><h3>What Atlas knows <span class="pill" id="memClose">Close</span></h3><div id="memList"></div></div>
+<div id="mem"><h3>What Orion knows <span class="pill" id="memClose">Close</span></h3><div id="memList"></div></div>
 <div id="world"></div>
 <canvas id="handsFx"></canvas>
 <div id="flash"></div>
@@ -340,7 +340,7 @@ const fmt = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^
 const W = () => innerWidth, H = () => innerHeight;
 const world = $("world");
 const VIEW = new URLSearchParams(location.search).get("view") || (location.pathname.startsWith("/desk") ? "desk" : "hq");
-if (VIEW === "desk") { document.body.classList.add("deskview"); document.documentElement.classList.add("deskview"); document.title = "Atlas Desk"; }
+if (VIEW === "desk") { document.body.classList.add("deskview"); document.documentElement.classList.add("deskview"); document.title = "Orion Desk"; }
 function flash(t) { const f = $("flash"); f.textContent = t; f.style.opacity = 1; clearTimeout(flash.h); flash.h = setTimeout(() => f.style.opacity = 0, 1200); }
 
 // ================= objects =================
@@ -351,7 +351,7 @@ function html(d) {
   const x = `<span class="x" data-act="close">&#10005;</span>`;
   switch (d.kind) {
     case "core": return `<canvas></canvas><div class="mid"><div class="clock">--:--</div><div class="date"></div><div class="st">READY</div></div>`;
-    case "reply": return `<h4>Atlas${x}</h4>${d.q ? `<div class="q">${esc(d.q)}</div>` : ""}<div class="body">${fmt(d.text || "…")}</div>`;
+    case "reply": return `<h4>Orion${x}</h4>${d.q ? `<div class="q">${esc(d.q)}</div>` : ""}<div class="body">${fmt(d.text || "…")}</div>`;
     case "list": return `<h4>${esc(d.label || "List")}${x}</h4><div class="title">${esc(d.title || "")}</div><ul>${(d.items || []).map((i) => `<li>${fmt(i)}</li>`).join("")}</ul>`;
     case "image": return `<h4>${esc(d.label || "Image")}${x}</h4>${d.title ? `<div class="title">${esc(d.title)}</div>` : ""}<img src="${esc(src(d.url))}">`;
     case "link": return `<h4>${esc(d.label || "Link")}${x}</h4><div class="title">${esc(d.title || d.url)}</div><div class="url">${esc(d.url)}</div>${d.body ? `<div class="body">${fmt(d.body)}</div>` : ""}<div class="row"><div class="btn main" data-open="${esc(d.url)}">Open</div></div>`;
@@ -576,7 +576,7 @@ function dock(o) {   // a pulled out card flies home into the conversation
 }
 function hydrate(o) { if (o.data.kind === "core") o.cv = o.el.querySelector("canvas"); }
 
-// built in objects: Atlas core, next up, music, timer
+// built in objects: Orion core, next up, music, timer
 function defaults() {}
 const WIDGET = {};
 // ================= physics =================
@@ -894,7 +894,7 @@ function drawHands() {
     hx.strokeStyle = `rgba(${col},.95)`; hx.lineWidth = 3 * k;
     hx.beginPath(); hx.arc(gx * k, gy * k, (isGrab(h.shape) ? 16 : 24) * k, 0, 7); hx.stroke();
     if (isGrab(h.shape)) { hx.fillStyle = `rgba(${col},.35)`; hx.fill(); }
-    // what the hand is doing, in words, so you always know what Atlas sees
+    // what the hand is doing, in words, so you always know what Orion sees
     const word = h.grab ? "holding" : { grab: "grab", squeeze: "grab", pinch: "press", open: "open", point: "point", fist: "grab" }[h.shape] || "";
     if (word) { hx.font = `600 ${12 * k}px "JetBrains Mono", monospace`; hx.fillStyle = `rgba(${col},.9)`; hx.textAlign = "center";
       hx.fillText(word.toUpperCase(), gx * k, gy * k + 42 * k); }
@@ -1017,7 +1017,7 @@ world.addEventListener("wheel", (e) => { const el = e.target.closest(".obj"); if
 world.addEventListener("dblclick", (e) => { const el = e.target.closest(".obj"); const o = el && objs.get(el.dataset.id); if (o && !o.data.pinned) remove(o); });
 addEventListener("keydown", (e) => { if (e.target.closest && e.target.closest("textarea,input")) return; if (e.key === "g") gather(); if (e.key === "s") scatter(); });
 
-// ================= Atlas: the conversation and everything it shows =================
+// ================= Orion: the conversation and everything it shows =================
 const THREAD = new Map();   // id -> {el, data}: replies and the visuals made for them, in order
 const VISUAL = ["chart", "table", "diagram", "stats", "math", "code", "doc", "map", "model", "video", "pdf", "image", "list", "link", "card"];
 let boardOn = false;
@@ -1035,7 +1035,7 @@ function threadAdd(d, intoBoard) {
     el = document.createElement("div"); el.className = "obj " + d.kind; el.dataset.id = d.id; el.innerHTML = html(d);
     if (d.kind === "model") el.style.minHeight = "40vh";
   }
-  if (intoBoard) {   // Atlas's layout: how many of the 12 columns and how many rows this tile takes
+  if (intoBoard) {   // Orion's layout: how many of the 12 columns and how many rows this tile takes
     const w = Math.max(1, Math.min(12, parseInt(d.w) || (["chart", "table", "diagram", "map", "doc", "code", "model", "video"].includes(d.kind) ? 8 : 4)));
     const hh = Math.max(1, Math.min(4, parseInt(d.h) || (["chart", "map", "model", "video", "diagram"].includes(d.kind) ? 2 : 1)));
     el.style.gridColumn = `span ${w}`; el.style.gridRow = `span ${hh}`; el.classList.add("inboard");
@@ -1098,7 +1098,7 @@ function onEvent(ev) {
   }
 }
 
-// typing to Atlas
+// typing to Orion
 let speak = false;
 try { speak = localStorage.getItem("hqSpeak") === "1"; } catch (e) {}
 function toggleSpeak() { speak = !speak; $("speakBtn").classList.toggle("on", speak); try { localStorage.setItem("hqSpeak", speak ? "1" : "0"); } catch (e) {} }
@@ -1107,7 +1107,7 @@ let sent = [], si = -1;
 function send(text) {
   text = (text ?? $("box").value).trim(); if (!text) return;
   sent.push(text); si = -1; $("box").value = ""; grow(); orb = "thinking";
-  fetch(q("/chat/send"), { method: "POST", body: JSON.stringify({ text, speak: speak ? "1" : "0" }) }).catch(() => flash("Atlas isn't reachable"));
+  fetch(q("/chat/send"), { method: "POST", body: JSON.stringify({ text, speak: speak ? "1" : "0" }) }).catch(() => flash("Orion isn't reachable"));
 }
 function grow() { const b = $("box"); b.style.height = "auto"; b.style.height = Math.min(b.scrollHeight, innerHeight * .16) + "px"; }
 $("box").addEventListener("input", grow);
@@ -1125,7 +1125,7 @@ $("thread").addEventListener("pointerdown", (e) => {
 });
 addEventListener("keydown", (e) => { if (e.target === $("box")) return; if (e.key === "/") { e.preventDefault(); $("box").focus(); } });
 
-// ================= the command palette: everything Atlas can do, one keystroke away =================
+// ================= the command palette: everything Orion can do, one keystroke away =================
 const EVERYTHING = [
   ["Your day", ["What's my day look like", "What's due", "What's the weather", "Check my email", "What's next on my calendar", "Read my inbox notes"]],
   ["Visualize", ["Visualize my week", "Chart SolidHauz revenue the last 6 months", "Make a timeline of my college deadlines", "Diagram how a cabinet order flows", "Map out practice"]],
@@ -1135,7 +1135,7 @@ const EVERYTHING = [
   ["Screens", ["Move this to the other screen", "Move this to where I'm looking", "Move everything to the main screen", "Follow my eyes", "Stop following my eyes", "Which screen am I looking at", "Focus layout", "Show desktop"]],
   ["HQ", ["Pull everything together", "Spread it out", "Clear the space", "Calibrate my hands"]],
   ["Desk", ["Desk mode", "Touchscreen mode", "Calibrate the desk", "Desk status", "Desk off", "Print my desk cards"]],
-  ["Atlas", ["What do you remember about me", "Learn my face", "Who's here", "Calibrate my eyes", "What are my routines", "Undo that", "Update yourself", "What version are you", "Voice on", "Voice off", "Who are you"]],
+  ["Orion", ["What do you remember about me", "Learn my face", "Who's here", "Calibrate my eyes", "What are my routines", "Undo that", "Update yourself", "What version are you", "Voice on", "Voice off", "Who are you"]],
   ["PC", ["Lock the PC", "Standby", "Test the computer", "Go to sleep"]],
 ];
 let palSel = 0, palItems = [];
@@ -1144,14 +1144,14 @@ function closePal() { $("pal").classList.remove("open"); }
 function renderPal() {
   const f = $("palIn").value.trim().toLowerCase(), words = f.split(/\s+/).filter(Boolean);
   palItems = []; let h = "";
-  if (f) { palItems.push($("palIn").value.trim()); h += `<div class="pg">Ask Atlas</div><div class="pi" data-i="0">${esc($("palIn").value.trim())}<small>anything</small></div>`; }
+  if (f) { palItems.push($("palIn").value.trim()); h += `<div class="pg">Ask Orion</div><div class="pi" data-i="0">${esc($("palIn").value.trim())}<small>anything</small></div>`; }
   for (const [g, items] of EVERYTHING) {
     const hit = items.filter((t) => words.every((w) => (g + " " + t).toLowerCase().includes(w)));
     if (!hit.length) continue;
     h += `<div class="pg">${g}</div>`;
     for (const t of hit) { h += `<div class="pi" data-i="${palItems.length}">${esc(t)}</div>`; palItems.push(t); }
   }
-  $("palList").innerHTML = h || `<div class="pi">Nothing matches. Press Enter to ask Atlas.</div>`;
+  $("palList").innerHTML = h || `<div class="pi">Nothing matches. Press Enter to ask Orion.</div>`;
   palSel = Math.min(palSel, Math.max(0, palItems.length - 1)); markPal();
   $("palList").querySelectorAll(".pi[data-i]").forEach((el) => el.onclick = () => runPal(+el.dataset.i));
 }
@@ -1177,7 +1177,7 @@ function drawScreens() {
   const box = $("screens"), d = scrData; if (!d || !d.screens.length) { box.innerHTML = "<div class='q'>No screens reported.</div>"; return; }
   // left to right, the way they sit on your desk; each one lists its windows
   box.innerHTML = [...d.screens].sort((a, b) => a.x - b.x).map((m) => {
-    const name = m.jarvis ? "Atlas" : m.projector ? "Projector" : m.primary ? "Main" : "Screen " + (m.i + 1);
+    const name = m.jarvis ? "Orion" : m.projector ? "Projector" : m.primary ? "Main" : "Screen " + (m.i + 1);
     const wins = d.windows.filter((w) => w.screen === m.i);
     return `<div class="scr ${m.jarvis ? "atlas" : ""}" data-s="${m.i}">
       <div class="lab">${name}${m.looking ? '<span class="eye">●</span>' : ""}</div>
@@ -1214,7 +1214,7 @@ async function openMem() {
   $("mem").classList.add("open");
   let f = []; try { f = await (await fetch(q("/command/memory"))).json(); } catch (e) {}
   $("memList").innerHTML = f.length ? f.map((x, i) => `<div class="f"><span><small>${x.kind === "lesson" ? "LESSON" : "FACT"}</small><br>${esc(x.text)}</span><button data-i="${i}">Forget</button></div>`).join("")
-    : `<div class="f"><span>Nothing yet. Tell Atlas to remember something.</span></div>`;
+    : `<div class="f"><span>Nothing yet. Tell Orion to remember something.</span></div>`;
   $("memList").querySelectorAll("button").forEach((b) => b.onclick = async () => {
     const x = f[+b.dataset.i]; await fetch(q("/command/memory?delete=" + encodeURIComponent(x.text) + "&kind=" + x.kind)); openMem();
   });
@@ -1224,12 +1224,12 @@ async function boot() {
   $("box").focus();
   if (!TOKEN) return;
   try {
-    const s = await (await fetch(q("/space/state"))).json(); if (s.region) region = s.region;
+    const s = await (await fetch(q("/space/state?view=" + VIEW))).json(); if (s.region) region = s.region;
     const ids = new Set((s.board && s.board.ids) || []);
     for (const d of s.objects) if (!ids.has(d.id)) threadAdd(d, false);
     if (s.board) { startBoard(s.board.title, s.board.sub); for (const d of s.objects) if (ids.has(d.id)) threadAdd(d, true); }
   } catch (e) {}
-  const es = new EventSource(q("/space/stream"));
+  const es = new EventSource(q("/space/stream?view=" + VIEW));
   es.onmessage = (e) => { const d = JSON.parse(e.data); (d.ev || []).forEach(onEvent); if (d.hands) onHands(d.hands, d.ct); };
   es.onerror = () => { es.close(); setTimeout(boot2, 2000); };
   setInterval(refresh, 4000); refresh();
@@ -1237,7 +1237,7 @@ async function boot() {
   const cs = new EventSource(q("/chat/stream"));
   cs.onmessage = (e) => { const d = JSON.parse(e.data); if (d.state) orb = d.state; };
 }
-function boot2() { const es = new EventSource(q("/space/stream")); es.onmessage = (e) => { const d = JSON.parse(e.data); (d.ev || []).forEach(onEvent); if (d.hands) onHands(d.hands, d.ct); }; es.onerror = () => { es.close(); setTimeout(boot2, 2000); }; }
+function boot2() { const es = new EventSource(q("/space/stream?view=" + VIEW)); es.onmessage = (e) => { const d = JSON.parse(e.data); (d.ev || []).forEach(onEvent); if (d.hands) onHands(d.hands, d.ct); }; es.onerror = () => { es.close(); setTimeout(boot2, 2000); }; }
 let cpuHist = [];
 async function refresh() {
   let s; try { s = await (await fetch(q("/command/state"))).json(); } catch (e) { return; }
