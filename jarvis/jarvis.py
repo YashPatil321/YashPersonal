@@ -418,6 +418,39 @@ def default_mic_name():
         return ""
 
 
+def mic_test():
+    """python jarvis.py --mic-test : close Atlas first. Records 6 seconds and shows what's wrong, if anything."""
+    import jarvis_listen
+    sd = _sd()
+    mic, _ = resolve_devices()
+    name = sd.query_devices(mic, "input")["name"] if mic is not None else (default_mic_name() or sd.query_devices(None, "input")["name"])
+    print(f"Mic: {name}" + ("  (Windows default)" if MIC_DEVICE == "default" else ""))
+    print("Loading the speech model...")
+    model, dev = load_whisper()
+    print(f"Speech model on {'the GPU (best)' if dev == 'cuda' else 'the CPU (slower, less accurate: the GPU model did not load)'}")
+    with Mic(mic):
+        print("Stay quiet for 2 seconds...")
+        quiet = [audio_q.get() for _ in range(25)]
+        noise = float(np.median([np.sqrt(np.mean(f.astype(np.float32) ** 2)) for f in quiet]))
+        print("Now say: \"Atlas, what's on my calendar tomorrow and play some music\"")
+        frames = [audio_q.get() for _ in range(75)]
+    a = np.concatenate(frames).astype(np.float32) / 32768.0
+    peak, rms = float(np.max(np.abs(a))), float(np.sqrt(np.mean(a ** 2)))
+    snr = 20 * np.log10(max(rms * 32768, 1) / max(noise, 1))
+    print(f"\nVoice peak {peak:.2f}   room noise {noise:.0f}   voice over noise {snr:.0f} dB")
+    if peak < 0.05:
+        print("  TOO QUIET: move the mic closer, turn its gain up, or add MIC_GAIN = 4 to local_settings.py")
+    elif peak > 0.95:
+        print("  CLIPPING: turn the mic's gain down a bit")
+    if snr < 12:
+        print("  NOISY: the room is loud compared to your voice. A closer mic (headset or desk mic aimed at you) fixes this")
+    t0 = time.time()
+    text = transcribe(model, a)
+    print(f"\nAtlas heard ({time.time() - t0:.1f}s): {text or '(nothing)'}")
+    if "webcam" in name.lower() or "camera" in name.lower():
+        print("  You're on a webcam mic. A desk mic or headset set as the Windows default will be far more accurate.")
+
+
 def follow_default_mic(jarvis):
     """When Atlas uses the Windows default mic and you pick a different default (Sound settings or the taskbar),
     Atlas restarts itself onto the new one a few seconds later."""
@@ -588,8 +621,10 @@ def transcribe(model, audio):
     prompt = (f"Yash talking to {ASSISTANT_NAME}, his AI. Names and words: " + VOCAB + (", " + VOCAB_EXTRA if VOCAB_EXTRA else "")
               + (", " + learned if learned else "") + ".")
     import jarvis_listen
+    audio = jarvis_listen.clean(audio)   # rumble out, quiet voices up: Whisper hears you much more clearly
     kw = dict(language="en", beam_size=5, vad_filter=True, initial_prompt=prompt, condition_on_previous_text=False,
-              no_speech_threshold=0.6, vad_parameters={"min_silence_duration_ms": 300, "speech_pad_ms": 200})
+              no_speech_threshold=0.6, temperature=[0.0, 0.2, 0.4], best_of=3,
+              vad_parameters={"min_silence_duration_ms": 500, "speech_pad_ms": 300, "threshold": 0.35})
     hot = jarvis_listen.hotwords(ASSISTANT_NAME, VOCAB, VOCAB_EXTRA, learned)
     try:
         segments, _ = model.transcribe(audio, hotwords=hot or None, **kw)   # leans toward your names and words
@@ -3744,6 +3779,8 @@ def main():
             f.write("\n".join(("PASS " if ok else "FAIL ") + n + ("" if ok else "  fix: " + fix) for n, ok, fix in res))
         print("\nSaved to pc-test.txt")
         return
+    if "--mic-test" in sys.argv:   # what Atlas hears: level, noise, and what Whisper makes of it
+        return mic_test()
     if "--hq" in sys.argv:   # open HQ in your browser (Atlas has to be running)
         import webbrowser
         url = f"http://127.0.0.1:{jarvis_phone.PHONE_PORT}/hq?token={jarvis_phone.token()}"
@@ -4199,8 +4236,14 @@ def main():
         spotter = None
         if WAKE_NAME:
             def quick_text(a):
-                segs, _ = whisper.transcribe(a, language="en", beam_size=1, without_timestamps=True, vad_filter=False,
-                                             initial_prompt=f"{ASSISTANT_NAME}.", condition_on_previous_text=False)
+                a = jarvis_listen.clean(a)
+                try:   # quick look for the name: small beam, but primed hard toward "Atlas"
+                    segs, _ = whisper.transcribe(a, language="en", beam_size=2, without_timestamps=True, vad_filter=False,
+                                                 initial_prompt=f"{ASSISTANT_NAME}, {ASSISTANT_NAME}.", condition_on_previous_text=False,
+                                                 hotwords=ASSISTANT_NAME)
+                except TypeError:
+                    segs, _ = whisper.transcribe(a, language="en", beam_size=2, without_timestamps=True, vad_filter=False,
+                                                 initial_prompt=f"{ASSISTANT_NAME}, {ASSISTANT_NAME}.", condition_on_previous_text=False)
                 return " ".join(x.text for x in segs)
             spotter = jarvis_wake.PhraseSpotter(quick_text, WAKE_NAME, noise=noise)
             log(f"also listening for the name '{WAKE_NAME}'")

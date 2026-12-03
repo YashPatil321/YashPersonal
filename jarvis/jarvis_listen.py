@@ -22,6 +22,8 @@ import time
 import numpy as np
 
 RATE = 16000
+VAD_LEVEL = 2          # 0 to 3: how strict the voice detector is. 3 cut off soft or far away voices
+PAUSE_SHORT, PAUSE_MID, PAUSE_LONG = 0.85, 1.05, 1.45   # how long a pause ends what you're saying (long sentence, medium, one word)
 
 
 def _log(msg):
@@ -57,11 +59,11 @@ class NoiseFloor:
 
 # ---------------- is this speech? ----------------
 class VoiceDetector:
-    def __init__(self, aggressiveness=3):
+    def __init__(self, aggressiveness=None):
         self.vad = None
         try:
             import webrtcvad
-            self.vad = webrtcvad.Vad(aggressiveness)
+            self.vad = webrtcvad.Vad(VAD_LEVEL if aggressiveness is None else aggressiveness)
         except Exception:
             pass
 
@@ -99,10 +101,10 @@ class Endpointer:
         if self.silence:
             return self.silence
         if self.voiced < 0.6:
-            return 1.3    # one word so far: you're probably still going
+            return PAUSE_LONG    # one word so far: you're probably still going
         if self.voiced < 2.0:
-            return 0.9
-        return 0.7
+            return PAUSE_MID
+        return PAUSE_SHORT
 
     def feed(self, frame):
         """Returns 'wait' (nothing yet), 'talking', or 'done'."""
@@ -195,3 +197,28 @@ def hotwords(*vocab):
             if w and w.lower() not in (x.lower() for x in words):
                 words.append(w)
     return " ".join(words[:60])
+
+
+def clean(audio):
+    """Makes speech easier for Whisper to read: takes out DC offset and low rumble (fans, desk bumps, AC hum below
+    80 Hz) and brings a quiet recording up to a healthy level. float32 in, float32 out, 16 kHz."""
+    import numpy as np
+    if audio is None or len(audio) == 0:
+        return audio
+    a = audio.astype(np.float32) - float(np.mean(audio))
+    # one pole high pass at about 80 Hz
+    alpha = 1.0 / (1.0 + 2 * 3.14159 * 80 / RATE)
+    y = np.empty_like(a)
+    prev_x = prev_y = 0.0
+    for i in range(0, len(a), 4096):   # chunked so it stays fast in plain numpy
+        seg = a[i:i + 4096]
+        out = np.empty_like(seg)
+        for j, x in enumerate(seg):
+            prev_y = alpha * (prev_y + x - prev_x)
+            prev_x = x
+            out[j] = prev_y
+        y[i:i + 4096] = out
+    peak = float(np.max(np.abs(y))) or 1.0
+    if peak < 0.5:                      # quiet mic: bring it up (at most 8x so noise doesn't explode)
+        y *= min(8.0, 0.7 / peak)
+    return np.clip(y, -1.0, 1.0)

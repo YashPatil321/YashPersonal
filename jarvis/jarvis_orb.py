@@ -100,10 +100,17 @@ def run(demo=False):
     root.after(5000, keep_in_place)
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        sock.bind(("127.0.0.1", PORT))
-    except OSError:
-        return   # another orb is already running
+    for attempt in range(4):
+        try:
+            sock.bind(("127.0.0.1", PORT))
+            break
+        except OSError:
+            # an older orb still holds the port (maybe stuck off screen from an old version): tell it to quit, take over
+            send("quit")
+            time.sleep(0.8)
+    else:
+        _olog("another orb holds the port and won't quit")
+        return
     sock.setblocking(False)
     st = {"state": "idle", "since": time.time()}
     R, r0 = SIZE / 2 - 8, 3.2
@@ -182,8 +189,26 @@ def run(demo=False):
     root.mainloop()
 
 
+def _olog(msg):
+    try:
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "orb.log")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
     if "--quit" in sys.argv:
         send("quit")
     else:
-        run(demo="--demo" in sys.argv)
+        try:
+            _olog("orb starting")
+            run(demo="--demo" in sys.argv)
+            _olog("orb closed")
+        except Exception:
+            import traceback
+            _olog("orb crashed:\n" + traceback.format_exc())
+            if "--demo" in sys.argv:
+                raise
