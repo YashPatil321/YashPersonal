@@ -242,7 +242,8 @@ class Evolver:
             out = self.ask(f"Yash is correcting his voice assistant Orion.\nBefore, Yash said: \"{before_you}\"\nOrion replied or did: "
                            f"\"{before_atlas}\"\nNow Yash says: \"{said}\"\n\nWrite ONE short lesson for Orion to remember, like "
                            "'When Yash says X he means Y' or 'Speech recognition hears NAME as WRONG'. If it's a misheard word, "
-                           "also add a second line starting with VOCAB: and just the correct word or name. If there's no real "
+                           "also add a second line starting with VOCAB: and just the correct word or name, and a third line "
+                           "HEARD: <what speech recognition wrote> -> <what he actually said>. If there's no real "
                            "lesson, reply NONE.")
             out = (out or "").strip()
             if not out or out.upper().startswith("NONE"):
@@ -251,6 +252,13 @@ class Evolver:
                 line = line.strip(" -")
                 if line.upper().startswith("VOCAB:"):
                     self.add_vocab(line[6:].strip())
+                elif line.upper().startswith("HEARD:") and "->" in line:   # fix that mishearing every time from now on
+                    wrong, right = (x.strip(" \"'") for x in line[6:].split("->", 1))
+                    try:
+                        import jarvis_know
+                        jarvis_know.add_fix(wrong, right)
+                    except Exception as ex:
+                        _log(f"heard fix: {ex}")
                 elif line:
                     self.add_lesson(line)
                     _log("learned: " + line)

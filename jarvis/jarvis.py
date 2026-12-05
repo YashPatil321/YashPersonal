@@ -71,6 +71,7 @@ import jarvis_cad
 import jarvis_desk
 import jarvis_faces
 import jarvis_memory
+import jarvis_know
 import jarvis_hqsync
 import jarvis_touch
 import jarvis_uia
@@ -633,7 +634,14 @@ def transcribe(model, audio):
     import jarvis_listen
     kw = dict(language="en", beam_size=5, vad_filter=True, initial_prompt=prompt, condition_on_previous_text=False,
               no_speech_threshold=0.6, vad_parameters={"min_silence_duration_ms": 300, "speech_pad_ms": 200})
-    hot = jarvis_listen.hotwords(ASSISTANT_NAME, VOCAB, VOCAB_EXTRA, learned)
+    vault_names = ""
+    if KNOWLEDGE:   # the people, teams and projects in your vault right now, most important first
+        try:
+            vault_names = ", ".join(KNOWLEDGE.vocab()[:20])
+        except Exception:
+            pass
+    # order matters (the list is cut from the end): corrections, then your vault's names, then the fixed list
+    hot = jarvis_listen.hotwords(ASSISTANT_NAME, learned, vault_names, VOCAB, VOCAB_EXTRA)
     try:
         segments, _ = model.transcribe(audio, hotwords=hot or None, **kw)   # leans toward your names and words
     except TypeError:
@@ -642,7 +650,9 @@ def transcribe(model, audio):
     segs = [s for s in segments if getattr(s, "no_speech_prob", 0) < 0.7
             and not (getattr(s, "no_speech_prob", 0) > 0.4 and getattr(s, "avg_logprob", 0) < -1.0)]
     text = " ".join(s.text.strip() for s in segs).strip()
-    return "" if text.lower().strip(" .!?") in {h.strip(" .!?") for h in HALLUCINATIONS} else text
+    if text.lower().strip(" .!?") in {h.strip(" .!?") for h in HALLUCINATIONS}:
+        return ""
+    return jarvis_know.apply_fixes(text)   # what it misheard before and you corrected, put right
 
 
 TIMING = {}   # how fast the last turn was: when you stopped talking, when the text was ready, when Orion started talking
@@ -1272,7 +1282,7 @@ def _route(text):
         return ("chat_open", None)
     if re.fullmatch(r"(?:open|show|pull up|bring up) (?:the |my )?(?:command center|command centre|mission control|atlas dashboard|your dashboard)", t):
         return ("command_center", None)
-    cc = cc or jarvis_space.route_space(t) or jarvis_gaze.route_gaze(t) or jarvis_monitors.route_monitors(t) or jarvis_trust.route_trust(t) or jarvis_routines.route_routines(t) or jarvis_learn.route_learn(t) or jarvis_vaultstyle.route_vault(t) or jarvis_multi.route_model(t) or jarvis_persona.route_persona(t) or jarvis_multi.route_jobs(t) or jarvis_evolve.route_evolve(t) or jarvis_memory.route_memory(t) or jarvis_chats.route_chats(t) or jarvis_claude.route_claude(t) or jarvis_screen.route_screen(t) or jarvis_uia.route_uia(t) \
+    cc = cc or jarvis_know.route_know(t) or jarvis_space.route_space(t) or jarvis_gaze.route_gaze(t) or jarvis_monitors.route_monitors(t) or jarvis_trust.route_trust(t) or jarvis_routines.route_routines(t) or jarvis_learn.route_learn(t) or jarvis_vaultstyle.route_vault(t) or jarvis_multi.route_model(t) or jarvis_persona.route_persona(t) or jarvis_multi.route_jobs(t) or jarvis_evolve.route_evolve(t) or jarvis_memory.route_memory(t) or jarvis_chats.route_chats(t) or jarvis_claude.route_claude(t) or jarvis_screen.route_screen(t) or jarvis_uia.route_uia(t) \
         or jarvis_faces.route_faces(t) or jarvis_vision.route_vision(t) or jarvis_activity.route_activity(t) \
         or jarvis_brain.route_brain(t) or jarvis_phone.route_phone(t) or jarvis_cad.route_cad(t) or jarvis_desk.route_desk(t) \
         or jarvis_touch.route_touch(t) or jarvis_faces.route_faces(t) or jarvis_vision.route_vision(t) or jarvis_extras.route_extras(t)
@@ -1861,6 +1871,7 @@ def style_now():
         except Exception:
             pass
     return SPOKEN_STYLE
+KNOWLEDGE = None  # set in main: vault recall, the profile of Yash, learned phrasing and habits (jarvis_know)
 CONVOS = None     # set in main: the conversation log (short term memory, transcripts, daily lasting facts)
 MODS = []         # add ons in C:\jarvis\mods, loaded at start
 
@@ -1946,6 +1957,11 @@ def ask_claude(prompt, session_id, claude=None, tools=None, full=False, on_text=
                   f"{os.path.join(WORKDIR, '.cloud_sessions.json')}. His claude.ai chats (from his data export) are notes in his "
                   "vault under Claude/Chats, one per chat: Grep them when he asks what he talked to Claude about. For a chat "
                   "newer than the export, open claude.ai/recents in the browser and read the screen with jarvis_ctl.")
+    if KNOWLEDGE and BRAIN and not BRAIN.guest and len(prompt) < 2000 and not prompt.startswith("[context]"):
+        try:   # his profile, plus the passages of his vault that matter for this question
+            extra += KNOWLEDGE.context(prompt)
+        except Exception as e:
+            log(f"knowledge: {e}")
     if EVOLVER:
         try:
             les = EVOLVER.lessons(1200)
@@ -2724,9 +2740,23 @@ class Jarvis:
                 self.speaker.say(f"Got it. {real.title()} it is. Hi {real.title()}.")
                 return True   # (a bare return here used to read as "quit" and shut Orion down)
         cmd = route(text)
+        if not cmd and KNOWLEDGE:   # your own way of saying a command, or a small slip on one you use a lot
+            alt = KNOWLEDGE.phrases.resolve(text, route)
+            if alt:
+                cmd = route(alt)
+                if cmd:
+                    log(f"understood '{text}' as '{alt}'")
         if cmd:
             log(f"command: {cmd}")
+            if KNOWLEDGE:
+                try:
+                    KNOWLEDGE.phrases.routed(text)
+                    KNOWLEDGE.habits.record(*cmd)
+                except Exception as e:
+                    log(f"phrases: {e}")
             return self.run(*cmd)
+        if KNOWLEDGE:
+            KNOWLEDGE.phrases.missed(text)
         parts = jarvis_multi.split_commands(text, route)
         if parts:
             # several requests in one breath: quick ones now, the rest to Claude as one request
@@ -2742,6 +2772,77 @@ class Jarvis:
                         is not False and keep
             return keep
         return self.ask(text)
+
+    def know_action(self, action, arg, say):
+        k = KNOWLEDGE
+        if not k:
+            say("I need your Obsidian vault for that.")
+            return True
+        if action == "know_rebuild":
+            if k.rebuild_profile(done=lambda ok: self.speaker.say("Updated what I know about you. It's in Jarvis slash Profile in your vault."
+                                                                if ok else "That didn't work. Check the Orion window.")):
+                say("Reading through your notes. Give me a minute or two.")
+            else:
+                say("I'm already on it.")
+        elif action == "know_me":
+            prof = k.profile()
+            if not prof:
+                say("I haven't built your profile yet. Say update what you know about me.")
+            else:
+                about = re.search(r"# About Yash\s*\n(.+?)(?:\n#|\Z)", prof, re.S)
+                say((about.group(1).strip() if about else prof[:400]) + " The rest is in Jarvis slash Profile.")
+                try:
+                    SPACE.add("doc", title="What Orion knows about you", body=prof)
+                except Exception:
+                    pass
+        elif action == "know_habits":
+            sm = k.habits.summary()
+            say("Here's what you usually do. " + re.sub(r"^- ", "", sm.replace("\n- ", ". ")) if sm else
+                "I haven't seen enough yet. Give me a couple of weeks of you using me.")
+        elif action == "know_fix":
+            heard, right = arg
+            jarvis_know.add_fix(heard, right)
+            if EVOLVER:
+                EVOLVER.add_vocab(right if right != right.lower() else right.title())
+            say(f"Got it. {right} from now on.")
+        elif action == "habit_off":
+            p = getattr(self, "last_habit", None)
+            if p:
+                k.habits.turn_off(p)
+                say("Okay, I won't suggest that again.")
+            else:
+                say("I haven't suggested anything lately.")
+        elif action == "phrase_forget":
+            say("Forgotten." if k.phrases.forget(arg) else "I didn't have that one.")
+        return True
+
+    def habit_watch(self):
+        """Offers what you usually do around now, at most once a day per habit, only when you're here and free."""
+        while True:
+            time.sleep(60)
+            try:
+                k, b = KNOWLEDGE, self.brain
+                if not k or not b or b.guest or self.standby or self.speaker.speaking or self.recording:
+                    continue
+                if jarvis_brain.quiet_now() or (b.focus_started and b.focus_timer) or jarvis_brain.idle_seconds() > 600:
+                    continue
+                p = k.habits.due(k.habits.done_today)
+                if not p:
+                    continue
+                k.habits.mark_offered(p)
+                self.last_habit = p
+                try:
+                    act = (p["action"], json.loads(p["arg"]))
+                except Exception:
+                    act = (p["action"], p["arg"])
+                if isinstance(act[1], list):
+                    act = (act[0], tuple(act[1]))
+                with self.lock:
+                    self.pending = lambda a=act: self.run(*a)
+                    self.speaker.say(f"You usually {jarvis_know.describe(p['action'], p['arg'])} around now. Want me to?")
+            except Exception as e:
+                log(f"habits: {e}")
+                time.sleep(300)
 
     def research(self, topic):
         """A real research job: many sources, a report in the vault, a short spoken answer. Runs in the background."""
@@ -3032,6 +3133,8 @@ class Jarvis:
                 gone = jb.drop_newest()
                 say(f"Dropped it: {jarvis_multi.short(gone)}." if gone else "Nothing to drop.")
             return True
+        if action in ("know_rebuild", "know_me", "know_habits", "know_fix", "habit_off", "phrase_forget"):
+            return self.know_action(action, arg, say)
         if action == "confirm":
             job, self.pending = self.pending, None
             if not job:
@@ -3912,6 +4015,12 @@ def main():
     global ACTIVITY, MODS, CONVOS
     MODS = load_mods()
     CONVOS = jarvis_memory.Conversations(vault=BRAIN.vault)
+    global KNOWLEDGE
+    if jarvis_know.KNOW:
+        KNOWLEDGE = jarvis_know.Knowledge(BRAIN.vault, convos=CONVOS,
+                                          ask=lambda pr: ask_claude(pr, None, jarvis.claude, tools="Read,Grep,Glob", model="sonnet")[0])
+        KNOWLEDGE.start()
+        threading.Thread(target=jarvis.habit_watch, daemon=True).start()
     def _said(text):
         CONVOS.add("jarvis", text)
         jarvis_chatui.add("atlas", text)   # the chat window shows everything Orion says
