@@ -37,6 +37,8 @@ section + section{border-top:1px solid var(--line);margin-top:48px}
 .facts dd small{display:block;font-size:14px;font-weight:400;color:var(--ink2);letter-spacing:0;margin-top:2px}
 figure{margin:40px 0}
 figure img{border:1px solid var(--line);border-radius:6px;background:#fff}
+.hint{display:none}
+@media(max-width:760px){.hint{display:inline}}
 figure img.bare{border:0;background:none}
 figcaption{font:14px/1.5 var(--sans);color:var(--ink3);margin-top:10px}
 .pair{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -66,6 +68,8 @@ footer{font:13.5px/1.5 var(--sans);color:var(--ink3);padding:22px 0 40px}
   .facts div{padding:14px 0;border-bottom:1px solid var(--line)}
   .pair,.pair.even,.feats{grid-template-columns:minmax(0,1fr)}
   .meta{margin-bottom:40px}
+  .zoom{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .zoom img{min-width:780px}
 }
 </style>
 </head>
@@ -114,8 +118,8 @@ footer{font:13.5px/1.5 var(--sans);color:var(--ink3);padding:22px 0 40px}
   </div>
   <div class="wide">
     <figure>
-      <img src="/hyatt/dashboard.webp" width="2160" height="810" alt="The dashboard: totals across the top for new leads, open pipeline, won work and quotes out, then columns of jobs by stage from New to Scheduled.">
-      <figcaption>Your pipeline, shown with sample jobs. Jobs sent by SolidHauz carry the dark tag.</figcaption>
+      <div class="zoom"><img src="/hyatt/dashboard.webp" width="2160" height="810" alt="The dashboard: totals across the top for new leads, open pipeline, won work and quotes out, then columns of jobs by stage from New to Scheduled."></div>
+      <figcaption>Your pipeline, shown with sample jobs. Jobs sent by SolidHauz carry the dark tag.<span class="hint"> Swipe to see more.</span></figcaption>
     </figure>
   </div>
   <div class="col">
