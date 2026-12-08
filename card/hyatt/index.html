@@ -57,6 +57,10 @@ td.r,th.r{text-align:right;padding-right:0;white-space:nowrap;font-variant-numer
 tr.total th,tr.total td{font-weight:600;color:var(--ink)}
 .small{font:14.5px/1.55 var(--sans);color:var(--ink3)}
 .scroll{overflow-x:auto}
+h3.sub{font-family:var(--sans);font-size:15.5px;font-weight:600;margin:30px 0 8px}
+ul.plain{margin:0;padding-left:1.2em}
+ul.plain li{margin-bottom:.45em;padding-left:.2em}
+ul.plain li::marker{color:var(--ink3)}
 .qa h3{margin-top:26px;margin-bottom:6px}
 .qa p{color:var(--ink2)}
 .end{background:var(--soft);border-top:1px solid var(--line);margin-top:72px;padding:56px 0 64px}
@@ -82,7 +86,7 @@ footer{font:13.5px/1.5 var(--sans);color:var(--ink3);padding:22px 0 40px}
 
   <p>Hi Hyatt,</p>
   <p>I'm Yash, Neel's son. Since SolidHauz is planning to send more of its install work your way, I went ahead and built a website for SmartHome Residential to show you what it could look like. It's live at <a href="https://smarthomeresidential.vercel.app">smarthomeresidential.vercel.app</a>, so you can click around. Where I didn't have your real details yet, like photos and contact info, I filled in placeholders.</p>
-  <p>This page walks through what's there, the back office behind it, how SolidHauz jobs would come to you through it, and what it would cost to keep it. No pressure either way.</p>
+  <p>Below is what's included and what it would cost to keep it. No pressure either way.</p>
   <p>You'd keep doing the installs. I'd handle the website, the software behind it and everything that keeps it running.</p>
   <p class="sign">Yash</p>
 
@@ -96,78 +100,49 @@ footer{font:13.5px/1.5 var(--sans);color:var(--ink3);padding:22px 0 40px}
 <section>
   <div class="col">
     <span class="num">1</span>
-    <h2>The website</h2>
-    <p>This is what your customers see. It has a page for each kind of work you do: kitchens, cabinets, floating shelves, vanities, media walls, tile, bathrooms and closets. Each page has its own illustration and a few style ideas, and your real job photos take over as you add them.</p>
-    <p>Every page leads to a quote request form. Most people will find you on their phone, so it's built for phones first.</p>
-  </div>
-  <div class="wide">
-    <figure>
-      <div class="pair">
-        <img src="/hyatt/hero.webp" width="1600" height="860" alt="The SmartHome Residential home page: a kitchen illustration beside the headline Your kitchen, installed with care.">
-        <img src="/hyatt/services.webp" width="1400" height="936" alt="The services section with eight illustrated rooms">
-      </div>
-      <figcaption>The home page, and the services section further down it.</figcaption>
-    </figure>
+    <h2>What you get</h2>
+
+    <h3 class="sub">Your website</h3>
+    <ul class="plain">
+      <li>A page for each service: kitchens, cabinets, floating shelves, vanities, media walls, tile, bathrooms and closets.</li>
+      <li>A quote request form on every page, with spam protection so only real people reach you.</li>
+      <li>A gallery of your job photos, which you can add to from your phone.</li>
+      <li>Built for phones first, since that's where most customers will find you.</li>
+    </ul>
+
+    <h3 class="sub">Your dashboard</h3>
+    <ul class="plain">
+      <li>Every lead in one place: from your website, from SolidHauz, or added by you.</li>
+      <li>A board to move each job along: new, contacted, site visit, quoted, scheduled, completed.</li>
+      <li>A file for each customer with their contact details, job value, install date, notes and history.</li>
+      <li>Quotes you build in a few minutes and send as a link. Customers accept on their phone.</li>
+      <li>Your numbers at a glance: new leads, work in play, jobs won and your win rate.</li>
+      <li>Search and filters to find any customer or job quickly.</li>
+    </ul>
+
+    <h3 class="sub">Work from SolidHauz</h3>
+    <ul class="plain">
+      <li>Most SolidHauz kitchen installs, plus non-cabinetry work like tile, vanities and bathrooms, would go to you.</li>
+      <li>Those jobs land on your dashboard automatically, with the customer's details and our notes.</li>
+      <li>When you update one of our jobs, we see it, so nobody has to call to check in.</li>
+      <li>Leads from your own website stay yours. We don't see them and we don't take a cut.</li>
+    </ul>
+
+    <h3 class="sub">We take care of</h3>
+    <ul class="plain">
+      <li>Hosting, your private database and backups.</li>
+      <li>Security updates and fixes.</li>
+      <li>Support within one business day.</li>
+      <li>Up to 30 minutes of changes to the site every month.</li>
+    </ul>
   </div>
 </section>
 
 <section>
   <div class="col">
     <span class="num">2</span>
-    <h2>The back office</h2>
-    <p>Behind the website is a private dashboard that only you log into. It's where every job lives, from the first phone call to the final walkthrough, and it works on a laptop or your phone.</p>
-  </div>
-  <div class="wide">
-    <figure>
-      <div class="zoom"><img src="/hyatt/dashboard.webp" width="2160" height="810" alt="The dashboard: totals across the top for new leads, open pipeline, won work and quotes out, then columns of jobs by stage from New to Scheduled."></div>
-      <figcaption>Your pipeline, shown with sample jobs. Jobs sent by SolidHauz carry the dark tag.<span class="hint"> Swipe to see more.</span></figcaption>
-    </figure>
-  </div>
-  <div class="col">
-    <p>Here's what's in it:</p>
-    <ul class="feats">
-      <li><h3>Every lead in one place</h3><p>Requests from your website, jobs from SolidHauz and anyone you add yourself all land on the same board.</p></li>
-      <li><h3>A column for every stage</h3><p>New, contacted, site visit, quoted, scheduled, completed or lost. Drag a job along as it moves and see the dollar value in each column.</p></li>
-      <li><h3>Numbers at a glance</h3><p>New leads waiting on a call, how much work is in play, what you've won and your win rate, and quotes waiting on an answer.</p></li>
-      <li><h3>A file for each customer</h3><p>Call, text, email or map them with one tap. Address, job value, install date, notes and a history of everything that happened.</p></li>
-      <li><h3>Quotes in a few minutes</h3><p>Line items, tax, a deposit and an expiry date, with your standard terms already written in.</p></li>
-      <li><h3>Customers approve online</h3><p>They open the quote on their phone and accept or decline by typing their name. You hear about it right away.</p></li>
-      <li><h3>Your photo gallery</h3><p>Upload job photos from your phone, tag them by type of work, and choose which ones show on the site.</p></li>
-      <li><h3>No spam leads</h3><p>The quote form checks for bots, so what reaches you is real people.</p></li>
-      <li><h3>Your own database</h3><p>Your customers and jobs sit in a private database set up just for SmartHome Residential, not shared with anyone.</p></li>
-      <li><h3>Search and filters</h3><p>Find anyone by name, phone or address, or show only SolidHauz jobs, only website leads, or only the ones you added.</p></li>
-    </ul>
-  </div>
-  <div class="wide">
-    <figure>
-      <div class="pair even">
-        <img src="/hyatt/lead.webp" width="810" height="1110" alt="A customer file for a kitchen job sent by SolidHauz, with call, text, email and map buttons, the stage, job value, contact details and the note SolidHauz sent.">
-        <img class="bare" src="/hyatt/quote.webp" width="700" height="715" alt="A sample quote for a kitchen installation, total $4,550, accepted online">
-      </div>
-      <figcaption>Left: a job SolidHauz sent over, with its note. Right: a quote as your customer sees it.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section>
-  <div class="col">
-    <span class="num">3</span>
-    <h2>How SolidHauz work reaches you</h2>
-    <p>This would come with a working relationship. Most SolidHauz kitchen installs, plus the non-cabinetry work our customers ask for (tile, vanities, bathrooms and the like), would go to you. Your dashboard and ours would be connected, so none of it runs on texts and phone tag:</p>
-    <ol class="flow">
-      <li>We sell a job and send it over. It shows up on your board with the customer's details and our notes.</li>
-      <li>You call, visit, quote and install, moving the job along as you go.</li>
-      <li>Each time you move one of our jobs or send a quote for it, SolidHauz sees the update automatically. Nobody has to call you to ask where things stand.</li>
-    </ol>
-    <p>Leads from your own website are yours alone. We don't see them and we don't take a cut.</p>
-  </div>
-</section>
-
-<section>
-  <div class="col">
-    <span class="num">4</span>
     <h2>What it costs</h2>
-    <p>Two ways to pay. Both include everything above: hosting, backups, security updates, support within one business day, and up to 30 minutes of changes a month after launch.</p>
+    <p>Two ways to pay. Both include everything above.</p>
     <div class="scroll"><table>
       <thead><tr><th></th><th class="r">Monthly</th><th class="r">Annual</th></tr></thead>
       <tbody>
@@ -207,7 +182,7 @@ footer{font:13.5px/1.5 var(--sans);color:var(--ink3);padding:22px 0 40px}
 
 <section>
   <div class="col">
-    <span class="num">5</span>
+    <span class="num">3</span>
     <h2>What the setup covers</h2>
     <p>Before anything goes live, the site is yours to shape. Change the colours, the wording, the photos, which services you offer, the layout, anything. Send changes as many times as you like and we'll keep going until you love it.</p>
     <ol class="flow">
@@ -224,7 +199,7 @@ footer{font:13.5px/1.5 var(--sans);color:var(--ink3);padding:22px 0 40px}
 
 <section class="qa">
   <div class="col">
-    <span class="num">6</span>
+    <span class="num">4</span>
     <h2>Questions you might have</h2>
     <h3>Who owns my customers and photos?</h3>
     <p>You do. Ask any time and we'll send you a full export, and you get one if you ever leave. SolidHauz owns and maintains the software and licenses it to you while your plan is active.</p>
@@ -249,6 +224,6 @@ footer{font:13.5px/1.5 var(--sans);color:var(--ink3);padding:22px 0 40px}
   </div>
 </div>
 
-<footer><div class="col">Prepared for SmartHome Residential, December 2026. Prices in US dollars. Dashboard screenshots use sample customers.</div></footer>
+<footer><div class="col">Prepared for SmartHome Residential, December 2026. Prices in US dollars.</div></footer>
 </body>
 </html>
