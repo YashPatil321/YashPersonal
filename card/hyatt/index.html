@@ -77,6 +77,17 @@ section{padding:64px 0 0}
 .block.feature{border:2px solid var(--brand)}
 .block > p.pill{display:inline-block;font-size:12px;font-weight:600;background:var(--brand);color:var(--bg);border-radius:99px;padding:3px 10px;margin-bottom:12px}
 .one-inc li::before,.block li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;border:2px solid var(--brand);border-radius:14px;padding:28px;margin:24px 0 8px}
+.pay h3{font-size:20px;margin-bottom:8px}
+.pay-l p{color:var(--ink2);font-size:15.5px}
+.pill-o{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--accent);color:var(--accent) !important;border-radius:99px;padding:2px 10px;margin-bottom:12px !important}
+.pay-price{margin-top:6px;font-size:15px;color:var(--ink2)}
+.pay-price b{font-size:28px;color:var(--ink);letter-spacing:-.02em;margin-right:4px}
+.pay-price span{display:block;font-size:13.5px;color:var(--ink3);margin-top:4px}
+ul.pay-r{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:15px;color:var(--ink2);align-content:start}
+ul.pay-r li{display:grid;grid-template-columns:18px 1fr;gap:9px}
+ul.pay-r b{color:var(--ink);font-weight:600}
+ul.pay-r li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* tables */
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:22px;border:1px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -111,7 +122,7 @@ ol.steps li{margin-bottom:.55em;padding-left:.2em}
 .contact b{display:block;margin-bottom:6px}
 footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px}.plan .for{min-height:0}}
-@media(max-width:760px){.one,.blocks{grid-template-columns:minmax(0,1fr)}.one-inc{border-left:0;border-top:1px solid var(--line)}.cols,.end .wrap{grid-template-columns:minmax(0,1fr);gap:24px}.hero{padding-top:36px}section{padding-top:48px}}
+@media(max-width:760px){.pay,.one,.blocks{grid-template-columns:minmax(0,1fr)}.one-inc{border-left:0;border-top:1px solid var(--line)}.cols,.end .wrap{grid-template-columns:minmax(0,1fr);gap:24px}.hero{padding-top:36px}section{padding-top:48px}}
 </style>
 </head>
 <body>
@@ -227,10 +238,28 @@ footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
     <p class="eyebrow">Add-ons</p>
     <h2>Optional extras</h2>
     <p class="sub">Everything above is included. These are only if you want them, at launch or later.</p>
+
+    <div class="pay">
+      <div class="pay-l">
+        <p class="pill-o">Recommended add-on</p>
+        <h3>Get paid on the spot with Stripe</h3>
+        <p>Take any payment, any way your customer wants to pay: the deposit when they say yes, a progress payment mid-job, or the final balance at the walkthrough. Money goes into your own Stripe account and on to your bank.</p>
+        <div class="pay-price"><b>$250</b> one-time setup <span>No monthly fee from us. Stripe's standard processing fees apply.</span></div>
+      </div>
+      <ul class="pay-r">
+        <li><span><b>Tap to pay.</b> Customers tap their card or phone on your phone, using the Stripe app. No card reader needed.</span></li>
+        <li><span><b>QR code.</b> Show or print a code; the customer scans it and pays on their own phone.</span></li>
+        <li><span><b>Payment link.</b> Text or email a link for any amount.</span></li>
+        <li><span><b>Pay on the quote.</b> Customers pay the deposit right when they accept your quote online.</span></li>
+        <li><span><b>Every way to pay.</b> Cards, Apple Pay, Google Pay and bank transfer.</span></li>
+        <li><span><b>Tracked on the job.</b> See what's been paid and what's still owed in your dashboard.</span></li>
+      </ul>
+    </div>
     <div class="scroll">
       <table class="money">
         <thead><tr><th>Add-on</th><th>What it is</th><th class="r">Price</th></tr></thead>
         <tbody>
+          <tr><th>Stripe payments</th><td>Tap to pay, QR codes, payment links and deposits on quotes, as above</td><td class="r">$250 once + Stripe fees</td></tr>
           <tr><th>Domain and business email</th><td>Your own address, like smarthomeresidential.com, and an email to match</td><td class="r">$75 once</td></tr>
           <tr><th>Google Business Profile</th><td>Set up and verified so you show up on Google Maps and local search</td><td class="r">$200 once</td></tr>
           <tr><th>Extra service page</th><td>A new page for a service you add later</td><td class="r">$100 each</td></tr>
@@ -263,7 +292,7 @@ footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
         <h3>Who owns my customers and photos?</h3>
         <p>You do. Ask any time for a full export, and you get one if you ever leave. SolidHauz maintains the software and licenses it to you while your plan is active.</p>
         <h3>Will I get any other bills?</h3>
-        <p>No. Hosting, the database, backups and updates are all included.</p>
+        <p>No. Hosting, the database, backups and updates are all included. If you add Stripe payments, Stripe takes its standard fee on each payment. We don't add anything on top.</p>
         <h3>Can I switch to yearly later?</h3>
         <p>Yes, switch between paying monthly and yearly at any time.</p>
         <h3>What if I want to stop?</h3>
