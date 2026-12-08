@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartHome Residential Plans</title>
+<meta name="description" content="A website and back office for SmartHome Residential, from SolidHauz: one plan with everything included, and optional add-ons.">
+<style>
+:root{
+  --bg:#ffffff;--panel:#f7f7f5;--ink:#16181d;--ink2:#4b5059;--ink3:#868b94;--line:#e5e6e8;--line2:#d4d6da;
+  --brand:#16181d;--accent:#b4441a;--ok:#1f7a4d;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--panel:#1a1c21;--ink:#eceef1;--ink2:#b5bac3;--ink3:#80868f;--line:#2a2d33;--line2:#3a3e45;--brand:#eceef1;--accent:#f08a5d;--ok:#5cc28e}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+p{margin:0 0 1em}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em}
+h1{font-size:clamp(30px,4.2vw,40px);line-height:1.15}
+h2{font-size:24px;line-height:1.25;margin-bottom:8px}
+h3{font-size:17px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.narrow{max-width:720px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px;font-size:14px;color:var(--ink3);flex-wrap:wrap}
+header.top b{color:var(--ink);font-weight:600}
+.hero{padding-top:56px;padding-bottom:8px}
+.hero .lede{font-size:18px;color:var(--ink2);max-width:62ch;margin-top:18px}
+.letter{margin-top:28px;padding:20px 22px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:720px;color:var(--ink2);font-size:15.5px}
+.letter p:last-child{margin:0}
+section{padding:64px 0 0}
+.eyebrow{font-size:13px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.sub{color:var(--ink2);max-width:62ch}
+
+/* billing switch */
+.switch{display:inline-flex;border:1px solid var(--line2);border-radius:8px;padding:3px;margin:22px 0 0;background:var(--bg)}
+.switch button{font:500 14px var(--sans);border:0;background:none;color:var(--ink2);padding:8px 16px;border-radius:6px;cursor:pointer;min-height:38px}
+.switch button[aria-pressed=true]{background:var(--brand);color:var(--bg)}
+.switch small{color:var(--accent);font-weight:600;margin-left:6px}
+.switch button[aria-pressed=true] small{color:inherit;opacity:.8}
+
+/* plan cards */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;gap:18px;margin-top:24px;align-items:stretch}
+.plan{border:1px solid var(--line);border-radius:12px;padding:26px 24px 24px;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+.plan.rec{border:2px solid var(--brand);padding:25px 23px 23px}
+.tag{position:absolute;top:-12px;left:22px;background:var(--brand);color:var(--bg);font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
+.plan h3{font-size:19px}
+.plan .for{color:var(--ink3);font-size:14.5px;margin-top:4px;min-height:44px}
+.price{margin-top:18px;display:flex;align-items:baseline;gap:6px}
+.price b{font-size:40px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.price span{color:var(--ink3);font-size:15px}
+.per{font-size:13.5px;color:var(--ink3);min-height:20px}
+.setup{font-size:14.5px;color:var(--ink2);margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.plan ul{list-style:none;margin:18px 0 0;padding:0;font-size:14.5px;color:var(--ink2);display:grid;gap:9px;flex:1;align-content:start}
+.plan li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.plan li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.plan li.head{display:block;color:var(--ink);font-weight:600}
+.plan li.head::before{display:none}
+.y1{margin-top:20px;font-size:13.5px;color:var(--ink3);border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:10px}
+.y1 b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+.one{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border:2px solid var(--brand);border-radius:14px;margin-top:24px;overflow:hidden}
+.one-price{padding:28px}
+.one-price h3{font-size:19px}
+.one-price .y1{margin-top:12px}
+.terms{font-size:13px;color:var(--ink3);margin:16px 0 0}
+.one-inc{padding:28px;background:var(--panel);border-left:1px solid var(--line)}
+.inc-h{font-size:13px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.one-inc ul,.block ul{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:15px;color:var(--ink2)}
+.one-inc li,.block li{display:grid;grid-template-columns:18px 1fr;gap:9px}
+.one-inc b{color:var(--ink);font-weight:600}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.block{border:1px solid var(--line);border-radius:12px;padding:24px}
+.block h3{margin-bottom:6px}
+.block > p{color:var(--ink2);font-size:15px;margin-bottom:16px}
+.block.feature{border:2px solid var(--brand)}
+.block > p.pill{display:inline-block;font-size:12px;font-weight:600;background:var(--brand);color:var(--bg);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.one-inc li::before,.block li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;border:2px solid var(--brand);border-radius:14px;padding:28px;margin:24px 0 8px}
+.pay h3{font-size:20px;margin-bottom:8px}
+.pay-l p{color:var(--ink2);font-size:15.5px}
+.pill-o{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--accent);color:var(--accent) !important;border-radius:99px;padding:2px 10px;margin-bottom:12px !important}
+.pay-price{margin-top:6px;font-size:15px;color:var(--ink2)}
+.pay-price b{font-size:28px;color:var(--ink);letter-spacing:-.02em;margin-right:4px}
+.pay-price span{display:block;font-size:13.5px;color:var(--ink3);margin-top:4px}
+ul.pay-r{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:15px;color:var(--ink2);align-content:start}
+ul.pay-r li{display:grid;grid-template-columns:18px 1fr;gap:9px}
+ul.pay-r b{color:var(--ink);font-weight:600}
+ul.pay-r li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* tables */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:22px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+thead th{font-size:13.5px;font-weight:600;background:var(--panel);position:sticky;top:0}
+.cmp{min-width:560px}
+.cmp td{text-align:center;width:20%;color:var(--ink2)}
+.cmp thead th:not(:first-child){text-align:center}
+.cmp thead th.rec{color:var(--accent)}
+.cmp tbody th{font-weight:400;color:var(--ink)}
+.cmp tbody th small{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.cmp tr.grp th{background:var(--panel);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);padding-top:10px;padding-bottom:10px}
+.y{color:var(--ok);font-weight:700}
+.n{color:var(--line2)}
+.cmp td.rec{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.money td.r,.money th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.money tbody th{font-weight:400}
+.money tbody td:first-of-type{color:var(--ink2)}
+.note{font-size:13.5px;color:var(--ink3);margin-top:12px}
+
+/* lists */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:8px}
+ol.steps{margin:14px 0 0;padding-left:1.25em;color:var(--ink2)}
+ol.steps li{margin-bottom:.55em;padding-left:.2em}
+.qa h3{font-size:16px;margin:22px 0 4px}
+.qa p{color:var(--ink2);margin:0}
+.end{margin-top:72px;background:var(--panel);border-top:1px solid var(--line);padding:48px 0}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start}
+.end p{color:var(--ink2)}
+.contact{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:var(--bg);font-size:15px}
+.contact b{display:block;margin-bottom:6px}
+footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px}.plan .for{min-height:0}}
+@media(max-width:760px){.pay,.one,.blocks{grid-template-columns:minmax(0,1fr)}.one-inc{border-left:0;border-top:1px solid var(--line)}.cols,.end .wrap{grid-template-columns:minmax(0,1fr);gap:24px}.hero{padding-top:36px}section{padding-top:48px}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap"><span><b>SolidHauz</b> &nbsp;·&nbsp; Website plan for SmartHome Residential</span><span>December 2026</span></div></header>
+
+<div class="wrap hero">
+  <h1>A website and back office<br>for SmartHome Residential</h1>
+  <p class="lede">A custom website that brings in installs, a dashboard to run every job, and a direct line for SolidHauz work. We build it, host it and keep it running. You keep doing the installs.</p>
+  <div class="letter">
+    <p>Hi Hayat, I'm Yash, Neel's son. Since SolidHauz is planning to send more of its install work your way, I went ahead and built a website for SmartHome Residential to show you what it could look like. Below is everything it includes and what it would cost. I'd love to walk you through the site itself in person. No pressure either way.</p>
+  </div>
+</div>
+
+<section id="plans">
+  <div class="wrap">
+    <p class="eyebrow">The plan</p>
+    <h2>One plan, everything included</h2>
+    <p class="sub">One monthly price covers your website <em>and</em> the back office that runs behind it. Most contractors pay for these separately. Here they come together.</p>
+    <div class="switch" role="group" aria-label="Billing period">
+      <button type="button" id="bm" aria-pressed="true">Pay monthly</button>
+      <button type="button" id="by" aria-pressed="false">Pay yearly <small>2 months free</small></button>
+    </div>
+
+    <div class="one">
+      <div class="one-price">
+        <h3>SmartHome Residential plan</h3>
+        <div class="price"><b data-m="89" data-y="890">$89</b><span data-unit>/ month</span></div>
+        <div class="per" data-per-m="" data-per-y="Works out to about $74 a month"></div>
+        <div class="setup">Setup <b>$600</b> &nbsp;·&nbsp; or 3 × $200</div>
+        <div class="y1"><span>First year total</span><b data-y1-m="1668" data-y1-y="1490">$1,668</b></div>
+        <div class="y1"><span>Each year after</span><b data-y1-m="1068" data-y1-y="890">$1,068</b></div>
+        <p class="terms">Monthly has a 6 month minimum, then continues month to month. Yearly is paid once for 12 months. First year total includes setup.</p>
+      </div>
+      <div class="one-inc">
+        <p class="inc-h">Included in the price</p>
+        <ul>
+          <li><span><b>Your website</b>, with a page for every service you offer</span></li>
+          <li><span><b>Your back office</b>, a private dashboard to run every job</span></li>
+          <li><span><b>SolidHauz jobs</b> delivered straight to that dashboard</span></li>
+          <li><span><b>Hosting, security updates and backups</b></span></li>
+          <li><span><b>30 minutes of changes</b> every month after launch</span></li>
+          <li><span><b>Support</b> within 1 business day</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="included">
+  <div class="wrap">
+    <p class="eyebrow">What's included</p>
+    <h2>What the $89 covers</h2>
+
+    <div class="blocks">
+      <div class="block">
+        <h3>1. Your website</h3>
+        <p>What your customers see. It's built to turn visitors into quote requests.</p>
+        <ul>
+          <li>A home page plus a page for kitchens, cabinets, floating shelves, vanities, media walls, tile, bathrooms and closets</li>
+          <li>A quote request form on every page, with a spam check so only real people reach you</li>
+          <li>A photo gallery you add to from your phone</li>
+          <li>Style ideas customers can browse before they call</li>
+          <li>Built for phones first, since that's where most people will find you</li>
+        </ul>
+      </div>
+
+      <div class="block feature">
+        <p class="pill">Included, no extra charge</p>
+        <h3>2. Your back office</h3>
+        <p>The back office is the private side of your website that only you log into. It's where you run the business: every lead, quote and job in one place, on your laptop or your phone. Software like this usually costs $100 to $300 a month on its own. Here it's part of the $89.</p>
+        <ul>
+          <li>Every lead in one place: from your website, from SolidHauz, or added by you</li>
+          <li>A job board that takes each job from new lead to completed</li>
+          <li>A file for each customer: one-tap call, text, email and map, job value, install date, notes and full history</li>
+          <li>A quote builder with line items, tax, deposit and your standard terms</li>
+          <li>Quotes your customers accept or decline online, from their phone</li>
+          <li>Your numbers at a glance: new leads, work in play, jobs won and win rate</li>
+          <li>Search and filters to find any customer or job</li>
+          <li>Your own private database, not shared with anyone</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3>3. Work from SolidHauz</h3>
+        <p>Your back office is connected to SolidHauz, so the work we send you doesn't run on texts and phone tag.</p>
+        <ul>
+          <li>Most SolidHauz kitchen installs, plus non-cabinetry work like tile, vanities and bathrooms, sent your way</li>
+          <li>Those jobs land in your dashboard automatically, with the customer's details and our notes</li>
+          <li>When you update one of our jobs, we see it, so nobody has to call to check in</li>
+          <li>Leads from your own website stay yours. We don't see them and don't take a cut</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3>4. We look after it</h3>
+        <p>You never deal with servers, software updates or tech problems.</p>
+        <ul>
+          <li>Hosting, security updates and backups</li>
+          <li>Fixes if anything breaks</li>
+          <li>30 minutes of site changes every month</li>
+          <li>Support within 1 business day</li>
+          <li>30 days of free tweaks after launch</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="addons">
+  <div class="wrap">
+    <p class="eyebrow">Add-ons</p>
+    <h2>Optional extras</h2>
+    <p class="sub">Everything above is included. These are only if you want them, at launch or later.</p>
+
+    <div class="pay">
+      <div class="pay-l">
+        <p class="pill-o">Recommended add-on</p>
+        <h3>Full payment processing with Stripe</h3>
+        <p>Take any payment, any way your customer wants to pay: the deposit when they say yes, a progress payment mid-job, or the final balance at the walkthrough. Money goes into your own Stripe account and on to your bank.</p>
+        <div class="pay-price"><b>$500</b> one-time setup <span>No monthly fee from us. Stripe's standard processing fees apply.</span></div>
+      </div>
+      <ul class="pay-r">
+        <li><span><b>Tap to pay.</b> Customers tap their card or phone on your phone, using the Stripe app. No card reader needed.</span></li>
+        <li><span><b>QR code.</b> Show or print a code; the customer scans it and pays on their own phone.</span></li>
+        <li><span><b>Payment link.</b> Text or email a link for any amount.</span></li>
+        <li><span><b>Pay on the quote.</b> Customers pay the deposit right when they accept your quote online.</span></li>
+        <li><span><b>Every way to pay.</b> Cards, Apple Pay, Google Pay and bank transfer.</span></li>
+        <li><span><b>Tracked on the job.</b> See what's been paid and what's still owed in your dashboard.</span></li>
+      </ul>
+    </div>
+    <div class="scroll">
+      <table class="money">
+        <thead><tr><th>Add-on</th><th>What it is</th><th class="r">Price</th></tr></thead>
+        <tbody>
+          <tr><th>Payment processing (Stripe)</th><td>Full payment processing: tap to pay, QR codes, payment links, deposits on quotes and payment tracking</td><td class="r">$500 once + Stripe fees</td></tr>
+          <tr><th>Domain and business email</th><td>Your own address, like smarthomeresidential.com, and an email to match</td><td class="r">$75 once</td></tr>
+          <tr><th>Google Business Profile</th><td>Set up and verified so you show up on Google Maps and local search</td><td class="r">$200 once</td></tr>
+          <tr><th>Extra service page</th><td>A new page for a service you add later</td><td class="r">$100 each</td></tr>
+          <tr><th>More changes</th><td>Anything beyond the 30 minutes included each month</td><td class="r">$50 an hour</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">For comparison, agencies usually charge $6,000 to $15,000 to build a custom contractor site, plus $100 to $300 a month for quoting and lead software. Rough market ranges; none of them connect to SolidHauz.</p>
+  </div>
+</section>
+
+<section id="setup">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <p class="eyebrow">Setup</p>
+        <h2>What happens before launch</h2>
+        <ol class="steps">
+          <li>We go through the site together and make your changes: colours, wording, photos, services and layout.</li>
+          <li>Your phone number, email, license number and service area go in.</li>
+          <li>Your first job photos go into the gallery.</li>
+          <li>Your domain gets connected, if you have one or add one.</li>
+          <li>Your private database is set up and we walk through the dashboard together.</li>
+          <li>We launch on your domain, and small tweaks for the next 30 days are free.</li>
+        </ol>
+      </div>
+      <div class="qa">
+        <p class="eyebrow">Questions</p>
+        <h2>Good to know</h2>
+        <h3>Who owns my customers and photos?</h3>
+        <p>You do. Ask any time for a full export, and you get one if you ever leave. SolidHauz maintains the software and licenses it to you while your plan is active.</p>
+        <h3>Will I get any other bills?</h3>
+        <p>No. Hosting, the database, backups and updates are all included. If you add Stripe payments, Stripe takes its standard fee on each payment. We don't add anything on top.</p>
+        <h3>Can I switch to yearly later?</h3>
+        <p>Yes, switch between paying monthly and yearly at any time.</p>
+        <h3>What if I want to stop?</h3>
+        <p>After the minimum term, cancel any time with 30 days' notice.</p>
+        <h3>When do I pay?</h3>
+        <p>Setup is due at launch, or split into three monthly payments of $200. Plans are billed on the 1st of each month, or once a year.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="end">
+  <div class="wrap">
+    <div>
+      <h2>Next step</h2>
+      <p>If this sounds good, let's set up a time and I'll show you the site in person. Then pick monthly or yearly, I'll send over a short agreement, and we'll make your changes together and launch it on your own domain.</p>
+    </div>
+    <div class="contact">
+      <b>Questions?</b>
+      Reply to my email, or give me or my dad a call. Happy to walk you through it in person too.
+      <p style="margin:12px 0 0;color:var(--ink)">Yash Patil, SolidHauz</p>
+    </div>
+  </div>
+</div>
+
+<footer><div class="wrap">Prepared for SmartHome Residential, December 2026. Prices in US dollars.</div></footer>
+
+<script>
+{
+  const fmt = (n) => '$' + Number(n).toLocaleString('en-US');
+  const bm = document.getElementById('bm'), by = document.getElementById('by');
+  function set(yearly) {
+    bm.setAttribute('aria-pressed', String(!yearly));
+    by.setAttribute('aria-pressed', String(yearly));
+    document.querySelectorAll('.price b').forEach((b) => { b.textContent = fmt(yearly ? b.dataset.y : b.dataset.m); });
+    document.querySelectorAll('[data-unit]').forEach((u) => { u.textContent = yearly ? '/ year' : '/ month'; });
+    document.querySelectorAll('.per').forEach((p) => { p.textContent = yearly ? p.dataset.perY : p.dataset.perM; });
+    document.querySelectorAll('[data-y1-m]').forEach((t) => { t.textContent = fmt(yearly ? t.dataset.y1Y : t.dataset.y1M); });
+  }
+  bm.addEventListener('click', () => set(false));
+  by.addEventListener('click', () => set(true));
+}
+</script>
+</body>
+</html>
