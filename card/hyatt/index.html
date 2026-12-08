@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartHome Residential Plans</title>
-<meta name="description" content="Website and back office plans for SmartHome Residential, from SolidHauz: three options, every feature compared, and optional add-ons.">
+<meta name="description" content="A website and back office for SmartHome Residential, from SolidHauz: one plan with everything included, and optional add-ons.">
 <style>
 :root{
   --bg:#ffffff;--panel:#f7f7f5;--ink:#16181d;--ink2:#4b5059;--ink3:#868b94;--line:#e5e6e8;--line2:#d4d6da;
@@ -60,6 +60,23 @@ section{padding:64px 0 0}
 .y1{margin-top:20px;font-size:13.5px;color:var(--ink3);border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:10px}
 .y1 b{color:var(--ink);font-variant-numeric:tabular-nums}
 
+.one{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border:2px solid var(--brand);border-radius:14px;margin-top:24px;overflow:hidden}
+.one-price{padding:28px}
+.one-price h3{font-size:19px}
+.one-price .y1{margin-top:12px}
+.terms{font-size:13px;color:var(--ink3);margin:16px 0 0}
+.one-inc{padding:28px;background:var(--panel);border-left:1px solid var(--line)}
+.inc-h{font-size:13px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.one-inc ul,.block ul{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:15px;color:var(--ink2)}
+.one-inc li,.block li{display:grid;grid-template-columns:18px 1fr;gap:9px}
+.one-inc b{color:var(--ink);font-weight:600}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.block{border:1px solid var(--line);border-radius:12px;padding:24px}
+.block h3{margin-bottom:6px}
+.block > p{color:var(--ink2);font-size:15px;margin-bottom:16px}
+.block.feature{border:2px solid var(--brand)}
+.block > p.pill{display:inline-block;font-size:12px;font-weight:600;background:var(--brand);color:var(--bg);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.one-inc li::before,.block li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.2-4.2 4.3a.8.8 0 0 1-1.1 0L4.3 8.4a.8.8 0 1 1 1.1-1.1l1.5 1.5 3.7-3.7a.8.8 0 1 1 1.1 1.1Z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* tables */
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:22px;border:1px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -94,15 +111,15 @@ ol.steps li{margin-bottom:.55em;padding-left:.2em}
 .contact b{display:block;margin-bottom:6px}
 footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px}.plan .for{min-height:0}}
-@media(max-width:760px){.cols,.end .wrap{grid-template-columns:minmax(0,1fr);gap:24px}.hero{padding-top:36px}section{padding-top:48px}}
+@media(max-width:760px){.one,.blocks{grid-template-columns:minmax(0,1fr)}.one-inc{border-left:0;border-top:1px solid var(--line)}.cols,.end .wrap{grid-template-columns:minmax(0,1fr);gap:24px}.hero{padding-top:36px}section{padding-top:48px}}
 </style>
 </head>
 <body>
 
-<header class="top"><div class="wrap"><span><b>SolidHauz</b> &nbsp;·&nbsp; Website plans for SmartHome Residential</span><span>December 2026</span></div></header>
+<header class="top"><div class="wrap"><span><b>SolidHauz</b> &nbsp;·&nbsp; Website plan for SmartHome Residential</span><span>December 2026</span></div></header>
 
 <div class="wrap hero">
-  <h1>Website and back office plans<br>for SmartHome Residential</h1>
+  <h1>A website and back office<br>for SmartHome Residential</h1>
   <p class="lede">A custom website that brings in installs, a dashboard to run every job, and a direct line for SolidHauz work. We build it, host it and keep it running. You keep doing the installs.</p>
   <div class="letter">
     <p>Hi Hyatt, I'm Yash, Neel's son. Since SolidHauz is planning to send more of its install work your way, I went ahead and built a website for SmartHome Residential to show you what it could look like. It's live at <a href="https://smarthomeresidential.vercel.app">smarthomeresidential.vercel.app</a>, with placeholders where I didn't have your real photos and details yet. Below is what it would cost to keep it. No pressure either way.</p>
@@ -111,103 +128,96 @@ footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
 
 <section id="plans">
   <div class="wrap">
-    <p class="eyebrow">Plans</p>
-    <h2>Two options</h2>
-    <p class="sub">Both plans include unlimited design changes before launch, hosting, security updates and support. You can switch between them at any time.</p>
+    <p class="eyebrow">The plan</p>
+    <h2>One plan, everything included</h2>
+    <p class="sub">One monthly price covers your website <em>and</em> the back office that runs behind it. Most contractors pay for these separately. Here they come together.</p>
     <div class="switch" role="group" aria-label="Billing period">
       <button type="button" id="bm" aria-pressed="true">Pay monthly</button>
       <button type="button" id="by" aria-pressed="false">Pay yearly <small>2 months free</small></button>
     </div>
 
-    <div class="plans">
-      <div class="plan rec">
-        <span class="tag">Base plan</span>
-        <h3>Website + Back office</h3>
-        <p class="for">Everything we've built: your website, your dashboard, and the connection to SolidHauz.</p>
+    <div class="one">
+      <div class="one-price">
+        <h3>SmartHome Residential plan</h3>
         <div class="price"><b data-m="89" data-y="890">$89</b><span data-unit>/ month</span></div>
         <div class="per" data-per-m="" data-per-y="Works out to about $74 a month"></div>
         <div class="setup">Setup <b>$600</b> &nbsp;·&nbsp; or 3 × $200</div>
-        <ul>
-          <li>Custom website with all 8 service pages</li>
-          <li>Quote request form with spam protection</li>
-          <li>Photo gallery you update from your phone</li>
-          <li>Dashboard with every lead and job in one place</li>
-          <li>Job board from new lead to completed</li>
-          <li>Customer files with notes and full history</li>
-          <li>Quotes customers accept online</li>
-          <li>SolidHauz jobs delivered to your dashboard</li>
-          <li>Your own private database</li>
-          <li>Hosting, security updates and backups</li>
-          <li>30 minutes of site changes a month</li>
-          <li>Support within 1 business day</li>
-        </ul>
         <div class="y1"><span>First year total</span><b data-y1-m="1668" data-y1-y="1490">$1,668</b></div>
+        <div class="y1"><span>Each year after</span><b data-y1-m="1068" data-y1-y="890">$1,068</b></div>
+        <p class="terms">Monthly has a 6 month minimum, then continues month to month. Yearly is paid once for 12 months. First year total includes setup.</p>
       </div>
-
-      <div class="plan">
-        <h3>Plus</h3>
-        <p class="for">The base plan, plus help getting found locally and more of our time.</p>
-        <div class="price"><b data-m="119" data-y="1190">$119</b><span data-unit>/ month</span></div>
-        <div class="per" data-per-m="" data-per-y="Works out to about $99 a month"></div>
-        <div class="setup">Setup <b>$600</b> &nbsp;·&nbsp; or 3 × $200</div>
+      <div class="one-inc">
+        <p class="inc-h">Included in the price</p>
         <ul>
-          <li class="head">Everything in the base plan, plus:</li>
-          <li>Your own domain and business email</li>
-          <li>Google Business Profile set up and kept current</li>
-          <li>1 hour of site changes a month</li>
-          <li>Same-day support on weekdays</li>
+          <li><span><b>Your website</b>, with a page for every service you offer</span></li>
+          <li><span><b>Your back office</b>, a private dashboard to run every job</span></li>
+          <li><span><b>SolidHauz jobs</b> delivered straight to that dashboard</span></li>
+          <li><span><b>Hosting, security updates and backups</b></span></li>
+          <li><span><b>Unlimited design changes</b> before launch</span></li>
+          <li><span><b>30 minutes of changes</b> every month after launch</span></li>
+          <li><span><b>Support</b> within 1 business day</span></li>
         </ul>
-        <div class="y1"><span>First year total</span><b data-y1-m="2028" data-y1-y="1790">$2,028</b></div>
       </div>
     </div>
-    <p class="note">Monthly plans have a 6 month minimum, then continue month to month. Yearly plans are paid once for 12 months. First year totals include setup.</p>
   </div>
 </section>
 
-<section id="compare">
+<section id="included">
   <div class="wrap">
-    <p class="eyebrow">Compare</p>
-    <h2>Every feature, side by side</h2>
-    <div class="scroll">
-      <table class="cmp">
-        <thead><tr><th>Feature</th><th class="rec">Base</th><th>Plus</th></tr></thead>
-        <tbody>
-          <tr class="grp"><th colspan="3">Website</th></tr>
-          <tr><th>Custom website<small>Home page plus a page for kitchens, cabinets, shelves, vanities, media walls, tile, bathrooms and closets</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Built for phones first</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Quote request form<small>With a spam check so only real people reach you</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Photo gallery<small>Upload from your phone, tag by type of work, choose what shows</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Style ideas for customers to browse</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Your own domain and business email</th><td class="rec">$75 add-on</td><td><span class="y">✓</span></td></tr>
+    <p class="eyebrow">What's included</p>
+    <h2>What the $89 covers</h2>
 
-          <tr class="grp"><th colspan="3">Back office</th></tr>
-          <tr><th>Private dashboard login</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Every lead in one place<small>Website requests, SolidHauz jobs and ones you add yourself</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Job board<small>New, contacted, site visit, quoted, scheduled, completed, lost</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Customer files<small>One-tap call, text, email and map, job value, install date, notes, history</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Quote builder<small>Line items, tax, deposit, expiry date and your standard terms</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Online quote approval<small>Customers accept or decline on their phone</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Business numbers<small>New leads, work in play, jobs won and win rate</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Search and filters</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Private database for your customers</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <div class="blocks">
+      <div class="block">
+        <h3>1. Your website</h3>
+        <p>What your customers see. It's built to turn visitors into quote requests.</p>
+        <ul>
+          <li>A home page plus a page for kitchens, cabinets, floating shelves, vanities, media walls, tile, bathrooms and closets</li>
+          <li>A quote request form on every page, with a spam check so only real people reach you</li>
+          <li>A photo gallery you add to from your phone</li>
+          <li>Style ideas customers can browse before they call</li>
+          <li>Built for phones first, since that's where most people will find you</li>
+        </ul>
+      </div>
 
-          <tr class="grp"><th colspan="3">SolidHauz connection</th></tr>
-          <tr><th>SolidHauz install work sent your way</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>SolidHauz jobs arrive in your dashboard<small>With the customer's details and our notes</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Automatic status updates back to SolidHauz<small>No calls to check where a job stands</small></th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Your own website leads stay yours, no cut taken</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+      <div class="block feature">
+        <p class="pill">Included, no extra charge</p>
+        <h3>2. Your back office</h3>
+        <p>The back office is the private side of your website that only you log into. It's where you run the business: every lead, quote and job in one place, on your laptop or your phone. Software like this usually costs $100 to $300 a month on its own. Here it's part of the $89.</p>
+        <ul>
+          <li>Every lead in one place: from your website, from SolidHauz, or added by you</li>
+          <li>A job board that takes each job from new lead to completed</li>
+          <li>A file for each customer: one-tap call, text, email and map, job value, install date, notes and full history</li>
+          <li>A quote builder with line items, tax, deposit and your standard terms</li>
+          <li>Quotes your customers accept or decline online, from their phone</li>
+          <li>Your numbers at a glance: new leads, work in play, jobs won and win rate</li>
+          <li>Search and filters to find any customer or job</li>
+          <li>Your own private database, not shared with anyone</li>
+        </ul>
+      </div>
 
+      <div class="block">
+        <h3>3. Work from SolidHauz</h3>
+        <p>Your back office is connected to SolidHauz, so the work we send you doesn't run on texts and phone tag.</p>
+        <ul>
+          <li>Most SolidHauz kitchen installs, plus non-cabinetry work like tile, vanities and bathrooms, sent your way</li>
+          <li>Those jobs land in your dashboard automatically, with the customer's details and our notes</li>
+          <li>When you update one of our jobs, we see it, so nobody has to call to check in</li>
+          <li>Leads from your own website stay yours. We don't see them and don't take a cut</li>
+        </ul>
+      </div>
 
-          <tr class="grp"><th colspan="3">Service</th></tr>
-          <tr><th>Google Business Profile set up and kept current</th><td class="rec">$200 add-on</td><td><span class="y">✓</span></td></tr>
-          <tr><th>Unlimited design changes before launch</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Hosting, security updates and backups</th><td class="rec"><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-          <tr><th>Site changes included each month</th><td class="rec">30 min</td><td>1 hour</td></tr>
-          <tr><th>Support response</th><td class="rec">1 business day</td><td>Same day</td></tr>
-          <tr><th>Walkthrough at launch</th><td class="rec">1 hour</td><td>1 hour</td></tr>
-          <tr><th>Free tweaks after launch</th><td class="rec">30 days</td><td>30 days</td></tr>
-        </tbody>
-      </table>
+      <div class="block">
+        <h3>4. We look after it</h3>
+        <p>You never deal with servers, software updates or tech problems.</p>
+        <ul>
+          <li>Hosting, security updates and backups</li>
+          <li>Fixes if anything breaks</li>
+          <li>30 minutes of site changes every month</li>
+          <li>Support within 1 business day</li>
+          <li>Unlimited design changes before launch, and 30 days of free tweaks after</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -215,8 +225,8 @@ footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
 <section id="addons">
   <div class="wrap">
     <p class="eyebrow">Add-ons</p>
-    <h2>Extras, if and when you want them</h2>
-    <p class="sub">Add any of these to the base plan, at launch or later. They're included in Plus where noted above.</p>
+    <h2>Optional extras</h2>
+    <p class="sub">Everything above is included. These are only if you want them, at launch or later.</p>
     <div class="scroll">
       <table class="money">
         <thead><tr><th>Add-on</th><th>What it is</th><th class="r">Price</th></tr></thead>
@@ -224,7 +234,7 @@ footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
           <tr><th>Domain and business email</th><td>Your own address, like smarthomeresidential.com, and an email to match</td><td class="r">$75 once</td></tr>
           <tr><th>Google Business Profile</th><td>Set up and verified so you show up on Google Maps and local search</td><td class="r">$200 once</td></tr>
           <tr><th>Extra service page</th><td>A new page for a service you add later</td><td class="r">$100 each</td></tr>
-          <tr><th>More changes</th><td>Anything beyond your plan's included time each month</td><td class="r">$50 an hour</td></tr>
+          <tr><th>More changes</th><td>Anything beyond the 30 minutes included each month</td><td class="r">$50 an hour</td></tr>
         </tbody>
       </table>
     </div>
@@ -254,8 +264,8 @@ footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
         <p>You do. Ask any time for a full export, and you get one if you ever leave. SolidHauz maintains the software and licenses it to you while your plan is active.</p>
         <h3>Will I get any other bills?</h3>
         <p>No. Hosting, the database, backups and updates are all included.</p>
-        <h3>Can I change plans?</h3>
-        <p>Yes, switch between the base plan and Plus at any time, with no extra setup fee.</p>
+        <h3>Can I switch to yearly later?</h3>
+        <p>Yes, switch between paying monthly and yearly at any time.</p>
         <h3>What if I want to stop?</h3>
         <p>After the minimum term, cancel any time with 30 days' notice.</p>
         <h3>When do I pay?</h3>
@@ -269,7 +279,7 @@ footer{padding:22px 0 40px;font-size:13px;color:var(--ink3)}
   <div class="wrap">
     <div>
       <h2>Next step</h2>
-      <p>Have a look at the live site, pick the base plan or Plus, monthly or yearly, and I'll send over a short agreement. Then we'll shape the site together and launch it when you're happy with it.</p>
+      <p>Have a look at the live site, pick monthly or yearly, and I'll send over a short agreement. Then we'll shape the site together and launch it when you're happy with it.</p>
       <p>Live site: <a href="https://smarthomeresidential.vercel.app">smarthomeresidential.vercel.app</a></p>
     </div>
     <div class="contact">
