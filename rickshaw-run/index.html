@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rickshaw run</title>
-<meta name="claude:search" content="A one-button jumping game drawn in glowing neon lines on a pure black background, made to be projected on a wall so only the drawing lights up. A little auto-rickshaw drives along a night road and jumps over cones, sleeping cows, clay pots and milestones while catching laddoos. Players take turns and compete for the best score, with English and Hindi text. It is an endless runner, like a side-scrolling jump-over-obstacles game.">
+<meta name="claude:search" content="A one-button jumping game drawn in glowing neon lines on a pure black background, made to be projected on a wall so only the drawing lights up. A little auto-rickshaw drives along a night road under flying kites, past domes, temples and a city gate, and jumps over cones, sleeping cows, clay pots and milestones while catching laddoos. Players take turns and compete for the best score, with English and Hindi text. It is an endless runner, like a side-scrolling jump-over-obstacles game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
@@ -64,10 +64,11 @@ addEventListener('resize',size);size();
 let P={names:['Grandma','Grandpa','',''],best:[0,0,0,0],muted:false,cur:0};
 /* game */
 let G=null,state='menu',last=performance.now(),t=0,flash=null;
+const kites=[{x:.3,y:.18,c:'#ff4fb0',p:0},{x:.55,y:.1,c:'#39ff9a',p:2},{x:.7,y:.3,c:'#ffd23f',p:4},{x:.12,y:.32,c:'#46e3ff',p:1}];
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.4+.3,p:Math.random()*6}));
 /* skyline outline, in u, repeats every 260u */
-const sky=(()=>{const s=[];let X=0;const kinds=['b','dome','spire','b','min','b','dome','b'];let i=0;
- while(X<260){const k=kinds[i++%kinds.length],w=k==='min'?5:10+((i*37)%9),h=k==='b'?10+((i*53)%14):k==='spire'?26:k==='min'?24:16;s.push({k,X,w,h});X+=w+3+((i*29)%6)}return s})();
+const sky=(()=>{const s=[];let X=0;const kinds=['b','dome','spire','gate','min','b','dome','b','spire'];let i=0;
+ while(X<260){const k=kinds[i++%kinds.length],w=k==='min'?5:k==='gate'?14:10+((i*37)%9),h=k==='b'?10+((i*53)%14):k==='spire'?26:k==='min'?24:k==='gate'?22:16;s.push({k,X,w,h});X+=w+3+((i*29)%6)}return s})();
 
 /* ---------- sound ---------- */
 let ac=null;
@@ -183,6 +184,12 @@ function draw(dt){
  for(const s of stars){x.globalAlpha=.35+.35*Math.sin(t*1.5+s.p);x.fillStyle=COL.w;x.beginPath();x.arc(((s.x*W-dist*u*.01)%W+W)%W,s.y*gy,s.r,0,7);x.fill()}
  x.globalAlpha=1;
  at(W*.82,H*.17,()=>{glow(COL.w,.5,20);x.beginPath();x.arc(0,0,6,-1.2,1.9);x.arc(2.6,-1,5.2,1.75,-1.05,true);x.stroke()});
+ // kites (patang)
+ for(const k of kites){const kx=((k.x*W-dist*u*.05)%(W+200)+W+200)%(W+200)-100,ky=k.y*H+Math.sin(t*1.3+k.p)*1.5*u,sw=Math.sin(t*2+k.p)*.25;
+  at(kx,ky,()=>{x.rotate(sw);glow(k.c,.4,12);x.beginPath();x.moveTo(0,-5);x.lineTo(4,0);x.lineTo(0,5);x.lineTo(-4,0);x.closePath();x.stroke();x.globalAlpha=.15;x.fill();x.globalAlpha=1;
+   x.beginPath();x.moveTo(0,-5);x.lineTo(0,5);x.moveTo(-4,0);x.quadraticCurveTo(0,-2,4,0);x.stroke();
+   x.beginPath();x.moveTo(0,5);x.lineTo(-1.2,7.2);x.lineTo(1.2,7.2);x.closePath();x.stroke();
+   x.globalAlpha=.35;x.lineWidth=.12;x.beginPath();x.moveTo(0,1);x.quadraticCurveTo(-8,30,-25,80);x.stroke();x.globalAlpha=1})}
  // skyline
  x.globalAlpha=.32;const off=(dist*.18)%260;
  for(let rep=-1;rep<3;rep++)at(px-off*u+rep*260*u,gy,()=>{glow(COL.c,.4,6);x.beginPath();
@@ -190,6 +197,7 @@ function draw(dt){
    if(b.k==='b'){x.moveTo(L,0);x.lineTo(L,T);x.lineTo(R,T);x.lineTo(R,0)}
    else if(b.k==='dome'){x.moveTo(L,0);x.lineTo(L,T+5);x.moveTo(L,T+5);x.quadraticCurveTo(L,T-5,(L+R)/2,T-6);x.quadraticCurveTo(R,T-5,R,T+5);x.lineTo(R,0);x.moveTo((L+R)/2,T-6);x.lineTo((L+R)/2,T-9)}
    else if(b.k==='spire'){x.moveTo(L,0);x.lineTo(L,T+12);x.lineTo(L+2,T+12);x.quadraticCurveTo((L+R)/2-1,T+2,(L+R)/2,T);x.quadraticCurveTo((L+R)/2+1,T+2,R-2,T+12);x.lineTo(R,T+12);x.lineTo(R,0);x.moveTo((L+R)/2,T);x.lineTo((L+R)/2,T-3)}
+   else if(b.k==='gate'){x.moveTo(L,0);x.lineTo(L,T);x.lineTo(R,T);x.lineTo(R,0);x.moveTo(L+4,0);x.lineTo(L+4,T+10);x.quadraticCurveTo((L+R)/2,T+4,R-4,T+10);x.lineTo(R-4,0);x.moveTo(L-1,T);x.lineTo(R+1,T);x.moveTo(L+1,T-2);x.lineTo(R-1,T-2);x.lineTo(R-1,T)}
    else{x.moveTo(L,0);x.lineTo(L,T);x.lineTo(R,T);x.lineTo(R,0);x.moveTo(L-.6,T);x.quadraticCurveTo((L+R)/2,T-5,R+.6,T)}}
   x.stroke()});
  x.globalAlpha=1;
