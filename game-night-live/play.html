@@ -37,7 +37,15 @@ button:active{background:var(--y);color:#000}
 .opt:active,.opt.on{background:var(--tc);color:#000}.opt.on .hi,.opt:active .hi{color:#000}
 .opts.locked .opt:not(.on){opacity:.3}
 .jump{flex:1;font-size:64px;border-width:8px;border-color:var(--me);color:var(--me);border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
-.jump small{font-size:30px}
+.jump small{font-size:26px;text-align:center;line-height:1.15;padding:0 8px}
+.lr{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.lr .jump{font-size:90px}
+body{-webkit-touch-callout:none}
+.stickwrap{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+#stick{flex:1;min-height:0;border:4px solid var(--me);border-radius:28px;position:relative;touch-action:none;display:grid;place-items:center}
+#stick::before{content:'';width:62%;aspect-ratio:1;max-height:80%;border-radius:50%;border:3px dashed #555}
+#knob{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--me);box-shadow:0 0 20px var(--me);pointer-events:none}
+#stick small{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#aaa;font-size:16px}
+#dash{flex:none;height:30%;font-size:48px}
 .jump.down{background:var(--me);color:#000}
 .hearts{display:flex;justify-content:center;gap:10px;font-size:34px;color:var(--p)}
 .word{text-align:center;font-size:30px;color:#fff;line-height:1.1}
@@ -67,7 +75,9 @@ const shape=(i,c)=>`<svg viewBox="0 0 24 24" fill="${c}">${SHAPES[i]}</svg>`;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let pid=store.get('gnl-pid');if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('gnl-pid',pid)}
 let name=store.get('gnl-name')||'',room=(location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-let peer=null,conn=null,joined=false,ui=null,retry=0,lock=null;
+let peer=null,conn=null,joined=false,ui=null,retry=0,lock=null,release=null;
+const drop=()=>{const r=release;release=null;if(r)r()};
+document.addEventListener('contextmenu',e=>e.preventDefault());
 const status=s=>{$('st').textContent=s};
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function send(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
@@ -83,7 +93,7 @@ function joinScreen(err){
   name=n;store.set('gnl-name',name);joined=true;wake();connect()};
  $('go').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter')go()}}
 async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&joined){wake();if(!conn||!conn.open)connect()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&release)release();if(document.visibilityState==='visible'&&joined){wake();if(!conn||!conn.open)connect()}});
 
 /* ---------- connection ---------- */
 function connect(){
@@ -111,6 +121,38 @@ function onMsg(d){
 function render(d){
  const prev=ui;ui=d;
  if(d.s==='draw'&&prev&&prev.s==='draw'&&prev.r===d.r)return;
+ if(d.s==='hold'&&prev&&prev.s==='hold'&&prev.label===d.label&&$('hb')){$('hearts').innerHTML=d.lives>=0?hearts(d.lives):'';if(d.lives<prev.lives)vib(250);return}
+ if(d.s==='lr'&&prev&&prev.s==='lr'&&$('bl'))return;
+ drop();
+ if(d.s==='hold'){
+  M.innerHTML=`<div class="hearts" id="hearts">${d.lives>=0?hearts(d.lives):''}</div><button class="jump" id="hb">${esc(d.label)}<small>${esc(d.hl||'')}</small></button>`;
+  const b=$('hb');let on=false;
+  const up=()=>{if(!on)return;on=false;b.classList.remove('down');send({t:'hold',on:0})};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}if(on)return;on=true;b.classList.add('down');send({t:'hold',on:1});vib(15)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));release=up;return}
+ if(d.s==='stick'){
+  M.innerHTML=`<div class="stickwrap"><div id="stick"><div id="knob"></div><small>Drag to move · खींचो</small></div><button class="jump" id="dash">BASH!<small>तकिया मारो</small></button></div>`;
+  const pad=$('stick'),kn=$('knob'),db=$('dash');let pid2=null,vx=0,vy=0,sent=[0,0],lastS=0;
+  const push=f=>{const n=Date.now();if(!f&&n-lastS<45)return;if(Math.abs(vx-sent[0])<.04&&Math.abs(vy-sent[1])<.04&&!f)return;lastS=n;sent=[vx,vy];send({t:'stick',x:+vx.toFixed(2),y:+vy.toFixed(2)})};
+  const mv=e=>{const r=pad.getBoundingClientRect(),R=Math.min(r.width,r.height)*.31;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}vx=dx/R;vy=dy/R;kn.style.transform=`translate(${dx}px,${dy}px)`;push()};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();pid2=e.pointerId;try{pad.setPointerCapture(pid2)}catch(_){}mv(e)});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId===pid2){e.preventDefault();mv(e)}});
+  const up=e=>{if(e&&e.pointerId!==pid2)return;pid2=null;vx=vy=0;kn.style.transform='';push(true)};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,up));
+  const iv=setInterval(()=>{if(!document.body.contains(pad))return clearInterval(iv);if(pid2!==null)push(true)},300);
+  db.addEventListener('pointerdown',e=>{e.preventDefault();send({t:'dash'});vib(25);db.classList.add('down')});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>db.addEventListener(ev,()=>db.classList.remove('down')));
+  release=()=>{pid2=null;vx=vy=0;push(true)};return}
+ if(d.s==='mash'){
+  M.innerHTML=`<button class="jump" id="mb" style="font-size:56px">${esc(d.label)}<small>${esc(d.hl||'')}</small></button>`;
+  const mb=$('mb');mb.addEventListener('pointerdown',e=>{e.preventDefault();send({t:'tap'});vib(8);mb.classList.add('down');setTimeout(()=>mb.classList.remove('down'),70)});return}
+ if(d.s==='lr'){
+  M.innerHTML=`<div class="lr"><button class="jump" id="bl">&#9664;<small>Left<br>बाएँ</small></button><button class="jump" id="br">&#9654;<small>Right<br>दाएँ</small></button></div>`;
+  const st={bl:0,br:0},upd=()=>send({t:'dir',d:st.br-st.bl});
+  for(const id of ['bl','br']){const b=$(id);
+   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}if(st[id])return;st[id]=1;b.classList.add('down');upd();vib(10)});
+   const up=()=>{if(!st[id])return;st[id]=0;b.classList.remove('down');upd()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up))}
+  release=()=>{if(st.bl||st.br){st.bl=st.br=0;$('bl')?.classList.remove('down');$('br')?.classList.remove('down');upd()}};return}
  if(d.s==='wait'){M.innerHTML=`<div class="msg ${d.big?'big':''} ${d.good?'good':''} ${d.bad?'bad':''}"><h2>${esc(d.title)}</h2><p>${esc(d.sub||'')}</p></div>`;if(d.good)vib([40,40,40]);if(d.bad)vib(200);return}
  if(d.s==='quiz'){
   M.innerHTML=`<div class="opts ${d.o.length===2?'two':''}">${d.o.map((o,i)=>`<button class="opt" data-i="${i}" style="--tc:${TC[i]}">${shape(i,TC[i])}<span>${esc(o)}</span>${d.ho&&d.ho[i]?`<span class="hi">${esc(d.ho[i])}</span>`:''}</button>`).join('')}</div>`;
