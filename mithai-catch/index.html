@@ -121,7 +121,7 @@ function newGame(i){
  P.cur=i;G={i,px:WU()/2,tx:WU()/2,items:[],next:.6,score:0,lives:3,combo:0,best:0,left:TURN,el:0,caught:0};
  fx=[];pops=[];state='play';$('ov').hidden=true;sfx.start();
  document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
-function pick(){const r=Math.random(),chil=Math.min(.36,.13+G.el*.0028);
+function pick(){const r=Math.random(),chil=Math.min(.42,.2+G.el*.003);
  if(r<.035)return'diya';if(r<.035+chil)return'chilli';
  return['laddoo','jalebi','barfi','jamun'][Math.floor(Math.random()*4)]}
 function pop(px,py,txt,c,sz=6){pops.push({x:px,y:py,txt,c,l:1.2,sz})}
@@ -129,16 +129,17 @@ let keyL=false,keyR=false;
 function update(dt){
  G.el+=dt;G.left-=dt;if(G.left<=0){G.left=0;return endGame(true)}
  // move
- if(keyL||keyR)G.tx+=(keyR-keyL)*95*dt;
+ if(keyL||keyR)G.tx+=(keyR-keyL)*115*dt;
  G.tx=Math.max(12,Math.min(WU()-12,G.tx));G.px+=(G.tx-G.px)*Math.min(1,dt*16);
  // spawn
- G.next-=dt;if(G.next<=0){const k=pick(),sp=Math.min(52,20+G.el*.34);
-  G.items.push({k,x:8+Math.random()*(WU()-16),y:-6,vy:sp*(.85+Math.random()*.35)*(k==='diya'?.8:1),ph:Math.random()*6,rot:0});
-  G.next=Math.max(.34,.8-G.el*.006)*(.7+Math.random()*.6)}
+ G.next-=dt;if(G.next<=0){const k=pick(),sp=Math.min(68,27+G.el*.45);
+  const mk=k=>({k,x:8+Math.random()*(WU()-16),y:-6,vy:sp*(.85+Math.random()*.35)*(k==='diya'?.8:1),ph:Math.random()*6,rot:0,sw:G.el>15&&Math.random()<.4?8+Math.random()*12:0});
+  G.items.push(mk(k));if(G.el>35&&Math.random()<.3)G.items.push(mk(pick()));
+  G.next=Math.max(.26,.62-G.el*.005)*(.7+Math.random()*.6)}
  for(const it of G.items){
-  const py=it.y;it.y+=it.vy*dt;it.rot+=dt*(it.k==='jalebi'?2:.8);
+  const py=it.y;it.y+=it.vy*dt;if(it.sw){it.x+=Math.cos(t*2.2+it.ph)*it.sw*dt;it.x=Math.max(6,Math.min(WU()-6,it.x))}it.rot+=dt*(it.k==='jalebi'?2:.8);
   if(!it.done&&py<TY-1&&it.y>=TY-1){
-   if(Math.abs(it.x-G.px)<12.5){it.done=1;caught(it)}}
+   if(Math.abs(it.x-G.px)<10){it.done=1;caught(it)}}
   if(!it.done&&it.y>104){it.done=1;if(it.k!=='chilli'&&it.k!=='diya')G.combo=0}}
  G.items=G.items.filter(it=>!it.done);
 }

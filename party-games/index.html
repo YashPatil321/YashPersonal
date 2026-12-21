@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party games</title>
+<meta name="claude:search" content="Three party games for two to four people playing at once on one keyboard, each with their own key, drawn in bold glowing lines on pure black for a projector. Diya Duel is a reaction game where the first to press after the lamp lights wins; Rickshaw Race gives each player a lane to jump over obstacles until one is left; Tug of War has teams mash keys to pull the rope. Indian themed, with English and Hindi text and a trophy count.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--y:#ffd23f;--g:#5cff8a;--p:#ff4fb0;--c:#46e3ff;--o:#ff9a2e;--w:#fff8ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:var(--w);overflow:hidden;font:700 17px/1.3 'Baloo 2',system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.6);text-align:center;overflow:auto}
+#ov[hidden]{display:none}
+.box{max-width:1180px;width:100%}
+h1{margin:0;font-size:clamp(44px,11vmin,120px);line-height:1;color:var(--o);text-shadow:0 0 4px var(--o);font-weight:800}
+h1 span{font-size:.55em;color:var(--y);text-shadow:0 0 4px var(--y);margin-left:.3em}
+h2{margin:0;font-size:clamp(40px,10vmin,110px);line-height:1.05;text-shadow:0 0 4px currentColor}
+.msg{font-size:clamp(18px,3.6vmin,34px);color:#fff;margin:6px auto 10px}
+.msg .hi{color:var(--y);margin-left:.4em}
+.lbl{font-size:clamp(18px,3.2vmin,30px);color:var(--c);margin:10px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{border:4px solid var(--pc);border-radius:18px;padding:8px 10px 10px;transition:background .15s}
+.card.on{background:color-mix(in srgb,var(--pc) 35%,#000)}
+.card.off{opacity:.45}
+.key{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:12px;background:var(--pc);color:#000;font-size:clamp(30px,6vmin,60px);font-weight:800;line-height:1}
+.card input{display:block;width:100%;margin-top:8px;font:inherit;font-size:clamp(18px,3vmin,28px);color:var(--w);background:#000;border:2px solid var(--pc);border-radius:10px;padding:4px 8px;text-align:center}
+.card small{display:block;font-size:clamp(14px,2.2vmin,18px);color:#ddd;margin-top:4px}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:18px;background:#000;color:var(--y);border:4px solid var(--y);padding:8px 18px;font-size:clamp(20px,4.4vmin,42px);font-weight:800}
+button:hover,button:focus-visible{background:var(--y);color:#000;outline:none}
+.games button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px}
+.games button small{font-size:clamp(14px,2.4vmin,20px);font-weight:700;color:#fff}
+.games button:hover small,.games button:focus-visible small{color:#000}
+.games .hi{font-size:.7em}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.tro{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:clamp(18px,3.4vmin,32px)}
+.tro b{color:var(--y)}
+.keys{margin-top:10px;font-size:clamp(14px,2.2vmin,19px);color:#e8e0d0}
+.small{font-size:14px;padding:6px 14px;min-height:44px;border-width:2px;color:var(--c);border-color:var(--c)}
+.small:hover,.small:focus-visible{background:var(--c)}
+#bar[hidden]{display:none}
+#bar{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;opacity:.6}
+#bar:hover{opacity:1}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.games{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Party games play area"></canvas>
+<div id="ov"><div class="box" id="box"></div></div>
+<div id="bar"><button class="small" id="menuB">Games</button><button class="small" id="fs">Full screen</button><button class="small" id="snd">Sound on</button></div>
+<script>
+{
+const C=document.getElementById('c'),x=C.getContext('2d'),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS=['q','p','z','m'],KL=['Q','P','Z','M'],PC=['#ff4fb0','#46e3ff','#ffd23f','#5cff8a'];
+const COL={y:'#ffd23f',g:'#5cff8a',p:'#ff4fb0',c:'#46e3ff',o:'#ff9a2e',w:'#fff8ea',r:'#ff4b3e',gold:'#ffc93c'};
+const GAMES={duel:{t:'Diya Duel',h:'दीया मुक़ाबला'},race:{t:'Rickshaw Race',h:'रिक्शा रेस'},tug:{t:'Tug of War',h:'रस्सी खींच'}};
+let W=0,H=0,u=1,dpr=1;
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*dpr;C.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);u=Math.min(H/100,W/130)}
+addEventListener('resize',size);size();
+
+let P={names:['Dadi','Dadu','',''],wins:[0,0,0,0],muted:false};
+let mode='menu',game=null,gameKey='duel',t=0,last=performance.now(),fx=[];
+const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.8,p:Math.random()*6}));
+const active=()=>[0,1,2,3].filter(i=>(P.names[i]||'').trim());
+const nm=i=>(P.names[i]||'').trim()||('Player '+(i+1));
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,t0,d,type='triangle',v=.16,f2){
+ if(P.muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+d);
+ g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.015);g.gain.exponentialRampToValueAtTime(.001,T+d);
+ o.connect(g).connect(ac.destination);o.start(T);o.stop(T+d+.05)}catch(e){}}
+const sfx={
+ key:i=>tone([523,659,784,988][i],0,.15,'square',.07),
+ lit:()=>{tone(392,0,.6,'triangle',.2);tone(784,.02,.6,'sine',.12)},
+ crack:()=>{tone(1800,0,.08,'square',.08,400);tone(120,.02,.2,'sawtooth',.1,50)},
+ early:()=>tone(180,0,.35,'sawtooth',.12,90),
+ point:()=>[659,784,1047].forEach((f,i)=>tone(f,i*.08,.25,'triangle',.15)),
+ jump:()=>tone(330,0,.2,'square',.06,720),
+ hit:()=>tone(180,0,.3,'sawtooth',.12,60),
+ tick:()=>tone(880,0,.08,'square',.05),
+ go:()=>[523,784,1047].forEach((f,i)=>tone(f,i*.06,.3,'triangle',.18)),
+ pull:p=>tone(200+p*4,0,.05,'square',.04),
+ boom:()=>{tone(90,0,.5,'sine',.22,40);tone(1400,.05,.4,'triangle',.05,300)},
+ win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.15,.45,'triangle',.17))
+};
+
+/* ---------- drawing helpers ---------- */
+function pen(c,lw=.8,b=4){x.strokeStyle=c;x.fillStyle=c;x.lineWidth=Math.max(lw,2.6/su);x.shadowColor=c;x.shadowBlur=b;x.lineJoin='round';x.lineCap='round'}
+let su=1;
+function at(px,py,s,f,rot=0){x.save();x.translate(px,py);x.scale(s,s);su=s;if(rot)x.rotate(rot);f();x.restore();su=1}
+const ring=(a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.stroke()};
+function txt(s,px,py,sz,c,al='center',w=800){x.shadowBlur=3;x.shadowColor=c;x.fillStyle=c;x.textAlign=al;x.font=`${w} ${sz}px "Baloo 2",sans-serif`;x.fillText(s,px,py);x.shadowBlur=0}
+function heart(c,full){pen(c,.5,3);x.beginPath();x.moveTo(0,1.6);x.bezierCurveTo(-3,-.6,-1.6,-3,0,-1.4);x.bezierCurveTo(1.6,-3,3,-.6,0,1.6);x.stroke();if(full){x.globalAlpha=.6;x.fill();x.globalAlpha=1}}
+function firework(px,py,c){c=c||[COL.o,COL.y,COL.p,COL.c,COL.g][Math.floor(Math.random()*5)];for(let i=0;i<40;i++){const a=i/40*6.283,s=30*(.7+Math.random()*.5);fx.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1.3,c})}sfx.boom()}
+function diya(lit,fl,sc){ // unit drawing, about 30 units wide
+ pen(COL.o,1.2,4);x.beginPath();x.moveTo(-15,0);x.lineTo(15,0);x.quadraticCurveTo(13,12,0,12);x.quadraticCurveTo(-13,12,-15,0);x.stroke();
+ pen(COL.p,.8,2);x.beginPath();x.moveTo(-9,5);x.lineTo(9,5);x.stroke();
+ pen('#bbb',.7,0);x.beginPath();x.moveTo(0,0);x.lineTo(0,-3);x.stroke();
+ if(lit){const f=1+Math.sin(t*16)*.08;pen(COL.y,1.1,14);x.beginPath();x.moveTo(0,-17*f);x.quadraticCurveTo(7,-6,0,-2);x.quadraticCurveTo(-7,-6,0,-17*f);x.stroke();x.globalAlpha=.6;x.fill();x.globalAlpha=1;
+  x.globalAlpha=.12;x.fillStyle=COL.y;x.beginPath();x.arc(0,-9,26,0,7);x.fill();x.globalAlpha=1}}
+function rickshaw(spin,body){
+ pen(COL.w,.6,3);for(const wx of[-7,7]){ring(wx,-3,3);x.beginPath();for(let k=0;k<3;k++){const a=spin+k*2.094;x.moveTo(wx,-3);x.lineTo(wx+Math.cos(a)*2.6,-3+Math.sin(a)*2.6)}x.stroke()}
+ pen(body,.8,4);x.beginPath();x.moveTo(-10.5,-4);x.lineTo(-11,-11.5);x.lineTo(10,-11.5);x.lineTo(12.3,-8.5);x.lineTo(12.3,-5);x.lineTo(10.5,-4);x.closePath();x.stroke();x.globalAlpha=.18;x.fill();x.globalAlpha=1;
+ pen(COL.y,.9,4);x.beginPath();x.moveTo(-11,-11.5);x.quadraticCurveTo(-11.5,-19.5,-4,-19.5);x.lineTo(5,-19.5);x.quadraticCurveTo(9.5,-19,10,-11.5);x.stroke();
+ pen(COL.w,.6,2);x.beginPath();x.moveTo(-2,-17.6);x.lineTo(6,-17.6);x.lineTo(8.6,-12.4);x.lineTo(-2,-12.4);x.closePath();x.stroke();
+ pen(COL.w,.5,8);x.beginPath();x.arc(12.4,-7,.9,0,7);x.fill()}
+const OB={
+ cone:{w:6,h:8,d(){pen(COL.o,.8);x.beginPath();x.moveTo(-3,0);x.lineTo(0,-8.5);x.lineTo(3,0);x.closePath();x.stroke();x.beginPath();x.moveTo(-4.2,0);x.lineTo(4.2,0);x.moveTo(-1.9,-3);x.lineTo(1.9,-3);x.stroke()}},
+ stone:{w:7,h:9,d(){pen(COL.w,.8);x.beginPath();x.moveTo(-3.5,0);x.lineTo(-3.5,-5.5);x.arc(0,-5.5,3.5,Math.PI,0);x.lineTo(3.5,0);x.stroke();pen(COL.o,.8);x.beginPath();x.arc(0,-5.5,3.5,Math.PI,0);x.lineTo(-3.5,-5.5);x.stroke()}},
+ crate:{w:10,h:7,d(){pen(COL.y,.8);x.strokeRect(-5,-7,10,7);x.beginPath();x.moveTo(-5,-3.5);x.lineTo(5,-3.5);x.stroke();pen(COL.o,.6);for(const mx of[-2.6,0,2.6])ring(mx,-8.2,1.2)}},
+ pots:{w:7,h:13,d(){pen(COL.p,.8);ring(0,-3.4,3.4);ring(0,-10.2,2.8);x.beginPath();x.moveTo(-1.4,-6.6);x.lineTo(1.4,-6.6);x.moveTo(-1.2,-13);x.lineTo(1.2,-13);x.stroke()}},
+ cow:{w:16,h:9,d(){pen(COL.w,.8);x.beginPath();x.ellipse(0,-4,7,4,0,0,7);x.stroke();x.beginPath();x.ellipse(8.4,-8,2.4,2,-.3,0,7);x.stroke();
+  x.beginPath();x.moveTo(7.4,-9.6);x.quadraticCurveTo(6,-11,6.4,-12.6);x.moveTo(9.4,-9.8);x.quadraticCurveTo(10.6,-11.4,10.2,-12.8);x.moveTo(-7,-4);x.quadraticCurveTo(-9.5,-3,-9,-.6);x.stroke();
+  pen(COL.p,.6,2);x.beginPath();x.ellipse(-2,-5,1.8,1.2,0,0,7);x.stroke()}}
+};
+function stick(px,py,s,c,lean,pull){ // tug of war figure, feet at (px,py), lean: -1 leans left, 1 right
+ at(px,py,s,()=>{pen(c,1,3);const hx=lean*7,hy=-21;
+  ring(hx,hy,2.6);x.beginPath();x.moveTo(hx*.85,hy+2.6);x.lineTo(lean*2,-9);x.moveTo(lean*2,-9);x.lineTo(-lean*3,0);x.moveTo(lean*2,-9);x.lineTo(lean*-1+lean*5,0);
+  x.moveTo(hx*.7,hy+6);x.lineTo(-lean*8+pull,hy+9);x.moveTo(hx*.7,hy+7);x.lineTo(-lean*8+pull,hy+10);x.stroke()})}
+
+/* ---------- game: Diya Duel ---------- */
+function Duel(){
+ const pl=active(),pts={},locked=new Set(),T=5;pl.forEach(i=>pts[i]=0);
+ let st='intro',tm=2.5,fake=0,fakeAt=-1,winner=null,react=0,msg='',msgH='',flashC=COL.w,round=0;
+ const newRound=()=>{round++;st='wait';tm=2+Math.random()*4;locked.clear();fakeAt=Math.random()<.4?tm*(.25+Math.random()*.55):-1;fake=0;winner=null;msg='';msgH=''};
+ return{
+  update(dt){
+   if(st==='intro'){tm-=dt;if(tm<=0)newRound()}
+   else if(st==='wait'){tm-=dt;if(fakeAt>0&&tm<=fakeAt){fake=.7;fakeAt=-1;sfx.crack()}if(fake>0)fake-=dt;if(tm<=0){st='lit';react=0;sfx.lit()}}
+   else if(st==='lit'){react+=dt;if(react>5){st='result';tm=2;msg='Nobody pressed!';msgH='किसी ने नहीं दबाया!';flashC=COL.w}}
+   else if(st==='result'){tm-=dt;if(tm<=0){const w=pl.find(i=>pts[i]>=T);if(w!==undefined)return matchEnd([w]);newRound()}}},
+  press(i){
+   if(!pl.includes(i))return;
+   if(st==='wait'){if(!locked.has(i)){locked.add(i);sfx.early()}if(locked.size===pl.length){st='result';tm=1.8;msg='Everyone was too early!';msgH='सब ने जल्दी दबा दिया!';flashC=COL.r}}
+   else if(st==='lit'&&!locked.has(i)){winner=i;pts[i]++;st='result';tm=2.3;msg=nm(i)+'! '+Math.round(react*1000)+' ms';msgH='सबसे तेज़!';flashC=PC[i];sfx.point();firework(W/2,H*.28,PC[i])}},
+  draw(){
+   const lit=st==='lit'||(st==='result'&&winner!==null);
+   at(W/2,H*.5,u*1.5,()=>diya(lit));
+   if(fake>0){x.globalAlpha=Math.min(1,fake*2);for(let k=0;k<16;k++){const a=k/16*6.28+t*3,r=(1-fake)*28*u+8*u;pen('#cfcfcf',2,0);x.beginPath();x.moveTo(W/2+Math.cos(a)*r*.6,H*.45+Math.sin(a)*r*.6);x.lineTo(W/2+Math.cos(a)*r,H*.45+Math.sin(a)*r);x.stroke()}x.globalAlpha=1;txt('Not yet! Fake! · धोखा!',W/2,H*.2,7*u,'#e0e0e0')}
+   if(st==='intro'){txt('Press your key when the diya lights up!',W/2,H*.15,5.4*u,COL.w);txt('दीया जलते ही अपनी कुंजी दबाओ! पहले दबाया तो बाहर।',W/2,H*.15+6.5*u,4.6*u,COL.y)}
+   else if(st==='wait'&&fake<=0)txt('Wait for the flame… · लौ का इंतज़ार…',W/2,H*.18,5.4*u,'#cfcfcf');
+   else if(st==='lit')txt('PRESS! · दबाओ!',W/2,H*.18,10*u,COL.y);
+   if(st==='result'){txt(msg,W/2,H*.16,7.5*u,flashC);txt(msgH,W/2,H*.16+7*u,5*u,COL.y)}
+   txt('First to '+T+' wins · पहले '+T+' अंक जीते · round '+round,W/2,H*.74,3.6*u,'#d8d8d8',undefined,700);
+   bottomBar(pl,i=>{for(let k=0;k<T;k++){x.globalAlpha=k<pts[i]?1:.3;txt('●',0,0,0,PC[i])}},(i,cx,cy,w)=>{
+    for(let k=0;k<T;k++){x.globalAlpha=k<pts[i]?1:.28;pen(PC[i],.6,2);x.beginPath();x.arc(cx-((T-1)/2-k)*5*u,cy+3*u,1.6*u,0,7);x.fill()}x.globalAlpha=1;
+    if(locked.has(i)&&st!=='intro')txt('Too early! · जल्दी!',cx,cy+10*u,3.6*u,COL.r)})}
+ }}
+function bottomBar(pl,_,extra){const n=pl.length,w=W/n;pl.forEach((i,k)=>{const cx=w*(k+.5),cy=H*.84;
+ x.strokeStyle=PC[i];x.lineWidth=Math.max(.6*u,3);x.shadowBlur=0;x.strokeRect(cx-w*.42,cy-6.5*u,w*.84,19*u);
+ x.fillStyle=PC[i];x.fillRect(cx-w*.42,cy-6.5*u,8*u,8*u);txt(KL[i],cx-w*.42+4*u,cy-.4*u,6.4*u,'#000');x.fillStyle=PC[i];
+ txt(nm(i),cx+3*u,cy-.6*u,5*u,PC[i]);extra(i,cx,cy,w)})}
+
+/* ---------- game: Rickshaw Race ---------- */
+function Race(){
+ const pl=active(),n=pl.length,JV=80,GR=130,HB=6,AIR=2*JV/GR;
+ const L=pl.map(i=>({i,y:0,vy:0,air:false,buf:0,lives:3,inv:0,obs:[],gap:40+Math.random()*30,out:false,m:0,spin:0}));
+ let dist=0,speed=30,st='count',cd=3.5,outOrder=[],endT=0;
+ const geo=k=>{const top=H*.06,lh=(H*.9)/n,gy=top+lh*(k+1)-lh*.16,lu=Math.min(lh/44,W/150);return{gy,lu,lh}};
+ const jump=l=>{if(l.out||st!=='run')return;if(!l.air){l.vy=JV;l.air=true;sfx.jump()}else l.buf=.18};
+ return{
+  update(dt){
+   if(st==='count'){const b=Math.ceil(cd);cd-=dt;if(Math.ceil(cd)!==b&&cd>0)sfx.tick();if(cd<=0){st='run';sfx.go()}return}
+   if(st==='end'){endT-=dt;if(endT<=0){const alive=L.filter(l=>!l.out);matchEnd(alive.length?alive.map(l=>l.i):[outOrder[outOrder.length-1]])}return}
+   speed=Math.min(92,30+dist*.0065);const step=speed*dt;dist+=step;
+   for(const l of L){if(l.out)continue;l.m=dist;l.spin+=step/3;
+    l.vy-=GR*dt;l.y+=l.vy*dt;if(l.buf>0)l.buf-=dt;if(l.y<=0){l.y=0;l.vy=0;l.air=false;if(l.buf>0){l.buf=0;jump(l)}}
+    if(l.inv>0)l.inv-=dt;
+    l.gap-=step;if(l.gap<=0){const m=dist/10,pool=['cone','stone','crate'];if(m>40)pool.push('pots');if(m>90)pool.push('cow');
+     l.obs.push({k:pool[Math.floor(Math.random()*pool.length)],x:W/geo(0).lu});l.gap=speed*AIR*1.25+16+Math.random()*speed*1.4}
+    for(const o of l.obs){o.x-=step;if(o.done)continue;const d=OB[o.k];
+     if(l.inv<=0&&Math.abs(o.x)<HB+d.w/2-1.8&&l.y<d.h-1.8){o.done=1;l.lives--;l.inv=1.5;sfx.hit();if(l.lives<=0){l.out=true;outOrder.push(l.i)}}}
+    l.obs=l.obs.filter(o=>o.x>-40)}
+   const alive=L.filter(l=>!l.out);if(alive.length<=1){st='end';endT=1.6}},
+  press(i){const l=L.find(l=>l.i===i);if(l)jump(l)},
+  draw(){
+   L.forEach((l,k)=>{const {gy,lu,lh}=geo(k),px=W*.2,c=PC[l.i];
+    x.globalAlpha=l.out?.35:1;
+    x.strokeStyle=c;x.lineWidth=Math.max(.5*u,3);x.shadowBlur=0;x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();
+    x.globalAlpha*=.6;x.beginPath();const dsh=((dist%22)+22)%22;for(let X=-dsh*lu;X<W;X+=22*lu){x.moveTo(X,gy+3*lu);x.lineTo(X+9*lu,gy+3*lu)}x.stroke();x.globalAlpha=l.out?.35:1;
+    for(const o of l.obs){if(o.done)x.globalAlpha=.3;at(px+o.x*lu,gy,lu,OB[o.k].d);x.globalAlpha=l.out?.35:1}
+    const blink=l.inv>0&&Math.floor(l.inv*10)%2;if(!blink)at(px,gy-l.y*lu,lu,()=>rickshaw(l.spin,c),-l.vy*.0025);
+    x.fillStyle=c;x.fillRect(8,gy-lh*.78,Math.max(6*u,34),Math.max(6*u,34));txt(KL[l.i],8+Math.max(3*u,17),gy-lh*.78+Math.max(4.8*u,27),Math.max(5*u,26),'#000');
+    txt(nm(l.i),16+Math.max(6*u,34),gy-lh*.78+Math.max(4.6*u,26),Math.max(4.4*u,22),c,'left');
+    for(let h=0;h<3;h++)at(W-(6+h*7)*Math.max(u,5),gy-lh*.7,Math.max(u,5)*1.4,()=>heart(c,h<l.lives));
+    if(l.out)txt('OUT · बाहर',W/2,gy-lh*.35,Math.min(8*u,lh*.4),COL.r);
+    x.globalAlpha=1});
+   if(st==='count'){txt(cd>.5?String(Math.ceil(cd-.5)):'GO! · चलो!',W/2,H*.5,18*u,COL.y);txt('Press your key to jump · अपनी कुंजी से कूदो',W/2,H*.5+8*u,4.6*u,COL.w)}
+   txt(Math.floor(dist/10)+' m',W/2,H*.05,4.4*u,COL.w)}
+ }}
+
+/* ---------- game: Tug of War ---------- */
+function Tug(){
+ const pl=active(),A=pl.filter((_,k)=>k%2===0),B=pl.filter((_,k)=>k%2===1),WIN=36;
+ let pos=0,st='count',cd=3.5,winT=0,shake=0;const hits={};pl.forEach(i=>hits[i]=0);
+ return{
+  update(dt){
+   if(st==='count'){const b=Math.ceil(cd);cd-=dt;if(Math.ceil(cd)!==b&&cd>0)sfx.tick();if(cd<=0){st='pull';sfx.go()}return}
+   if(st==='end'){winT-=dt;if(winT<=0)matchEnd(pos<0?A:B);return}
+   if(shake>0)shake-=dt;
+   if(Math.abs(pos)>=WIN){st='end';winT=1.4;firework(pos<0?W*.25:W*.75,H*.25,PC[(pos<0?A:B)[0]])}},
+  press(i){if(st!=='pull'||!pl.includes(i))return;hits[i]++;const left=A.includes(i);pos+=(left?-1:1)*1.25/(left?A.length:B.length);shake=.08;sfx.pull(Math.abs(pos))},
+  draw(){
+   const S=.85,cy=H*.5,off=pos*u*S,ry=cy-14*u;
+   // win lines
+   x.setLineDash([2*u,2*u]);for(const s of[-1,1]){x.strokeStyle=s<0?PC[A[0]]:PC[B[0]];x.lineWidth=Math.max(.5*u,3);x.beginPath();x.moveTo(W/2+s*WIN*u*S,cy-34*u);x.lineTo(W/2+s*WIN*u*S,cy+6*u);x.stroke()}x.setLineDash([]);
+   // centre mark
+   x.strokeStyle='#888';x.lineWidth=2;x.beginPath();x.moveTo(W/2,cy-30*u);x.lineTo(W/2,cy+4*u);x.stroke();
+   // ground
+   x.strokeStyle=COL.o;x.lineWidth=Math.max(.6*u,3);x.beginPath();x.moveTo(0,cy+2*u);x.lineTo(W,cy+2*u);x.stroke();
+   // rope
+   const jit=shake>0?(Math.random()-.5)*u:0;pen(COL.y,1,4);x.lineWidth=Math.max(1.1*u,5);x.beginPath();x.moveTo(W*.06+off,ry+jit);
+   for(let X=W*.06;X<=W*.94;X+=W/40)x.lineTo(X+off,ry+jit+Math.sin(X*.05+t*8)*.25*u);x.stroke();
+   // marigold flag in the middle
+   at(W/2+off,ry,u,()=>{pen(COL.o,1,6);ring(0,5,3.2);ring(0,5,1.2);pen(COL.g,.8,2);x.beginPath();x.moveTo(0,0);x.lineTo(0,2);x.stroke()});
+   // teams
+   const sc=u*1.15;A.forEach((i,k)=>stick(W*.24+off-k*14*u,cy+2*u,sc,PC[i],-1,0));B.forEach((i,k)=>stick(W*.76+off+k*14*u,cy+2*u,sc,PC[i],1,0));
+   const tn=g=>g.map(nm).join(' + ');
+   txt(tn(A),W*.22,H*.16,5.6*u,PC[A[0]]);txt(A.map(i=>KL[i]).join(' + ')+'  ←',W*.22,H*.16+6.4*u,4.6*u,COL.w);
+   txt(tn(B),W*.78,H*.16,5.6*u,PC[B[0]]);txt('→  '+B.map(i=>KL[i]).join(' + '),W*.78,H*.16+6.4*u,4.6*u,COL.w);
+   if(st==='count'){txt(cd>.5?String(Math.ceil(cd-.5)):'PULL! · खींचो!',W/2,H*.8,14*u,COL.y);txt('Press your key as fast as you can! · जितना तेज़ हो सके दबाओ!',W/2,H*.8+7*u,4.4*u,COL.w)}
+   else if(st==='pull')txt('Kheencho! · खींचो! PULL!',W/2,H*.8,8*u,COL.y);
+   else txt(tn(pos<0?A:B)+' win! · जीत गए!',W/2,H*.8,8*u,PC[(pos<0?A:B)[0]])}
+ }}
+
+/* ---------- flow ---------- */
+function startGame(k){
+ if(active().length<2){menu('Type at least 2 names first · कम से कम 2 नाम लिखो');return}
+ gameKey=k;game={duel:Duel,race:Race,tug:Tug}[k]();mode='play';$('ov').hidden=true;$('bar').hidden=true;fx=[];
+ document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
+function matchEnd(ws){
+ mode='result';$('bar').hidden=false;ws.forEach(i=>P.wins[i]=(P.wins[i]||0)+1);sfx.win();
+ firework(W*.25,H*.3,PC[ws[0]]);setTimeout(()=>firework(W*.75,H*.25,PC[ws[ws.length-1]]),350);setTimeout(()=>firework(W*.5,H*.2),700);
+ const G=GAMES[gameKey],names=ws.map(i=>`<span style="color:${PC[i]}">${esc(nm(i))}</span>`).join(' + ');
+ $('box').innerHTML=`<h2 style="color:${PC[ws[0]]}">${names} ${ws.length>1?'win':'wins'}!</h2>
+ <div class="msg">${esc(G.t)} champion${ws.length>1?'s':''}<span class="hi" lang="hi">${esc(G.h)} में जीत!</span></div>
+ ${trophies()}
+ <div class="row"><button id="again">Play again · फिर से</button><button id="other">Other games · दूसरे खेल</button></div>`;
+ $('ov').hidden=false;$('again').onclick=()=>startGame(gameKey);$('other').onclick=()=>menu();setTimeout(()=>$('again')?.focus(),60)}
+function trophies(){const a=active();return a.some(i=>P.wins[i])?`<div class="lbl">Trophies · ट्रॉफ़ी</div><div class="tro">${a.map(i=>`<span style="color:${PC[i]}">${esc(nm(i))} <b>${P.wins[i]||0}</b></span>`).join('')}</div>`:''}
+function menu(note){
+ mode='menu';game=null;$('bar').hidden=false;
+ $('box').innerHTML=`<h1>Party Games<span lang="hi">मिलकर खेलो</span></h1>
+ <div class="msg">${note?esc(note):'Up to 4 players at once. Everyone gets one key on the keyboard.'}<span class="hi" lang="hi">${note?'':'सब एक साथ खेलो, हर किसी की अपनी कुंजी!'}</span></div>
+ <div class="cards">${[0,1,2,3].map(i=>`<div class="card ${(P.names[i]||'').trim()?'':'off'}" id="card${i}" style="--pc:${PC[i]}"><span class="key">${KL[i]}</span><input id="n${i}" aria-label="Player with key ${KL[i]}" placeholder="Player ${i+1}" value="${esc(P.names[i]||'')}"><small>Press ${KL[i]} to test · कुंजी दबाकर देखो</small></div>`).join('')}</div>
+ <div class="lbl">Pick a game · खेल चुनो</div>
+ <div class="games">
+  <button data-g="duel">Diya Duel<span class="hi" lang="hi">दीया मुक़ाबला</span><small>Press first when the lamp lights. Don't fall for fakes!</small></button>
+  <button data-g="race">Rickshaw Race<span class="hi" lang="hi">रिक्शा रेस</span><small>Everyone jumps in their own lane. Last one left wins!</small></button>
+  <button data-g="tug">Tug of War<span class="hi" lang="hi">रस्सी खींच</span><small>Two teams. Press your key super fast to pull!</small></button>
+ </div>${trophies()}
+ <div class="keys">Keys: Q, P, Z and M (or 1, 2, 3, 4) · Leave a name blank to play with fewer · Esc = back to games · F = full screen</div>`;
+ $('ov').hidden=false;
+ [0,1,2,3].forEach(i=>{const el=$('n'+i);el.oninput=()=>{P.names[i]=el.value;$('card'+i).classList.toggle('off',!el.value.trim())};el.onkeydown=e=>{if(e.key==='Enter')el.blur()}});
+ $('box').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g))}
+
+/* ---------- loop ---------- */
+function draw(dt){
+ x.shadowBlur=0;x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
+ for(const s of stars){x.globalAlpha=.35+.3*Math.sin(t*1.4+s.p);x.fillStyle=COL.w;x.beginPath();x.arc(s.x*W,s.y*H,s.r,0,7);x.fill()}x.globalAlpha=1;
+ if(mode==='menu'&&Math.random()<dt*.6)firework(W*(.1+Math.random()*.8),H*(.1+Math.random()*.3));
+ if(game&&(mode==='play'||mode==='result'))game.draw();
+ for(const p of fx){p.x+=p.vx*u*dt*.5;p.y+=p.vy*u*dt*.5;p.vy+=30*dt;p.vx*=1-dt*.8;p.l-=dt*.8;x.globalAlpha=Math.max(0,Math.min(1,p.l));x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,Math.max(.55*u,2.5),0,7);x.fill()}
+ fx=fx.filter(p=>p.l>0);x.globalAlpha=1}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;if(mode==='play'&&game)game.update(dt);draw(dt);requestAnimationFrame(loop)}
+
+/* ---------- input ---------- */
+function fullscreen(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+function setSnd(){$('snd').textContent=P.muted?'Sound off':'Sound on'}
+$('fs').onclick=fullscreen;$('snd').onclick=()=>{P.muted=!P.muted;setSnd()};$('menuB').onclick=()=>menu();
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;
+ const k=e.key.toLowerCase();let i=KEYS.indexOf(k);if(i<0&&/^[1-4]$/.test(k))i=+k-1;
+ if(i>=0){e.preventDefault();if(e.repeat)return;
+  if(mode==='menu'){const c=$('card'+i);if(c){c.classList.add('on');setTimeout(()=>c.classList.remove('on'),250)}sfx.key(i)}
+  else if(mode==='play'&&game)game.press(i);return}
+ if(k==='escape')menu();else if(k==='f')fullscreen()});
+
+const boot=d=>{if(d&&d.names)P={...P,...d};setSnd();menu();requestAnimationFrame(loop)};
+window.claude?.hot?.snapshot?.(()=>P);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
