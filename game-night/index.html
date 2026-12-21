@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family game night</title>
+<meta name="claude:search" content="A big-screen family game show made to be projected on a wall, with six rounds and over sixty questions: general knowledge, finish the saying, riddles, emoji puzzles, which came first, and a true-or-false lightning round. A host reveals answers and awards points to two to four teams on a live scoreboard. It looks like a TV quiz show stage with red curtains, gold marquee bulbs, sound effects and confetti for the winner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#4a0a18;--deep:#2a0410;--panel:#1d0b2e;--panel2:#2c1446;--gold:#f6c744;--cream:#fff6e2;--teal:#1fc8a8;--red:#ff5a4e;--ink:#fff6e2;--muted:#e9c9b9}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;
+ background:
+  radial-gradient(ellipse 60% 55% at 50% 38%,rgba(255,214,140,.22),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2.2vw,rgba(255,255,255,.05) 2.2vw 3.2vw,rgba(0,0,0,.18) 3.2vw 4.4vw),
+  linear-gradient(#7d1226,var(--bg) 55%,var(--deep));}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+header{display:flex;align-items:center;gap:16px;padding:12px max(2vw,16px);background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.15));flex-wrap:wrap}
+.logo{font:400 clamp(20px,2.2vw,34px)/1 'Alfa Slab One',serif;color:var(--gold);text-shadow:0 3px 0 #8a3b00;margin-right:auto;white-space:nowrap}
+.scores{display:flex;gap:12px;flex-wrap:wrap}
+.sc{display:flex;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--gold);border-radius:16px;padding:6px 16px;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.sc b{font:400 clamp(16px,1.6vw,26px)/1 'Alfa Slab One',serif}
+.sc span{font:900 clamp(20px,2.2vw,36px)/1 Nunito,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.sc.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.18);background:var(--teal)}}
+
+main{display:grid;place-items:center;padding:clamp(12px,2vw,32px) max(3vw,16px);overflow:auto}
+.stage{position:relative;width:min(1400px,100%);background:linear-gradient(var(--panel2),var(--panel));border-radius:28px;padding:clamp(22px,3.5vw,60px);
+ box-shadow:0 0 0 6px #b07a10,0 0 0 10px var(--gold),0 24px 60px rgba(0,0,0,.55);text-align:center}
+.stage::before{content:"";position:absolute;inset:-22px;border-radius:40px;pointer-events:none;
+ background:radial-gradient(circle,#fff3b0 0 3.5px,var(--gold) 4.5px,transparent 6px) 0 0/28px 28px;
+ -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:10px;animation:chase 1.2s steps(2) infinite}
+@keyframes chase{50%{opacity:.55}}
+
+.tag{display:inline-block;background:var(--gold);color:#3a1200;border-radius:999px;padding:6px 18px;font-weight:900;font-size:clamp(15px,1.4vw,22px)}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:clamp(12px,2vw,28px);color:var(--muted);font-size:clamp(15px,1.4vw,22px);font-weight:800}
+h1,h2{font-family:'Alfa Slab One',serif;font-weight:400;margin:0;line-height:1.05}
+.q{font:800 clamp(28px,4.2vw,68px)/1.15 Nunito,sans-serif;margin:0 auto clamp(18px,3vw,44px);max-width:22ch;text-wrap:balance}
+.emo{font-size:clamp(64px,11vw,190px);line-height:1.1;margin:0 0 8px;letter-spacing:.08em}
+
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,24px)}
+.opt{display:flex;align-items:center;gap:16px;text-align:left;background:#fff6e2;color:#2a0d22;padding:clamp(12px,1.8vw,26px);font:800 clamp(20px,2.6vw,42px)/1.15 Nunito,sans-serif;box-shadow:0 6px 0 #c79b5b;transition:transform .15s,opacity .3s,background .3s}
+.opt:hover{transform:translateY(-3px)}
+.opt i{font:400 clamp(18px,2vw,32px)/1 'Alfa Slab One',serif;font-style:normal;flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--panel2);color:var(--gold)}
+.opt.ok{background:var(--teal);color:#062b24;box-shadow:0 6px 0 #0e7d68;transform:scale(1.03)}
+.opt.no{background:var(--red);color:#fff;box-shadow:0 6px 0 #9b241c}
+.opt.dim{opacity:.35}
+.opt small{display:block;font-size:.55em;font-weight:800;opacity:.85;margin-top:4px}
+.big2 .opt{justify-content:center;text-align:center;font-size:clamp(26px,3.6vw,58px);min-height:clamp(90px,14vh,170px)}
+
+.ans{margin:0 auto;max-width:900px;border-radius:20px;padding:clamp(16px,2.4vw,34px);font:400 clamp(30px,4.6vw,76px)/1.1 'Alfa Slab One',serif;background:#fff6e2;color:#2a0d22;box-shadow:0 6px 0 #c79b5b}
+.ans.hid{background:repeating-linear-gradient(45deg,var(--panel2) 0 18px,#3a1c58 18px 36px);color:var(--gold);box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.ans.show{background:var(--teal);color:#062b24;box-shadow:0 6px 0 #0e7d68;animation:flip .45s}
+@keyframes flip{from{transform:rotateX(90deg)}}
+.note{margin-top:clamp(12px,2vw,24px);font-size:clamp(17px,1.9vw,30px);font-weight:800;color:var(--gold);min-height:1.4em}
+
+.who{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;font-weight:900;font-size:clamp(16px,1.5vw,24px)}.who:empty{display:none}
+.who button{background:transparent;border:3px solid var(--gold);padding:6px 18px;font-weight:900;font-size:inherit}
+.who button[aria-pressed=true]{background:var(--gold);color:#3a1200}
+
+footer{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px max(2vw,16px);background:rgba(0,0,0,.4);flex-wrap:wrap}
+footer .keys{color:var(--muted);font-size:14px;opacity:.85}
+.btn{background:var(--gold);color:#3a1200;font-weight:900;padding:10px 26px;font-size:18px;box-shadow:0 4px 0 #8a5a00}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid rgba(255,246,226,.5);box-shadow:none}
+.btn.huge{font:400 clamp(22px,2.6vw,40px)/1 'Alfa Slab One',serif;padding:18px 44px;box-shadow:0 7px 0 #8a5a00}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.title{font-size:clamp(46px,8vw,130px);color:var(--gold);text-shadow:0 6px 0 #8a3b00,0 0 40px rgba(246,199,68,.4)}
+.sub{font-size:clamp(18px,2vw,32px);font-weight:800;margin:14px auto 26px;max-width:40ch;color:var(--cream)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1000px;margin:0 auto 22px}
+.teams input{width:100%;font-size:clamp(18px,1.8vw,26px);font-weight:900;padding:12px 16px;border-radius:14px;border:3px solid var(--gold);background:var(--panel);text-align:center}
+.small{font-size:15px;color:var(--muted);margin-top:18px}
+.rnum{font-size:clamp(28px,3.4vw,54px);color:var(--cream)}
+.rtitle{font-size:clamp(50px,8.5vw,140px);color:var(--gold);text-shadow:0 6px 0 #8a3b00;margin:8px 0 18px}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2vw,30px);height:clamp(200px,36vh,380px);margin:24px auto 22px;max-width:1000px}
+.pod div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.pod em{font-style:normal;width:100%;border-radius:16px 16px 0 0;background:linear-gradient(var(--gold),#c98a14);box-shadow:inset 0 -10px 0 rgba(0,0,0,.18);display:grid;place-items:start center;padding-top:10px;font:900 clamp(22px,2.6vw,44px)/1 Nunito,sans-serif;color:#3a1200;transition:height 1.2s}
+.pod b{font:400 clamp(18px,2vw,32px)/1.1 'Alfa Slab One',serif;margin-bottom:8px}
+.pod .win em{background:linear-gradient(#5ff0d2,var(--teal))}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(max-width:700px){.opts{grid-template-columns:minmax(0,1fr)}footer .keys{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><div class="logo">Family Game Night</div><div class="scores" id="scores"></div></header>
+ <main><div class="stage" id="stage"><h1 class="title">Family Game Night</h1><p class="sub">Loading the show…</p></div></main>
+ <footer>
+  <div class="row"><button class="btn ghost" id="back">Back</button><button class="btn ghost" id="fs">Full screen</button><button class="btn ghost" id="mute">Sound on</button><button class="btn ghost" id="menu">Rounds</button></div>
+  <div class="who" id="who"></div><div class="keys" id="keys">Space = reveal / next · 1–4 = give a point · F = full screen</div>
+  <button class="btn" id="next">Next</button>
+ </footer>
+</div>
+<canvas id="fx"></canvas>
+<script>
+{
+const ROUNDS=[
+ {title:'Brain warm-up',blurb:'General knowledge. Shout out A, B, C or D!',type:'mc',pts:100,qs:[
+  {q:'How many days are in a leap year?',o:['364','365','366','360'],a:2},
+  {q:'Which planet is called the Red Planet?',o:['Venus','Mars','Jupiter','Saturn'],a:1},
+  {q:'How many legs does a spider have?',o:['6','8','10','12'],a:1},
+  {q:'What is the largest ocean on Earth?',o:['Atlantic','Indian','Arctic','Pacific'],a:3},
+  {q:'Which animal is called the "ship of the desert"?',o:['Horse','Camel','Elephant','Donkey'],a:1},
+  {q:'How many colours are in a rainbow?',o:['5','6','7','8'],a:2},
+  {q:'Which is the tallest mountain in the world?',o:['K2','Kilimanjaro','Mount Everest','Mont Blanc'],a:2},
+  {q:'Which country gave the Statue of Liberty to the USA?',o:['England','France','Italy','Spain'],a:1},
+  {q:'How many players does a cricket team have on the field?',o:['9','10','11','12'],a:2},
+  {q:'Which gas do plants take in from the air?',o:['Oxygen','Carbon dioxide','Nitrogen','Helium'],a:1},
+  {q:'What is the capital of Japan?',o:['Beijing','Seoul','Tokyo','Bangkok'],a:2},
+  {q:'What is the hardest natural substance?',o:['Gold','Iron','Diamond','Marble'],a:2}]},
+ {title:'Finish the saying',blurb:'Old sayings with some silly endings. Pick the real one!',type:'mc',pts:100,qs:[
+  {q:'An apple a day…',o:['keeps the doctor away','makes you very crunchy','keeps the cat away','is plenty of apples'],a:0},
+  {q:'Early to bed and early to rise…',o:['means you miss the late show','makes a man healthy, wealthy and wise','is good for the rooster','makes breakfast early'],a:1},
+  {q:"Don't count your chickens…",o:['in the dark','they will run away','before they hatch','after dinner'],a:2},
+  {q:'Too many cooks…',o:['need a bigger kitchen','spoil the broth','eat all the food','make a party'],a:1},
+  {q:'Actions speak…',o:['louder than words','in many languages','only on Tuesdays','very softly'],a:0},
+  {q:"Where there's smoke…",o:['open a window','someone burnt the toast',"there's fire",'there are clouds'],a:2},
+  {q:'The early bird…',o:['gets tired by noon','catches the worm','sings the loudest','gets the best seat'],a:1},
+  {q:"Rome wasn't built…",o:['by one man','with Lego','on a Sunday','in a day'],a:3},
+  {q:"Don't judge a book…",o:['by its cover','by its weight','before lunch','if it has no pictures'],a:0},
+  {q:'A penny saved is…',o:['still just a penny','a penny earned','a lucky penny','in your pocket'],a:1}]},
+ {title:'Riddle me this',blurb:'Think hard, then shout your answer. The host reveals it!',type:'open',pts:100,qs:[
+  {q:'What has hands but cannot clap?',a:'A clock'},
+  {q:'What gets wetter the more it dries?',a:'A towel'},
+  {q:"What has keys but can't open a single lock?",a:'A piano'},
+  {q:'What has an eye but cannot see?',a:'A needle'},
+  {q:'What goes up but never comes down?',a:'Your age'},
+  {q:'What has to be broken before you can use it?',a:'An egg'},
+  {q:'What has many teeth but cannot bite?',a:'A comb'},
+  {q:'The more you take, the more you leave behind. What am I?',a:'Footsteps'},
+  {q:'What runs but never walks, and has a mouth but never talks?',a:'A river'},
+  {q:'What can you catch but never throw?',a:'A cold'}]},
+ {title:'Emoji puzzles',blurb:'Put the two pictures together to make one word.',type:'emoji',pts:100,qs:[
+  {q:'☀️ 🌻',a:'Sunflower',n:'Sun + flower'},
+  {q:'⭐ 🐟',a:'Starfish',n:'Star + fish'},
+  {q:'🌧️ 🏹',a:'Rainbow',n:'Rain + bow'},
+  {q:'🍯 🌙',a:'Honeymoon',n:'Honey + moon'},
+  {q:'☕ 🎂',a:'Cupcake',n:'Cup + cake'},
+  {q:'❄️ 👨',a:'Snowman',n:'Snow + man'},
+  {q:'🥇 🐟',a:'Goldfish',n:'Gold + fish'},
+  {q:'👂 💍',a:'Earring',n:'Ear + ring'},
+  {q:'🦷 🖌️',a:'Toothbrush',n:'Tooth + brush'},
+  {q:'🌲 🍎',a:'Pineapple',n:'Pine + apple'}]},
+ {title:'Which came first?',blurb:'Two inventions. Which one is older?',type:'pair',pts:100,qs:[
+  {o:['Telephone','Television'],y:['1876','1927'],a:0},
+  {o:['Bicycle','Motor car'],y:['1817','1886'],a:0},
+  {o:['Airplane','Light bulb'],y:['1903','1879'],a:1},
+  {o:['Radio','Computer'],y:['1895','1940s'],a:0},
+  {o:['Microwave oven','Home fridge'],y:['1947','1913'],a:1},
+  {o:['Zip fastener','Velcro'],y:['1913','1955'],a:0},
+  {o:['First mobile phone call','Moon landing'],y:['1973','1969'],a:1},
+  {o:['Printing press','Telescope'],y:['about 1440','1608'],a:0},
+  {o:['Ballpoint pen','Pencil'],y:['1938','1560s'],a:1},
+  {o:['Colour TV broadcasts','Jet airliner'],y:['1954','1952'],a:1}]},
+ {title:'Lightning round',blurb:'True or false? Double points! Winner takes the show.',type:'tf',pts:200,qs:[
+  {q:'A tomato is a fruit.',a:true,n:'It grows from a flower and holds seeds.'},
+  {q:'Bats are blind.',a:false,n:'Bats can see. Many also use echoes to find their way.'},
+  {q:'You can see the Great Wall of China from the Moon.',a:false,n:'It is far too thin to see from that far away.'},
+  {q:'An octopus has three hearts.',a:true,n:'Two pump blood to the gills, one to the body.'},
+  {q:'Goldfish only remember things for 3 seconds.',a:false,n:'They can remember for months.'},
+  {q:'Honey can last for thousands of years.',a:true,n:'Honey found in ancient Egyptian tombs was still edible.'},
+  {q:'Lightning never strikes the same place twice.',a:false,n:'Tall buildings get hit many times a year.'},
+  {q:'A group of crows is called a "murder".',a:true,n:'A murder of crows!'},
+  {q:'Penguins live at the North Pole.',a:false,n:'Wild penguins live in the southern half of the world.'},
+  {q:'The Eiffel Tower gets a little taller in summer.',a:true,n:'Iron expands in the heat, by about 15 cm.'},
+  {q:'Bananas grow on trees.',a:false,n:'The banana plant is a giant herb, not a tree.'},
+  {q:'Cows have best friends.',a:true,n:'Studies found cows are calmer with their favourite buddy.'}]}
+];
+ROUNDS.forEach(r=>r.qs.forEach(x=>{
+ if(r.type==='tf'){x.o=['True','False'];x.a=x.a?0:1}
+ if(r.type==='pair'){x.q='Which came first?';x.n=x.o[0]+': '+x.y[0]+'  ·  '+x.o[1]+': '+x.y[1]}
+}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={screen:'setup',names:['Grandma','Grandpa'],r:0,q:0,rev:false,pick:null,log:{},muted:false};
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,t0,d,type='triangle',v=.18){
+ if(S.muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const sfx={
+ ding:()=>{tone(880,0,.5);tone(1320,.12,.7)},
+ buzz:()=>{tone(140,0,.45,'sawtooth',.12);tone(110,0,.45,'square',.06)},
+ coin:()=>{tone(988,0,.12,'square',.08);tone(1319,.08,.35,'square',.08)},
+ fanfare:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,i==3?.9:.25,'triangle',.2)),
+ win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.16,.5,'triangle',.2))
+};
+
+/* ---------- confetti ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n=140){
+ if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#f6c744','#1fc8a8','#ff5a4e','#fff6e2','#8fd3ff'];
+ for(let i=0;i<n;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:6+Math.random()*8,c:cols[i%cols.length]});
+ if(!raf)raf=requestAnimationFrame(step)}
+function step(){
+ cx.clearRect(0,0,cv.width,cv.height);
+ parts=parts.filter(p=>p.y<cv.height+30);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+ raf=parts.length?requestAnimationFrame(step):0}
+
+/* ---------- scoring ---------- */
+const key=()=>S.r+'-'+S.q;
+function scores(){const t=S.names.map(()=>0);for(const k in S.log){const r=+k.split('-')[0];S.log[k].forEach(i=>{if(i<t.length)t[i]+=ROUNDS[r].pts})}return t}
+function award(i){
+ if(S.screen!=='q'||i>=S.names.length)return;
+ const a=S.log[key()]||(S.log[key()]=[]);const j=a.indexOf(i);
+ if(j<0){a.push(i);sfx.coin();confetti(40)}else a.splice(j,1);
+ render();if(j<0){const el=$('scores').children[i];el&&el.classList.add('pop')}}
+
+/* ---------- screens ---------- */
+function drawScores(){const sc=scores();$('scores').innerHTML=S.screen==='setup'?'':S.names.map((n,i)=>`<div class="sc"><b>${esc(n)}</b><span>${sc[i]}</span></div>`).join('')}
+const L='ABCD';
+function render(){
+ drawScores();const st=$('stage'),nx=$('next');$('who').innerHTML='';$('keys').hidden=false;
+ $('back').hidden=S.screen==='setup';$('menu').hidden=S.screen==='setup';
+ if(S.screen==='setup'){
+  st.innerHTML=`<h1 class="title">Family Game Night</h1>
+  <p class="sub">Six rounds, over sixty questions, one champion. Type the team names, then start the show!</p>
+  <div class="teams">${[0,1,2,3].map(i=>`<input id="t${i}" aria-label="Team ${i+1} name" placeholder="Team ${i+1}${i>1?' (optional)':''}" value="${esc(S.names[i]||'')}">`).join('')}</div>
+  <button class="btn huge" id="go">Start the show</button>
+  <p class="small">Tip: plug the computer into a projector or TV, press <b>F</b> for full screen, and turn the sound up. Leave a team blank to play with fewer.</p>`;
+  $('go').onclick=start;nx.textContent='Start';return}
+ if(S.screen==='intro'){
+  const R=ROUNDS[S.r];
+  st.innerHTML=`<h2 class="rnum">${S.r===ROUNDS.length-1?'Final round':'Round '+(S.r+1)}</h2><h1 class="rtitle">${esc(R.title)}</h1>
+  <p class="sub">${esc(R.blurb)}</p><span class="tag">${R.qs.length} questions · ${R.pts} points each</span><p style="margin:26px 0 0"><button class="btn huge" id="go">Let's play!</button></p>`;
+  $('go').onclick=next;nx.textContent='Start round';return}
+ if(S.screen==='q'){
+  const R=ROUNDS[S.r],Q=R.qs[S.q],got=S.log[key()]||[];
+  let body='';
+  if(R.type==='open'||R.type==='emoji'){
+   body=(R.type==='emoji'?`<div class="emo" aria-label="Emoji puzzle">${Q.q}</div><p class="q" style="font-size:clamp(20px,2.4vw,38px)">What word do these make?</p>`:`<p class="q">${esc(Q.q)}</p>`)+
+    `<div class="ans ${S.rev?'show':'hid'}">${S.rev?esc(Q.a):'?'}</div>`;
+  }else{
+   body=`<p class="q">${esc(Q.q)}</p><div class="opts ${Q.o.length===2?'big2':''}">${Q.o.map((o,i)=>{
+    let c='';if(S.rev){c=i===Q.a?'ok':(i===S.pick?'no':'dim')}
+    return `<button class="opt ${c}" data-i="${i}">${Q.o.length>2?`<i>${L[i]}</i>`:''}<span>${esc(o)}${S.rev&&R.type==='pair'?`<small>${esc(Q.y[i])}</small>`:''}</span></button>`}).join('')}</div>`;
+  }
+  const note=S.rev&&Q.n&&R.type!=='pair'?esc(Q.n):'';
+  st.innerHTML=`<div class="meta"><span class="tag">${esc(R.title)}</span><span>Question ${S.q+1} of ${R.qs.length} · ${R.pts} pts</span></div>${body}
+   <div class="note">${note}</div>`;
+  $('who').innerHTML=S.rev?`Who got it? ${S.names.map((n,i)=>`<button aria-pressed="${got.includes(i)}" data-t="${i}">${esc(n)}</button>`).join('')}`:'';
+  $('keys').hidden=S.rev;
+  $('who').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>award(+b.dataset.t));
+  st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!S.rev){S.pick=+b.dataset.i;reveal()}});
+  nx.textContent=S.rev?(S.q===R.qs.length-1?(S.r===ROUNDS.length-1?'See the winner':'Next round'):'Next question'):'Reveal answer';return}
+ if(S.screen==='menu'){
+  st.innerHTML=`<h1 class="rtitle" style="font-size:clamp(40px,6vw,90px)">Jump to a round</h1><div class="opts">${ROUNDS.map((r,i)=>`<button class="opt" data-r="${i}"><i>${i+1}</i><span>${esc(r.title)}</span></button>`).join('')}</div>
+  <p style="margin:22px 0 0" class="row" ><button class="btn ghost" id="fin">Go to the winner</button><button class="btn ghost" id="reset">New game (clear scores)</button></p>`;
+  st.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.r=+b.dataset.r;S.q=0;S.rev=false;S.pick=null;S.screen='intro';sfx.fanfare();render()});
+  $('fin').onclick=finish;$('reset').onclick=()=>{S={...S,screen:'setup',r:0,q:0,rev:false,pick:null,log:{}};render()};
+  nx.textContent='Back to game';return}
+ if(S.screen==='end'){
+  const sc=scores(),max=Math.max(1,...sc),top=Math.max(...sc),winners=S.names.filter((n,i)=>sc[i]===top);
+  st.innerHTML=`<h2 class="rnum">And the winner is…</h2><h1 class="rtitle">${winners.length>1?"It's a tie!":esc(winners[0])}</h1>
+  ${winners.length>1?`<p class="sub">${winners.map(esc).join(' and ')} share the crown!</p>`:''}
+  <div class="pod">${S.names.map((n,i)=>`<div class="${sc[i]===top?'win':''}"><b>${esc(n)}</b><em style="height:${Math.max(12,sc[i]/max*100)}%">${sc[i]}</em></div>`).join('')}</div>
+  <button class="btn huge" id="again">Play again</button>`;
+  $('again').onclick=()=>{S={...S,screen:'setup',r:0,q:0,rev:false,pick:null,log:{}};render()};
+  nx.textContent='Play again';return}
+}
+function start(){
+ const n=[0,1,2,3].map(i=>$('t'+i).value.trim()).filter(Boolean);
+ S.names=n.length?n:['Team 1','Team 2'];S.screen='intro';S.r=0;S.q=0;S.log={};sfx.fanfare();render()}
+function reveal(){
+ const R=ROUNDS[S.r],Q=R.qs[S.q];S.rev=true;
+ if(Q.o&&S.pick!==null&&S.pick!==Q.a)sfx.buzz();else sfx.ding();render()}
+function finish(){S.screen='end';render();sfx.win();confetti(260);setTimeout(()=>confetti(200),1200)}
+function next(){
+ if(S.screen==='setup')return start();
+ if(S.screen==='menu'){S.screen=S.r||S.q?'q':'intro';return render()}
+ if(S.screen==='end'){S={...S,screen:'setup',r:0,q:0,rev:false,pick:null,log:{}};return render()}
+ if(S.screen==='intro'){S.screen='q';S.q=0;S.rev=false;S.pick=null;return render()}
+ if(!S.rev)return reveal();
+ const R=ROUNDS[S.r];S.rev=false;S.pick=null;
+ if(S.q<R.qs.length-1){S.q++;return render()}
+ if(S.r<ROUNDS.length-1){S.r++;S.q=0;S.screen='intro';sfx.fanfare();return render()}
+ finish()}
+function back(){
+ if(S.screen==='q'){if(S.rev){S.rev=false;S.pick=null}else if(S.q>0){S.q--;S.rev=true}else S.screen='intro'}
+ else if(S.screen==='intro'){if(S.r>0){S.r--;S.q=ROUNDS[S.r].qs.length-1;S.screen='q';S.rev=true}else S.screen='setup'}
+ else if(S.screen==='end'){S.r=ROUNDS.length-1;S.q=ROUNDS[S.r].qs.length-1;S.screen='q';S.rev=true}
+ else if(S.screen==='menu'){S.screen='q'}
+ render()}
+function fullscreen(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+
+$('next').onclick=next;$('back').onclick=back;$('fs').onclick=fullscreen;
+$('menu').onclick=()=>{S.screen='menu';render()};
+$('mute').onclick=()=>{S.muted=!S.muted;$('mute').textContent=S.muted?'Sound off':'Sound on'};
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'){if(e.key==='Enter')start();return}
+ if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){if(e.target.tagName==='BUTTON'&&e.key!=='ArrowRight')return;e.preventDefault();next()}
+ else if(e.key==='ArrowLeft')back();
+ else if(/^[1-4]$/.test(e.key))award(+e.key-1);
+ else if(e.key==='f'||e.key==='F')fullscreen();
+ else if(e.key==='m'||e.key==='M')$('mute').click();
+});
+addEventListener('resize',()=>{if(raf){cv.width=innerWidth;cv.height=innerHeight}});
+
+const boot=d=>{if(d&&d.screen)S={...S,...d};$('mute').textContent=S.muted?'Sound off':'Sound on';render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
