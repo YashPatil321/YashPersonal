@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Game Night Live · Controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--y:#ffd23f;--g:#5cff8a;--p:#ff4fb0;--c:#46e3ff;--r:#ff4b3e;--w:#fff8ea;--me:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000;color:var(--w);font:700 18px/1.25 'Baloo 2',system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:3px solid var(--me)}
+header i{width:34px;height:34px;border-radius:50%;background:var(--me);flex:none}
+header b{font-size:22px;color:var(--me);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header span{font-size:22px;color:#fff}
+#st{font-size:13px;color:#aaa;padding:2px 14px;min-height:18px}
+main{flex:1;display:flex;flex-direction:column;padding:12px 14px 16px;gap:12px;min-height:0}
+h1{margin:0;font-size:38px;line-height:1.05;color:var(--y)}
+.hi{color:var(--y)}
+input{font:inherit;font-size:22px;color:#fff;background:#000;border:3px solid var(--c);border-radius:14px;padding:10px 14px;width:100%;text-align:center}
+button{font:inherit;cursor:pointer;border-radius:20px;border:4px solid var(--y);background:#000;color:var(--y);font-size:26px;font-weight:800;padding:12px;min-height:56px;touch-action:manipulation}
+button:active{background:var(--y);color:#000}
+.msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.msg h2{margin:0;font-size:40px;line-height:1.1}
+.msg.big h2{font-size:52px}
+.msg p{margin:0;font-size:22px;color:#ddd}
+.msg.good h2{color:var(--g)}.msg.bad h2{color:var(--r)}
+.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.two{grid-template-columns:1fr}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-color:var(--tc);color:#fff;background:color-mix(in srgb,var(--tc) 18%,#000);font-size:26px;padding:8px;line-height:1.1}
+.opt svg{width:54px;height:54px}
+.opt .hi{color:var(--tc);font-size:22px}
+.opt:active,.opt.on{background:var(--tc);color:#000}.opt.on .hi,.opt:active .hi{color:#000}
+.opts.locked .opt:not(.on){opacity:.3}
+.jump{flex:1;font-size:64px;border-width:8px;border-color:var(--me);color:var(--me);border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+.jump small{font-size:30px}
+.jump.down{background:var(--me);color:#000}
+.hearts{display:flex;justify-content:center;gap:10px;font-size:34px;color:var(--p)}
+.word{text-align:center;font-size:30px;color:#fff;line-height:1.1}
+.word b{color:var(--y);font-size:38px;display:block}
+#pad{width:100%;aspect-ratio:4/3;border:4px solid var(--c);border-radius:16px;background:#000;touch-action:none;display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #000;outline:3px solid transparent;background:var(--sc);min-height:0;padding:0}
+.sw.on{outline-color:#fff}
+.tools button.t{font-size:18px;padding:6px 12px;min-height:44px;border-width:3px}
+.timer{font-size:26px;color:var(--c);margin-left:auto}
+.join{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.join p{margin:0;color:#ddd;font-size:19px}
+</style>
+</head>
+<body>
+<header><i></i><b id="me">Game Night Live</b><span id="sc"></span></header>
+<div id="st"></div>
+<main id="main"><div class="msg"><h2>Loading…</h2></div></main>
+<script src="vendor/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),M=$('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TC=['#ff4fb0','#46e3ff','#ffd23f','#5cff8a'];
+const SHAPES=['<circle cx="12" cy="12" r="10"/>','<path d="M12 2 23 21H1Z"/>','<rect x="2" y="2" width="20" height="20" rx="2"/>','<path d="M12 1 23 12 12 23 1 12Z"/>'];
+const shape=(i,c)=>`<svg viewBox="0 0 24 24" fill="${c}">${SHAPES[i]}</svg>`;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let pid=store.get('gnl-pid');if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('gnl-pid',pid)}
+let name=store.get('gnl-name')||'',room=(location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+let peer=null,conn=null,joined=false,ui=null,retry=0,lock=null;
+const status=s=>{$('st').textContent=s};
+const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+function send(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
+
+/* ---------- join ---------- */
+function joinScreen(err){
+ M.innerHTML=`<div class="join"><h1>Game Night Live</h1><p>Type your name and tap Join<br><span class="hi">अपना नाम लिखो और जुड़ो दबाओ</span></p>
+ ${room?'':'<input id="code" maxlength="4" placeholder="Room code" autocapitalize="characters" autocomplete="off">'}
+ <input id="nm" maxlength="16" placeholder="Your name · आपका नाम" value="${esc(name)}" autocomplete="off">
+ <button id="go">Join · जुड़ो</button>${err?`<p style="color:var(--r)">${esc(err)}</p>`:''}</div>`;
+ const go=()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();return}
+  if(!room){const c=($('code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){$('code').focus();return}room=c;history.replaceState(null,'','#'+room)}
+  name=n;store.set('gnl-name',name);joined=true;wake();connect()};
+ $('go').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&joined){wake();if(!conn||!conn.open)connect()}});
+
+/* ---------- connection ---------- */
+function connect(){
+ status('Connecting to room '+room+'…');
+ if(!peer||peer.destroyed){peer=new Peer({debug:0});
+  peer.on('open',dial);
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('');retry++;if(retry>3){joined=false;joinScreen('Room '+room+' not found. Check the code on the big screen.');room='';retry=0;return}setTimeout(dial,1500)}else{status('Connection trouble, retrying…');setTimeout(reconnect,2000)}});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+ else if(peer.open)dial()}
+function dial(){
+ if(!room)return;conn=peer.connect('fgnlive-'+room,{reliable:true});
+ conn.on('open',()=>{retry=0;status('');send({t:'hello',pid,name})});
+ conn.on('data',onMsg);
+ conn.on('close',()=>{status('Reconnecting…');setTimeout(reconnect,1500)});
+ conn.on('error',()=>setTimeout(reconnect,1500))}
+function reconnect(){if(!joined)return;if(conn&&conn.open)return;if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}if(peer&&peer.open)dial();else connect()}
+
+function onMsg(d){
+ if(!d||typeof d!=='object')return;
+ if(d.t==='you'){document.documentElement.style.setProperty('--me',/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#ffd23f');$('me').textContent=d.name;$('sc').textContent=d.score||'';return}
+ if(d.t==='score'){$('sc').textContent=d.score;return}
+ if(d.t==='ui'){if(typeof d.score==='number')$('sc').textContent=d.score||'';render(d)}}
+
+/* ---------- screens ---------- */
+function render(d){
+ const prev=ui;ui=d;
+ if(d.s==='draw'&&prev&&prev.s==='draw'&&prev.r===d.r)return;
+ if(d.s==='wait'){M.innerHTML=`<div class="msg ${d.big?'big':''} ${d.good?'good':''} ${d.bad?'bad':''}"><h2>${esc(d.title)}</h2><p>${esc(d.sub||'')}</p></div>`;if(d.good)vib([40,40,40]);if(d.bad)vib(200);return}
+ if(d.s==='quiz'){
+  M.innerHTML=`<div class="opts ${d.o.length===2?'two':''}">${d.o.map((o,i)=>`<button class="opt" data-i="${i}" style="--tc:${TC[i]}">${shape(i,TC[i])}<span>${esc(o)}</span>${d.ho&&d.ho[i]?`<span class="hi">${esc(d.ho[i])}</span>`:''}</button>`).join('')}</div>`;
+  M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(M.querySelector('.locked'))return;b.classList.add('on');b.parentElement.classList.add('locked');vib(30);send({t:'ans',q:d.qid,i:+b.dataset.i})});return}
+ if(d.s==='guess'){
+  M.innerHTML=`<div style="text-align:center;font-size:22px">What is being drawn?<br><span class="hi">क्या बनाया जा रहा है?</span></div><div class="opts">${d.opts.map((o,i)=>`<button class="opt" data-i="${i}" style="--tc:${TC[i]}"><span>${esc(o.e)}</span><span class="hi">${esc(o.h)}</span></button>`).join('')}</div>`;
+  M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(M.querySelector('.locked'))return;b.classList.add('on');b.parentElement.classList.add('locked');vib(30);send({t:'guess',r:d.r,i:+b.dataset.i})});return}
+ if(d.s==='jump'){
+  if(prev&&prev.s==='jump'&&$('hearts')){$('hearts').innerHTML=hearts(d.lives);if(d.lives<prev.lives)vib(250);return}
+  M.innerHTML=`<div class="hearts" id="hearts">${hearts(d.lives)}</div><button class="jump" id="jb">JUMP<small>कूदो!</small></button>`;
+  const jb=$('jb');jb.addEventListener('pointerdown',e=>{e.preventDefault();send({t:'jump'});vib(15);jb.classList.add('down')});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>jb.addEventListener(ev,()=>jb.classList.remove('down')));return}
+ if(d.s==='draw'){drawPad(d);return}}
+const hearts=n=>[0,1,2].map(i=>`<span style="opacity:${i<n?1:.25}">&#9829;</span>`).join('');
+
+/* ---------- drawing pad ---------- */
+function drawPad(d){
+ const COLS=['#ffffff','#ffd23f','#ff4fb0','#46e3ff','#5cff8a','#ff9a2e'];let col=COLS[0],wid=.012,end=Date.now()+d.secs*1000;
+ M.innerHTML=`<div class="word">Draw this · यह बनाओ<b>${esc(d.w)}</b>${esc(d.h)}</div><canvas id="pad"></canvas>
+ <div class="tools">${COLS.map((c,i)=>`<button class="sw ${i?'':'on'}" data-c="${c}" style="--sc:${c}" aria-label="colour"></button>`).join('')}
+ <button class="t" id="thick">Thick</button><button class="t" id="clr">Clear</button><span class="timer" id="tm"></span></div>`;
+ const cv=$('pad'),x=cv.getContext('2d');let W=0,H=0;
+ const fit=()=>{const r=cv.getBoundingClientRect(),dp=Math.min(3,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dp;cv.height=H*dp;x.setTransform(dp,0,0,dp,0,0)};fit();
+ M.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{M.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));b.classList.add('on');col=b.dataset.c});
+ $('thick').onclick=()=>{wid=wid>.015?.012:.03;$('thick').textContent=wid>.015?'Thin':'Thick'};
+ $('clr').onclick=()=>{x.clearRect(0,0,W,H);send({t:'clear',r:d.r});vib(20)};
+ let pts=null,lastPt=null;
+ const pos=e=>{const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+ const line=(a,b)=>{x.strokeStyle=col;x.lineWidth=wid*W;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(a[0]*W,a[1]*H);x.lineTo(b[0]*W+.01,b[1]*H);x.stroke()};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e);lastPt=p;pts=[p[0],p[1]];line(p,p)});
+ cv.addEventListener('pointermove',e=>{if(!pts)return;e.preventDefault();const p=pos(e);line(lastPt,p);lastPt=p;pts.push(+p[0].toFixed(4),+p[1].toFixed(4))});
+ const up=()=>{if(pts){flush();pts=null}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ function flush(){if(!pts||pts.length<2)return;send({t:'draw',r:d.r,c:col,w:wid,p:pts});pts=lastPt?[+lastPt[0].toFixed(4),+lastPt[1].toFixed(4)]:null}
+ const iv=setInterval(()=>{if(ui!==d&&!(ui&&ui.s==='draw'&&ui.r===d.r)){clearInterval(iv);return}if(pts&&pts.length>2)flush();const s=Math.max(0,Math.ceil((end-Date.now())/1000));const tm=$('tm');if(tm)tm.textContent=s+'s'},60)}
+
+if(room)status('Room '+room);joinScreen();
+}
+</script>
+</body>
+</html>
