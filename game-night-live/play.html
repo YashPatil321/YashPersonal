@@ -53,6 +53,7 @@ button[data-k=lobby]{background:#3a2052;color:#fff}.jump.gold{background:#ffd23f
 #stick small{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#aaa;font-size:16px}
 #dash{flex:none;height:30%;font-size:48px}
 .jump.down{transform:translateY(8px);box-shadow:0 4px 0 rgba(0,0,0,.45);filter:brightness(1.25)}
+.p4{flex:1;display:grid;grid-template:1fr 1fr 1fr/1fr 1fr;gap:12px}.p4 .jump{font-size:80px}.p4 .k1,.p4 .k2{grid-column:1/3}.k0{background:#ff4fb0}.k1{background:#ffd23f}.k2{background:#46e3ff}.k3{background:#5cff8a}
 .hearts{display:flex;justify-content:center;gap:10px;font-size:34px;color:var(--p)}
 .word{text-align:center;font-size:30px;color:#fff;line-height:1.1}
 .word b{color:var(--y);font-size:38px;display:block}
@@ -142,6 +143,7 @@ let meC='#ffd23f';const setAv=i=>{if(AVATARS[i])document.querySelector('header i
 function onMsg(d){
  if(!d||typeof d!=='object')return;
  if(d.t==='you'){document.documentElement.style.setProperty('--me',/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#ffd23f');$('me').textContent=d.name;meC=d.color;setAv(d.av);$('sc').textContent=d.score?'★ '+d.score:'';return}
+ if(d.t==='buzz'){vib([60,40,60]);return}
  if(d.t==='score'){$('sc').textContent=d.score;return}
  if(d.t==='ui'){if(typeof d.score==='number')$('sc').textContent=d.score?'★ '+d.score:'';render(d)}}
 
@@ -150,6 +152,8 @@ function render(d){
  const prev=ui;ui=d;
  if(d.s==='draw'&&prev&&prev.s==='draw'&&prev.r===d.r)return;
  if(d.s==='hold'&&prev&&prev.s==='hold'&&prev.label===d.label&&$('hb')){$('hearts').innerHTML=d.lives>=0?hearts(d.lives):'';if(d.lives<prev.lives)vib(250);return}
+ if(d.s==='stick'&&prev&&prev.s==='stick'&&prev.b===d.b&&$('stick'))return;
+ if(d.s==='pad4'&&prev&&prev.s==='pad4'&&$('p4'))return;
  if(d.s==='lr'&&prev&&prev.s==='lr'&&$('bl'))return;
  if(d.s==='mash'&&prev&&prev.s==='mash'&&$('mb')){const b=$('mb');b.className='jump '+(d.mode||'');b.innerHTML=`${esc(d.label)}<small>${esc(d.hl)}</small>`;if(d.mode)vib(d.mode==='stop'?[120,60,120]:40);return}
  drop();
@@ -160,7 +164,7 @@ function render(d){
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}if(on)return;on=true;b.classList.add('down');send({t:'hold',on:1});vib(15)});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));release=up;return}
  if(d.s==='stick'){
-  M.innerHTML=`<div class="stickwrap"><div id="stick"><div id="knob"></div><small>Drag to move · खींचो</small></div><button class="jump" id="dash">BASH!<small>तकिया मारो</small></button></div>`;
+  M.innerHTML=`<div class="stickwrap"><div id="stick"><div id="knob"></div><small>Drag to move · खींचो</small></div><button class="jump" id="dash">${esc(d.b||'BASH!')}<small>${esc(d.hb||'तकिया मारो')}</small></button></div>`;
   const pad=$('stick'),kn=$('knob'),db=$('dash');let pid2=null,vx=0,vy=0,sent=[0,0],lastS=0;
   const push=f=>{const n=Date.now();if(!f&&n-lastS<45)return;if(Math.abs(vx-sent[0])<.04&&Math.abs(vy-sent[1])<.04&&!f)return;lastS=n;sent=[vx,vy];send({t:'stick',x:+vx.toFixed(2),y:+vy.toFixed(2)})};
   const mv=e=>{const r=pad.getBoundingClientRect(),R=Math.min(r.width,r.height)*.31;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}vx=dx/R;vy=dy/R;kn.style.transform=`translate(${dx}px,${dy}px)`;push()};
@@ -172,11 +176,14 @@ function render(d){
   db.addEventListener('pointerdown',e=>{e.preventDefault();send({t:'dash'});vib(25);db.classList.add('down')});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>db.addEventListener(ev,()=>db.classList.remove('down')));
   release=()=>{pid2=null;vx=vy=0;push(true)};return}
+ if(d.s==='pad4'){
+  M.innerHTML=`<div class="p4" id="p4">${[['▲︎',1,'Up'],['◀︎',0,'Left'],['▶︎',3,'Right'],['▼︎',2,'Down']].map(([a,i,n])=>`<button class="jump k${i}" data-d="${i}" aria-label="${n}">${a}</button>`).join('')}</div>`;
+  M.querySelectorAll('[data-d]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();send({t:'dir4',d:+b.dataset.d});vib(12);b.classList.add('down')});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('down')))});return}
  if(d.s==='mash'){
   M.innerHTML=`<button class="jump" id="mb" style="font-size:56px">${esc(d.label)}<small>${esc(d.hl||'')}</small></button>`;
   const mb=$('mb');mb.addEventListener('pointerdown',e=>{e.preventDefault();send({t:'tap'});vib(8);mb.classList.add('down');setTimeout(()=>mb.classList.remove('down'),70)});return}
  if(d.s==='lr'){
-  M.innerHTML=`<div class="lr"><button class="jump" id="bl">&#9664;<small>Left<br>बाएँ</small></button><button class="jump" id="br">&#9654;<small>Right<br>दाएँ</small></button></div>`;
+  M.innerHTML=`<div class="lr"><button class="jump" id="bl">&#9664;&#xFE0E;<small>Left<br>बाएँ</small></button><button class="jump" id="br">&#9654;&#xFE0E;<small>Right<br>दाएँ</small></button></div>`;
   const st={bl:0,br:0},upd=()=>send({t:'dir',d:st.br-st.bl});
   for(const id of ['bl','br']){const b=$(id);
    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}if(st[id])return;st[id]=1;b.classList.add('down');upd();vib(10)});
@@ -193,7 +200,7 @@ function render(d){
   M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{vib(20);send({t:'pick',r:d.r,i:+b.dataset.i})});return}
  if(d.s==='lobby'){setAv(d.av);
   M.innerHTML=`<div class="ask">You're in! Pick your character<br><span class="hi">अपना किरदार चुनो</span></div><div class="avs">${AVATARS.map((a,i)=>`<button class="av ${i===d.av?'on':''}" data-i="${i}" aria-label="${a.n}">${avatarSVG(i,d.color)}</button>`).join('')}</div>
-  ${d.cap?`<div class="ask">You're the captain! Start a game<br><span class="hi">आप कप्तान हैं! खेल शुरू करो</span></div><button class="pt" data-g="party" ${d.games.some(g=>!g.ok)?'disabled':''}>▶ Whole tournament</button><div class="gl">${d.games.map(g=>`<button data-g="${g.k}" style="--tc:${/^#[0-9a-f]{6}$/i.test(g.c)?g.c:'#ffd23f'}" ${g.ok?'':'disabled'}>${esc(g.n)}<small>${g.ok?esc(g.hn):'needs '+g.min+' players'}</small></button>`).join('')}</div>`:`<div class="msg"><p>${esc(d.cname)} will start the game<br><span class="hi">खेल शुरू होने का इंतज़ार</span></p></div>`}`;
+  ${d.cap?`<div class="ask">You're the captain! Start a game<br><span class="hi">आप कप्तान हैं! खेल शुरू करो</span></div><button class="pt" data-g="party" ${d.games.some(g=>!g.ok)?'disabled':''}>▶ Tournament · 7 games</button><div class="gl">${d.games.map(g=>`<button data-g="${g.k}" style="--tc:${/^#[0-9a-f]{6}$/i.test(g.c)?g.c:'#ffd23f'}" ${g.ok?'':'disabled'}>${esc(g.n)}<small>${g.ok?esc(g.hn):'needs '+g.min+' players'}</small></button>`).join('')}</div>`:`<div class="msg"><p>${esc(d.cname)} will start the game<br><span class="hi">खेल शुरू होने का इंतज़ार</span></p></div>`}`;
   M.querySelectorAll('.av').forEach(b=>b.onclick=()=>{store.set('gnl-av',b.dataset.i);vib(15);send({t:'av',i:+b.dataset.i})});
   M.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{vib(20);send({t:'start',g:b.dataset.g})});return}
  if(d.s==='after'){
