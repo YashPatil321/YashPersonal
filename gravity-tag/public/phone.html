@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Gravity Tag controller</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<form id="join" class="page">
+  <h1>Gravity Tag</h1>
+  <input id="code" maxlength="4" placeholder="Room code" aria-label="Room code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+  <input id="name" maxlength="10" placeholder="Your name" aria-label="Your name" autocomplete="off" autocorrect="off" spellcheck="false">
+  <button>Join</button>
+  <p id="error" role="alert"></p>
+</form>
+
+<main id="pad" hidden>
+  <header>
+    <b id="me"></b><span id="hearts" aria-label="Hearts"></span><span id="note"></span>
+  </header>
+  <div id="stick" aria-label="Move"><i id="knob"></i><small>Move yourself</small></div>
+  <div id="right">
+    <div id="throw" aria-label="Swipe to throw your rival">
+      <svg id="arrow" viewBox="0 0 100 100"><path d="M50 8 88 50H66V92H34V50H12Z"/></svg>
+      <small id="throwLabel">Swipe to throw your rival</small>
+      <span id="pips"></span>
+    </div>
+    <button id="dash">Dash</button>
+  </div>
+  <div id="bar">
+    <button id="ready"></button>
+    <button id="bot">Play the computer</button>
+    <button id="lobby">Lobby</button>
+  </div>
+</main>
+
+<div id="cover" class="page" hidden><h2 id="coverText"></h2></div>
+<script type="module" src="js/phone.js"></script>
+</body>
+</html>

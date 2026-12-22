@@ -1,0 +1,15 @@
+{
+  "name": "gravity-tag",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Two-player party game. The computer is the arena, your phones are the controllers.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/checks.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
