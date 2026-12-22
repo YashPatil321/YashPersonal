@@ -1,1 +1,12 @@
-{"regions":["iad1"],"functions":{"api/ws.js":{"maxDuration":300}}}
+{
+ "regions": [
+  "iad1"
+ ],
+ "functions": {
+  "api/ws.js": {
+   "maxDuration": 300
+  }
+ },
+ "buildCommand": "node build.mjs",
+ "outputDirectory": "dist"
+}
