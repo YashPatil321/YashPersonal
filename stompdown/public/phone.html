@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Stompdown controller</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<form id="join" class="page">
+  <h1>Stomp<span>down</span></h1>
+  <input id="code" maxlength="4" placeholder="Room code" aria-label="Room code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+  <input id="name" maxlength="10" placeholder="Your name" aria-label="Your name" autocomplete="off" autocorrect="off" spellcheck="false">
+  <button>Join</button>
+  <p id="error" role="alert"></p>
+</form>
+
+<main id="pad" hidden>
+  <header><b id="me"></b><span id="hp" aria-label="Health"><i></i></span><span id="note"></span></header>
+  <div id="picker" role="group" aria-label="Pick your monster"></div>
+  <div id="stick" aria-label="Move"><i id="knob"></i><small>Move<span>. Turn your phone sideways for more room</span></small></div>
+  <div id="keys">
+    <button data-b="special"><i class="fill"></i><b>Special</b><small id="move"></small></button>
+    <button data-b="dash"><b>Dash</b></button>
+    <button data-b="grab"><b id="grab">Grab</b></button>
+    <button data-b="smash"><b>Smash</b></button>
+  </div>
+  <div id="bar"><button id="ready"></button><button id="bot">Play the computer</button><button id="lobby">Lobby</button></div>
+  <button id="mash" hidden><b></b></button>
+</main>
+
+<div id="cover" class="page" hidden><h2 id="coverText"></h2></div>
+<script type="module" src="js/phone.js"></script>
+</body>
+</html>

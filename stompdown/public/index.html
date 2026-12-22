@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stompdown</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 30V15l-4-3 5-2 1-7 5 5h4l5-5 1 7 5 2-4 3v15h-6v-7h-6v7z' fill='%23ff7a2a'/></svg>">
+<link rel="stylesheet" href="screen.css">
+<link rel="modulepreload" href="vendor/three.min.js">
+</head>
+<body class="in-lobby">
+<canvas id="view" aria-label="The city"></canvas>
+
+<section id="hud" aria-hidden="true">
+  <div class="side" id="side0"><div class="who"><img alt=""><div><b></b><small></small></div><span class="pips"></span></div><div class="hp"><i class="ghost"></i><i class="now"></i></div><div class="meter"><i></i><em>Special ready</em></div></div>
+  <div id="clock"><b>80</b><small></small></div>
+  <div class="side right" id="side1"><div class="who"><img alt=""><div><b></b><small></small></div><span class="pips"></span></div><div class="hp"><i class="ghost"></i><i class="now"></i></div><div class="meter"><i></i><em>Special ready</em></div></div>
+</section>
+<div class="tag" id="tag0"></div><div class="tag" id="tag1"></div>
+<div class="combo" id="combo0"><b></b><span>hits</span></div><div class="combo right" id="combo1"><b></b><span>hits</span></div>
+<div id="clash" hidden><h2>Mash!</h2><div><i></i></div></div>
+<div id="banner" hidden><h2></h2><p></p></div>
+<div id="card" hidden><h2></h2><p></p></div>
+
+<section id="lobby">
+  <h1>Stomp<span>down</span></h1>
+  <div class="join">
+    <div id="qr" role="img" aria-label="QR code that opens the controller"></div>
+    <div class="how">
+      <p>Scan with your phone</p>
+      <p class="or">or open <b id="url">…</b></p>
+      <p class="code" id="code" aria-label="Room code">····</p>
+    </div>
+  </div>
+  <ol class="seats"><li id="seat0"><img alt=""><div><b></b><span></span></div></li><li id="seat1"><img alt=""><div><b></b><span></span></div></li></ol>
+  <p class="tip" id="tip"></p>
+</section>
+
+<section id="over" hidden><h2></h2><div class="stats" id="stats"></div><p id="again"></p></section>
+<section id="pause" hidden><h2 id="pauseTitle"></h2><p>Unlock the phone, or scan again on the same phone. The game waits.</p><div id="qr2"></div><button id="toLobby">Back to the lobby</button></section>
+<section id="nogl" hidden><h2>This browser can't draw 3D</h2><p>Open this page in an up to date Chrome, Edge, Safari or Firefox, with hardware acceleration turned on.</p></section>
+
+<nav><button id="sound">Turn sound on</button><button id="full">Full screen</button></nav>
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
