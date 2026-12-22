@@ -110,15 +110,15 @@ let cur=null,noHost=0,noPeer=0,dTries=0,dNext=0,rNext=0,t0=0;
 const link=(k,raw,close)=>({k,open:false,seen:0,send:raw,close}),live=l=>l&&l.open&&Date.now()-l.seen<6500;
 function opened(l){l.open=true;l.seen=Date.now();pick()}
 function lost(l){if(L[l.k]===l)L[l.k]=null;l.open=false;if(cur===l){cur=null;pick()}}
-function got(l,d){l.seen=Date.now();if(d&&d.t==='pong'){if(cur!==l)pick();return}if(l===cur)onMsg(d)}
+function got(l,d){l.seen=Date.now();if(d&&d.t==='pong'){if(cur!==l)pick();return}if(cur&&l.k===cur.k)onMsg(d)}
 function pick(){const b=live(L.direct)?L.direct:live(L.relay)?L.relay:null;if(b===cur)return;const had=cur;cur=b;
  if(!b){status('Reconnecting…');return}
  noHost=noPeer=0;t0=0;status('');b.send({t:'hello',pid,ses,sync:!(had&&live(had)),name,av:store.get('gnl-av')===null?null:+store.get('gnl-av')})}
 function connect(){if(!joined||!room)return;if(!cur){status('Connecting to room '+room+'…');t0=t0||Date.now()}dNext=rNext=0;dTries=0;step()}
 function dialRelay(){rNext=Date.now()+4000;const w=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/ws?role=p&r='+room+'&id='+ses);
- const l=link('relay',d=>{if(w.readyState===1)w.send(JSON.stringify(d))},()=>w.close());L.relay=l;l.t=Date.now();
+ const l=link('relay',d=>{if(w.readyState===1)w.send(JSON.stringify(d))},()=>w.close()),old=L.relay;if(!old)L.relay=l;l.t=Date.now();
  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
-  if(m.x==='ready')opened(l);else if(m.x==='nohost')noHost++;else if('d'in m)got(l,m.d)};
+  if(m.x==='ready'){L.relay=l;opened(l);if(old&&old!==l)setTimeout(old.close,1500)}else if(m.x==='nohost'){if(!old)noHost++}else if('d'in m)got(l,m.d)};
  w.onclose=()=>{rNext=Date.now()+(l.open?200:900);lost(l)}}
 function dialDirect(){dTries++;dNext=Date.now()+Math.min(60000,4000*2**dTries);
  if(!peer||peer.destroyed){peer=new Peer({debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}});
@@ -131,11 +131,12 @@ function dialDirectNow(){if(!room||!joined||(L.direct&&L.direct.open))return;con
 function step(){if(!joined||!room)return;const n=Date.now();
  for(const k in L){const l=L[k];if(!l)continue;if(l.open?n-l.seen>12000:n-l.t>10000){lost(l);try{l.close()}catch(e){}}else if(l.open)try{l.send({t:'ping'})}catch(e){}}
  pick();
- if(!L.relay&&n>=rNext)dialRelay();
+ /* the server ends sockets after 5 minutes: move to a fresh one well before that */
+ if((!L.relay||(L.relay.open&&n-L.relay.t>__net.age))&&n>=rNext)dialRelay();
  if(!L.direct&&n>=dNext&&dTries<6)dialDirect();
  if(!cur&&noHost>=6&&noPeer>=1&&n-t0>9000){joined=false;const r=room;room='';noHost=noPeer=0;t0=0;status('');joinScreen('Room '+r+' not found. Check the code on the big screen.')}
  else if(!cur&&t0&&n-t0>15000)status('Still trying… check this phone has internet · इंटरनेट देखो')}
-window.__net={L,get cur(){return cur}};setInterval(step,1500);addEventListener('online',()=>connect());
+window.__net={L,age:180000+Math.random()*40000,get cur(){return cur}};setInterval(step,1500);addEventListener('online',()=>connect());
 
 let meC='#ffd23f';const setAv=i=>{if(AVATARS[i])document.querySelector('header i').innerHTML=avatarSVG(i,'#fff')};
 function onMsg(d){
