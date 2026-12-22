@@ -4,7 +4,13 @@ A two-player game for one computer and two phones. The computer shows the arena 
 
 You can't hit your rival. You change **which way gravity pulls them**, and drop them into the spikes.
 
-## Run it
+## Play online
+
+Open **https://gravity-tag-seven.vercel.app** on the computer and scan the QR code with both phones. Nothing to install, and the phones can be on any wifi or mobile data.
+
+## Run it on your own computer
+
+Use this when you're changing the game. It also has the least lag, because nothing leaves your wifi.
 
 You need [Node.js](https://nodejs.org) 18 or newer (get the LTS version).
 
@@ -82,8 +88,8 @@ Run `npm test` after changing rules or arenas. It checks that nobody spawns in s
 ## How it works
 
 ```
-phone  --(your thumbs)-->  server.js  -->  big screen (runs the whole game)
-phone  <--(buzz, hearts)-  server.js  <--  big screen
+phone  --(your thumbs)-->  relay.js  -->  big screen (runs the whole game)
+phone  <--(buzz, hearts)-  relay.js  <--  big screen
 ```
 
-`server.js` only passes messages along. The game runs on the big screen, so there is one version of the truth and nothing to keep in sync.
+`relay.js` only passes messages along. The game runs on the big screen, so there is one version of the truth and nothing to keep in sync. `server.js` runs the relay on your computer and `api/ws.js` runs the same one on Vercel. Merging to `main` updates the online version.
