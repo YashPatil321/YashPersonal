@@ -4,7 +4,7 @@ A two-player 3D game for one computer and two phones. You are each a giant monst
 
 ## Play online
 
-Open **LIVE_LINK** on the computer and scan the QR code with both phones. Nothing to install, and the phones can be on any wifi or mobile data. A laptop plugged into a TV is the best way to play.
+Open **https://stompdown.vercel.app** on the computer and scan the QR code with both phones. Nothing to install, and the phones can be on any wifi or mobile data. A laptop plugged into a TV is the best way to play.
 
 Click the big screen once so the browser lets it play sound. Press `F` for full screen.
 
