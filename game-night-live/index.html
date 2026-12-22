@@ -123,21 +123,45 @@ function setUI(p,ui){p.ui=ui;send(p,{t:'ui',score:p.score,...ui})}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 function openRoom(){
  const CH='ABCDEFGHJKMNPQRSTUVWXYZ';room=Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
- peer=new Peer('fgnlive-'+room,{debug:0});
- peer.on('open',()=>{if(!game)lobby()});
- peer.on('connection',conn=>{conn.on('data',d=>onData(conn,d));conn.on('close',()=>{const p=byConn(conn);if(p){p.online=false;if(!game)lobby();game?.left?.(p)}})});
- peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
- peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();openRoom()}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){toast('Connection trouble… retrying');setTimeout(()=>{if(peer.disconnected)try{peer.reconnect()}catch(_){}},3000)}});
+ const code=room,P=peer=new Peer('fgnlive-'+room,{debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}});relay.start(code);
+ P.on('open',()=>{if(!game)lobby()});
+ P.on('connection',conn=>{conn.on('data',d=>onData(conn,d));conn.on('close',()=>gone(conn))});
+ P.on('disconnected',()=>{setTimeout(()=>{if(peer===P&&!P.destroyed&&P.disconnected)try{P.reconnect()}catch(e){}},1500)});
+ P.on('error',e=>{if(e.type==='unavailable-id'&&!players.size&&!relay.used){P.destroy();openRoom()}});
 }
+function gone(conn){const p=byConn(conn);if(p){p.online=false;if(!game)lobby();game?.left?.(p)}}
+/* Backup route through our own site, for phones that cannot reach this computer directly.
+   A new socket opens before the old one hits the server's time limit, so nobody gets dropped. */
+const relay={code:'',key:Math.random().toString(36).slice(2)+Date.now().toString(36),socks:[],conns:new Map(),used:false,idle:0,
+ start(c){this.code=c;this.socks.forEach(w=>w.close());this.socks=[];this.conns.clear();this.open()},
+ /* the site may run on several servers at once: scout() finds ones this screen is not on yet, so every phone can reach it */
+ scout(){if(!this.code||this.asleep||!this.socks.length||this.socks.length>5)return;this.open(this.socks.map(w=>w.iid).join('.'))},
+ open(have){const c=this.code,w=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/ws?role=h&r='+c+'&id='+this.key+(have?'&have='+have:''));w.born=Date.now();if(!have)this.last=w;let ok=false;
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(c!==this.code)return;
+   if(m.x==='ready'){ok=true;w.iid=m.iid;this.socks.push(w);if(!game)lobby();return}
+   if(!m.i)return;const k=m.i;let q=this.conns.get(k);
+   if(m.gone){if(q&&q.w===w){this.conns.delete(k);q.open=false;gone(q)}return}
+   if(!q){q={open:true,send(d){if(q.w.readyState===1)q.w.send(JSON.stringify({i:k,d}))},close(){q.open=false;if(q.w.readyState===1)q.w.send(JSON.stringify({i:k,close:1}))}};this.conns.set(k,q)}
+   q.w=w;this.used=true;onData(q,m.d)};
+  w.onclose=e=>{this.socks=this.socks.filter(o=>o!==w);for(const[k,q]of this.conns)if(q.w===w){const n=this.socks.at(-1);if(n)q.w=n;else{this.conns.delete(k);q.open=false;gone(q)}}
+   if(c===this.code&&this.last===w&&!this.asleep)setTimeout(()=>{if(c===this.code&&this.last===w)this.open()},ok?300:2500)}},
+ tick(){if(!this.code)return;if(online().length||game)this.idle=0;else this.idle++;
+  if(this.idle>240){this.asleep=true;this.socks.forEach(w=>w.close());return}
+  this.socks.forEach(w=>{if(w.readyState===1)w.send('{}')});
+  const w=this.last;if(w&&w.readyState===1&&Date.now()-w.born>200000)this.open()},
+ wake(){this.idle=0;if(this.asleep){this.asleep=false;this.open()}}};
+setInterval(()=>relay.tick(),15000);setInterval(()=>{if(!game||[...players.values()].some(p=>!p.online))relay.scout()},3000);addEventListener('pointerdown',()=>relay.wake());addEventListener('mousemove',()=>{if(relay.asleep)relay.wake()});
 const freeAv=()=>{const u=new Set([...players.values()].map(p=>p.av));for(let i=0;i<AVATARS.length;i++)if(!u.has(i))return i;return players.size%AVATARS.length};
 function onData(conn,d){
  if(!d||typeof d!=='object')return;
+ if(d.t==='ping'){try{conn.send({t:'pong'})}catch(e){}return}
  if(d.t==='hello'){const pid=String(d.pid||'').slice(0,40);if(!pid)return;
   const name=String(d.name||'').replace(/\s+/g,' ').trim().slice(0,16)||'Player';
   let p=players.get(pid),fresh=!p;
   if(!p){p={pid,name,color:COLORS[players.size%COLORS.length],av:freeAv(),score:0};players.set(pid,p)}
-  if(p.conn&&p.conn!==conn)try{p.conn.close()}catch(e){}
-  p.conn=conn;p.online=true;p.name=name;
+  /* the phone picks the route; a hello from the same page just moves it over */
+  const same=p.online&&p.ses===d.ses&&d.ses;if(p.conn&&p.conn!==conn&&!same&&p.ses!==d.ses)try{p.conn.close()}catch(e){}
+  p.conn=conn;p.online=true;p.name=name;p.ses=d.ses;if(same&&!d.sync)return;
   if(Number.isInteger(d.av)&&AVATARS[d.av]&&(fresh&&![...players.values()].some(q=>q!==p&&q.av===d.av)))p.av=d.av;
   send(p,{t:'you',av:p.av,name:p.name,color:p.color,score:p.score});
   if(game)game.joined(p);
