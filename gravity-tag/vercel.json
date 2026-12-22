@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": "public",
+  "regions": ["sfo1"],
+  "functions": { "api/ws.js": { "maxDuration": 300 } },
+  "rewrites": [{ "source": "/play", "destination": "/phone.html" }]
+}
