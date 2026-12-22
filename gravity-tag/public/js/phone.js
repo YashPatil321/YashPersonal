@@ -1,14 +1,15 @@
 /* The phone controller. It only sends what your thumbs do; the big screen decides what happens. */
 import { COLORS } from './config.js';
+import { newId, wsURL, MAX_AGE } from './link.js';
 
 const $ = (id) => document.getElementById(id);
 const memory = (box) => ({ get: (k) => { try { return box().getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { box().setItem(k, v); } catch { /* private tab */ } } });
 const keep = memory(() => localStorage), tab = memory(() => sessionStorage);
 
 let id = keep.get('gravity-id');
-if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); keep.set('gravity-id', id); }
+if (!id) { id = newId(); keep.set('gravity-id', id); }
 let code = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-let ws = null, wanted = false, retry = null, slot = 0, hostHere = true;
+let ws = null, next = null, wanted = false, retry = null, slot = 0, seated = false, lostAt = 0;
 
 const send = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const buzz = (n) => { try { navigator.vibrate?.(n); } catch { /* iPhones cannot */ } }; // Android only
@@ -26,38 +27,55 @@ $('join').onsubmit = (e) => {
 };
 function start() {
   history.replaceState(null, '', `#${code}`); tab.set('gravity-in', code);
-  wanted = true; $('join').hidden = true; $('error').textContent = ''; cover('Connecting…'); connect(); stayAwake();
+  wanted = true; seated = false; lostAt = Date.now(); $('join').hidden = true; $('error').textContent = ''; cover('Connecting…'); connect(); stayAwake();
 }
 function backToJoin(why) {
-  wanted = false; tab.set('gravity-in', ''); cover(''); $('pad').hidden = true; $('join').hidden = false; $('code').hidden = false; $('error').textContent = why;
+  wanted = false; ws?.close(); tab.set('gravity-in', ''); cover(''); $('pad').hidden = true; $('join').hidden = false; $('code').hidden = false; $('error').textContent = why;
 }
+/* ws is the connection in use. next is a fresh one being opened, which takes over once it is ready:
+   online, connections are cut after 5 minutes, and this way you never notice. */
 function connect() {
   clearTimeout(retry);
-  if (ws && ws.readyState < 2) return;
-  const q = new URLSearchParams({ role: 'phone', code, id, name: keep.get('gravity-name') });
-  const w = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?${q}`);
-  w.onmessage = (e) => { if (ws === w) message(JSON.parse(e.data)); };
+  if (next || !wanted) return;
+  const w = next = new WebSocket(wsURL({ role: 'phone', code, id, name: keep.get('gravity-name') }));
+  w.born = Date.now();
+  const slow = setTimeout(() => w.close(), 8000);
+  w.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'ready') { clearTimeout(slow); next = null; const old = ws; ws = w; old?.close(); }
+    else if (ws === w) message(m);
+  };
   w.onclose = (e) => {
-    if (ws !== w || !wanted) return;
-    letGo();
-    if (e.code === 4001) { backToJoin('This phone joined from another tab.'); return; }
-    if (e.code === 4004) { backToJoin('That room has closed. Check the code on the big screen.'); return; }
-    cover('Reconnecting…'); retry = setTimeout(connect, 700);
+    clearTimeout(slow);
+    if (next === w) next = null;
+    if (!wanted) return;
+    if (ws === w) {
+      if (next && e.code === 4001) return; // our own fresh connection is taking over
+      ws = null; lostAt = Date.now(); letGo();
+      if (e.code === 4001) { backToJoin('This phone joined from another tab.'); return; }
+      if (e.code === 4006) return;
+    }
+    if (ws) return; // the fresh one failed but the old one still works. tick() tries again
+    // The big screen may be refreshing, or on another copy of the relay for a moment, so keep trying.
+    if (Date.now() - lostAt > (seated ? 120000 : 20000)) { backToJoin(seated ? 'The big screen is gone. Check it and join again.' : 'No room with that code. Check the big screen.'); return; }
+    cover(!seated ? 'Connecting…' : e.code === 4005 || e.code === 4004 ? 'Waiting for the big screen…' : 'Reconnecting…');
+    retry = setTimeout(connect, 600);
   };
 }
+setInterval(() => { if (wanted && ws?.readyState === 1 && Date.now() - ws.born > MAX_AGE) connect(); }, 2000);
 function message(m) {
-  if (m.t === 'nope') backToJoin(m.why === 'full' ? 'Two players are already in this room.' : 'No room with that code. Check the big screen.');
+  if (m.t === 'nope') backToJoin('Two players are already in this room.');
   if (m.t === 'joined') {
-    slot = m.slot; hostHere = m.host; $('me').textContent = m.name;
+    slot = m.slot; seated = true; $('me').textContent = m.name;
     document.documentElement.style.setProperty('--me', COLORS.players[slot]);
     document.documentElement.style.setProperty('--them', COLORS.players[1 - slot]);
-    $('pad').hidden = false; cover(hostHere ? '' : 'Waiting for the big screen…');
+    $('pad').hidden = false; cover('');
+    send({ t: 'steer', x: sentX, y: sentY });
   }
-  if (m.t === 'host') { hostHere = m.on; cover(m.on ? '' : 'Waiting for the big screen…'); }
   if (m.t === 'ui') show(m);
   if (m.t === 'fx') effect(m);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); else if (wanted) { connect(); stayAwake(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); else if (wanted) { if (ws?.readyState !== 1) { lostAt = Date.now(); connect(); } stayAwake(); } });
 async function stayAwake() { try { await navigator.wakeLock?.request('screen'); } catch { /* needs https, touching the screen keeps it on anyway */ } }
 
 /* ---------- what the phone shows ---------- */

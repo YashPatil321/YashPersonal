@@ -19,7 +19,7 @@ export const CONFIG = {
   DASH_SPEED: 1050,
   DASH_TIME: 0.17,
   DASH_COOLDOWN: 1.3,
-  BOUNCE_BACK_WINDOW: 0.38, // dash this soon after being thrown and the throw goes back at them
+  BOUNCE_BACK_WINDOW: 0.42, // dash this soon after being thrown and the throw goes back at them
 
   SUDDEN_DEATH_AT: 25,   // seconds until the spikes start spreading
   SPIKE_SPREAD: 34,      // how fast they spread

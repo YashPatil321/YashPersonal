@@ -4,6 +4,7 @@ import { ARENAS, LOBBY_ARENA } from './arenas.js';
 import { Round } from './sim.js';
 import { Bot } from './bot.js';
 import { Renderer } from './render.js';
+import { PhoneLink } from './link.js';
 import { startAudio, audioOn, toggleMute, play, setMood } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +19,7 @@ const TIPS = [
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 /* A seat is filled by a 'phone', the 'keys' on this computer, a 'bot', or nobody (null). */
-const seats = [0, 1].map((i) => ({ i, kind: null, name: 'CPU', online: false, ready: false, told: '' }));
+const seats = [0, 1].map((i) => ({ i, id: '', kind: null, name: 'CPU', online: false, ready: false, told: '' }));
 const bots = [new Bot(0, 0.35), new Bot(1, 0.35)];
 const view = new Renderer($('view'));
 
@@ -35,7 +36,7 @@ function goLobby() {
   bots.forEach((b) => { b.skill = 0.12; }); // go easy on people who are still learning
   setMood('lobby'); document.body.classList.add('in-lobby'); showSeats();
 }
-function emptySeat(s) { Object.assign(s, { kind: null, name: 'CPU', online: false, ready: false, told: '' }); }
+function emptySeat(s) { Object.assign(s, { id: '', kind: null, name: 'CPU', online: false, ready: false, told: '' }); }
 
 function startMatch() {
   wins = [0, 0]; roundNo = 0; champion = null;
@@ -143,39 +144,33 @@ function happened(e) {
 }
 
 /* ---------- phones ---------- */
-let ws = null, room = JSON.parse(sessionStorage.getItem('gravity-room') || 'null'), addresses = [], addressNo = 0, port = 3000;
-const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+let addresses = [], addressNo = 0;
+const saved = JSON.parse(sessionStorage.getItem('gravity-room') || 'null'); // so a refresh keeps the room and the seats
+const save = () => { if (link) sessionStorage.setItem('gravity-room', JSON.stringify({ key: link.key, code: link.code, seats: seats.map((s) => s.id) })); };
+const seatOf = (id) => seats.find((s) => s.kind === 'phone' && s.id === id);
 
-function connect() {
-  const key = room?.key || newKey();
-  const q = new URLSearchParams({ role: 'host', key, code: room?.code || '' });
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?${q}`);
-  ws.onmessage = (ev) => {
-    const m = JSON.parse(ev.data), s = seats[m.slot];
-    if (m.t === 'room') {
-      room = { key, code: m.code }; addresses = m.addresses; port = m.port;
-      sessionStorage.setItem('gravity-room', JSON.stringify(room)); showJoin();
-    }
-    if (m.t === 'join') {
-      if (s.kind === 'keys' && !seats[1 - m.slot].kind) Object.assign(seats[1 - m.slot], { kind: 'keys', name: 'Keyboard' });
-      const back = s.kind === 'phone';
-      Object.assign(s, { kind: 'phone', name: m.name, online: true, ready: back && s.ready, told: '' });
-      play('join'); view.burst(round.players[m.slot].x, round.players[m.slot].y, COLORS.players[m.slot], 40, 700); showSeats();
-    }
-    if (m.t === 'leave') {
-      s.online = false; s.ready = false; round.steer(m.slot, 0, 0);
-      if (phase === 'lobby') emptySeat(s);
-      showSeats();
-    }
-    if (m.t === 'in' && s.kind === 'phone') input(m.slot, m.m);
-  };
-  ws.onclose = (ev) => {
-    for (const s of seats) if (s.kind === 'phone') { s.online = false; if (phase === 'lobby') emptySeat(s); }
+const link = new PhoneLink({
+  ready() { save(); showJoin(); },
+  join(id, name) {
+    // Your old seat, or an empty one, or one played by the computer or keyboard, or one whose phone is gone.
+    const old = seatOf(id);
+    const s = old || (saved?.seats && !seats[saved.seats.indexOf(id)]?.kind && seats[saved.seats.indexOf(id)])
+      || seats.find((x) => !x.kind) || seats.find((x) => x.kind !== 'phone') || seats.find((x) => !x.online);
+    if (!s) { link.refuse(id, 'full'); return; }
+    const isNew = !s.online || !old;
+    Object.assign(s, { id, kind: 'phone', name: name || `Player ${s.i + 1}`, online: true, told: '' });
+    link.send(id, { t: 'joined', slot: s.i, name: s.name });
+    if (isNew) { play('join'); view.burst(round.players[s.i].x, round.players[s.i].y, COLORS.players[s.i], 40, 700); }
+    save(); showSeats();
+  },
+  leave(id) {
+    const s = seatOf(id); if (!s) return;
+    s.online = false; s.ready = false; round.steer(s.i, 0, 0);
+    if (phase === 'lobby') emptySeat(s);
     showSeats();
-    if (ev.code === 4001) { $('tip').textContent = 'This room is open in another tab.'; return; }
-    setTimeout(connect, 1000);
-  };
-}
+  },
+  input(id, m) { const s = seatOf(id); if (s) input(s.i, m); },
+}, saved);
 function input(i, m) {
   if (m.t === 'steer') round.steer(i, +m.x || 0, +m.y || 0);
   if (m.t === 'fling') round.fling(i, m.d);
@@ -184,7 +179,7 @@ function input(i, m) {
   if (m.t === 'bot') playBot(i);
   if (m.t === 'lobby' && phase === 'over') goLobby();
 }
-function tell(i, m) { if (seats[i].kind === 'phone' && ws?.readyState === 1) ws.send(JSON.stringify({ to: i, m })); }
+function tell(i, m) { if (seats[i].kind === 'phone' && seats[i].online) link.send(seats[i].id, m); }
 function tellAll(m) { tell(0, m); tell(1, m); }
 /* Each phone gets a small status message, only when something on it changed. */
 function tellPhones() {
@@ -202,15 +197,14 @@ function tellPhones() {
 
 /* ---------- lobby panel ---------- */
 function joinURL() {
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  const base = local && addresses.length ? `http://${addresses[addressNo]}:${port}` : location.origin;
-  return `${base}/play#${room.code}`;
+  const base = addresses.length ? `http://${addresses[addressNo]}:${location.port}` : location.origin;
+  return `${base}/play#${link.code}`;
 }
 function showJoin() {
   const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make();
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
   $('url').textContent = joinURL().replace(/^https?:\/\//, '').replace(/#.*/, '');
-  $('code').textContent = room.code;
+  $('code').textContent = link.code;
 }
 function showSeats() {
   for (const s of seats) {
@@ -260,8 +254,10 @@ addEventListener('pointerdown', (e) => { if (e.target !== $('sound') && startAud
 let idle;
 const awake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2500); };
 addEventListener('pointermove', awake); awake();
+for (const t of ['pointermove', 'pointerdown', 'keydown', 'focus']) addEventListener(t, () => link.wake());
 
-window.gravity = { get round() { return round; }, get phase() { return phase; }, get wins() { return wins; }, seats, view, C }; // for poking at in the console
+window.gravity = { get round() { return round; }, get phase() { return phase; }, get wins() { return wins; }, seats, view, link, C }; // for poking at in the console
 goLobby(); nextTip(); setInterval(() => phase === 'lobby' && nextTip(), 6000);
-connect();
+// Running on this computer? Then the QR code needs its wifi address, because "localhost" means nothing to a phone.
+if (['localhost', '127.0.0.1'].includes(location.hostname)) fetch('lan.json').then((r) => r.json()).then((a) => { addresses = a; showJoin(); }).catch(() => {});
 document.fonts.load('900 40px Unbounded').finally(() => requestAnimationFrame(frame));

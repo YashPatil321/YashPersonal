@@ -7,6 +7,7 @@ import { CONFIG as C } from '../public/js/config.js';
 import { Round, DIRS } from '../public/js/sim.js';
 import { Bot } from '../public/js/bot.js';
 import { startServer, lanAddresses } from '../server.js';
+import { createRelay } from '../relay.js';
 
 const TICK = 1 / 120;
 const start = (arena = ARENAS[0]) => { const r = new Round(arena); r.live = true; return r; };
@@ -57,33 +58,45 @@ for (const arena of ARENAS) {
 
 /* ---------- server ---------- */
 function client(port, query) {
-  const ws = new WebSocket(`ws://localhost:${port}/ws?${new URLSearchParams(query)}`), inbox = [], waiting = [];
+  const ws = new WebSocket(`ws://localhost:${port}/api/ws?${new URLSearchParams(query)}`), inbox = [], waiting = [];
   ws.on('message', (d) => { const m = JSON.parse(d); const i = waiting.findIndex((w) => w.t === m.t); if (i >= 0) waiting.splice(i, 1)[0].ok(m); else inbox.push(m); });
   return { ws, say: (m) => ws.send(JSON.stringify(m)), next: (t) => { const i = inbox.findIndex((m) => m.t === t); return i >= 0 ? Promise.resolve(inbox.splice(i, 1)[0]) : new Promise((ok) => waiting.push({ t, ok })); } };
 }
-test('server: rooms, seats, reconnecting, and files', async (t) => {
-  const { server, wss, port } = await startServer(0);
-  t.after(() => { for (const c of wss.clients) c.terminate(); server.close(); });
-  const host = client(port, { role: 'host', key: 'k' }), { code } = await host.next('room');
-  const a = client(port, { role: 'phone', code, id: 'a', name: 'Ann' }); assert.equal((await a.next('joined')).slot, 0);
-  const b = client(port, { role: 'phone', code: code.toLowerCase(), id: 'b' }); assert.equal((await b.next('joined')).name, 'Player 2');
-  await host.next('join'); await host.next('join');
-  a.say({ t: 'fling', d: 'u' }); assert.deepEqual(await host.next('in'), { t: 'in', slot: 0, m: { t: 'fling', d: 'u' } });
-  host.say({ to: 1, m: { t: 'ui', x: 1 } }); assert.equal((await b.next('ui')).x, 1);
+test('relay: joining, messages, reconnecting and files', async (t) => {
+  const { server, relays: [relay], port } = await startServer(0);
+  t.after(() => { for (const c of relay.wss.clients) c.terminate(); server.close(); });
+  const code = 'ABCD', hostQuery = { role: 'host', key: 'k', code }, phone = (id, name = '') => client(port, { role: 'phone', code, id, name });
+  const early = phone('a'); await early.next('nohost');
+  const host = client(port, hostQuery); const { copy } = await host.next('ready');
+  const a = phone('a', 'Ann'); await a.next('ready'); assert.deepEqual(await host.next('join'), { t: 'join', id: 'a', name: 'Ann' });
   a.ws.send('not json'); // must not crash anything
+  a.say({ t: 'fling', d: 'u' }); assert.deepEqual(await host.next('in'), { t: 'in', id: 'a', m: { t: 'fling', d: 'u' } });
+  host.say({ to: 'a', m: { t: 'ui', x: 1 } }); assert.equal((await a.next('ui')).x, 1);
 
-  const c = client(port, { role: 'phone', code, id: 'c' }); assert.equal((await c.next('nope')).why, 'full');
-  const d = client(port, { role: 'phone', code: 'ZZZZ', id: 'd' }); assert.equal((await d.next('nope')).why, 'noroom');
+  const fresh = phone('a', 'Ann'); await fresh.next('ready'); await host.next('join'); // same phone, new connection
+  fresh.say({ t: 'dash' }); assert.equal((await host.next('in')).m.t, 'dash');
 
-  a.ws.close(); assert.equal((await host.next('leave')).slot, 0);
-  const again = client(port, { role: 'phone', code, id: 'a', name: 'Ann' }); assert.equal((await again.next('joined')).slot, 0);
-  host.ws.close(); assert.equal((await again.next('host')).on, false);
-  const back = client(port, { role: 'host', key: 'k', code }); assert.equal((await back.next('room')).code, code);
-  const thief = client(port, { role: 'host', key: 'other', code }); assert.notEqual((await thief.next('room')).code, code);
+  const thief = client(port, { ...hostQuery, key: 'other' }); await thief.next('taken');
+  const scout = client(port, { ...hostQuery, have: copy }); await scout.next('dup');
+  const host2 = client(port, hostQuery); await host2.next('ready'); host.ws.close(); // big screen swaps connections
+  fresh.say({ t: 'dash' }); await host2.next('in');
+  fresh.ws.close(); assert.equal((await host2.next('leave')).id, 'a');
 
-  for (const [path, status] of [['/', 200], ['/play', 200], ['/js/sim.js', 200], ['/nope', 404], ['/..%2fserver.js', 403]]) {
+  for (const [path, status] of [['/', 200], ['/play', 200], ['/js/sim.js', 200], ['/lan.json', 200], ['/nope', 404], ['/..%2fserver.js', 403]]) {
     assert.equal((await fetch(`http://localhost:${port}${path}`)).status, status, path);
   }
+});
+test('relay: works when Vercel runs several copies', async (t) => {
+  const { server, relays, port } = await startServer(0, [createRelay(), createRelay()]);
+  t.after(() => { for (const r of relays) for (const c of r.wss.clients) c.terminate(); server.close(); });
+  const have = [];
+  for (let tries = 0; have.length < 2 && tries < 200; tries++) {
+    const h = client(port, { role: 'host', key: 'k', code: 'ABCD', have: have.join('.') });
+    const m = await Promise.race([h.next('ready'), h.next('dup')]);
+    if (m.copy) have.push(m.copy);
+  }
+  assert.equal(have.length, 2);
+  for (let n = 0; n < 8; n++) await client(port, { role: 'phone', code: 'ABCD', id: `p${n}` }).next('ready');
 });
 test('server: picks the real wifi address over virtual ones', () => {
   const ip = (address, internal = false) => [{ family: 'IPv4', address, internal }];
